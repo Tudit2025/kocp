@@ -1,0 +1,52 @@
+using UnityEngine;
+
+namespace Kocp.ProceduralAnimation.Samples
+{
+    // Example movement only. Replace with a NavMeshAgent, network motor or your own controller.
+    [DefaultExecutionOrder(-200), RequireComponent(typeof(CharacterController))]
+    public sealed class CharacterMotor : MonoBehaviour
+    {
+        public float WalkSpeed = 1.25f, RunSpeed = 2.8f, CrouchSpeed = .65f;
+        public float StandingHeight = 1.8f, CrouchedHeight = 1.45f, TurnSpeed = 540;
+        public LayerMask Obstructions = ~0;
+        public Vector3 Velocity { get; private set; }
+        public float Crouch { get; private set; }
+        public bool Grounded { get; private set; }
+        CharacterController capsule;
+        Vector3 direction, facing;
+        bool sprint, crouch;
+        float vertical;
+        readonly Collider[] overlaps = new Collider[24];
+        public void SetCommand(Vector3 movement, Vector3 facingDirection, bool run, bool duck)
+        { direction = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(movement, Vector3.up), 1); facing = facingDirection; sprint = run; crouch = duck; }
+        void Awake() { capsule = GetComponent<CharacterController>(); }
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0) return;
+            bool duck = crouch || (Crouch > .01f && !CanStand());
+            Crouch = Mathf.MoveTowards(Crouch, duck ? 1 : 0, dt * 4);
+            capsule.height = Mathf.Lerp(StandingHeight, CrouchedHeight, Crouch);
+            capsule.center = Vector3.up * capsule.height * .5f;
+            float speed = Mathf.Lerp(sprint ? RunSpeed : WalkSpeed, CrouchSpeed, Crouch);
+            if (capsule.isGrounded && vertical < 0) vertical = -2;
+            vertical = Mathf.Max(vertical - 20 * dt, -30);
+            Vector3 previous = transform.position;
+            CollisionFlags collisions = capsule.Move((direction * speed + Vector3.up * vertical) * dt);
+            Velocity = (transform.position - previous) / dt;
+            Grounded = (collisions & CollisionFlags.Below) != 0 || capsule.isGrounded;
+            Vector3 look = Vector3.ProjectOnPlane(facing, Vector3.up);
+            if (look.sqrMagnitude > .001f) transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                Quaternion.LookRotation(look), TurnSpeed * dt);
+        }
+        bool CanStand()
+        {
+            float radius = capsule.radius * .94f;
+            int count = Physics.OverlapCapsuleNonAlloc(transform.position + Vector3.up * (capsule.height - radius),
+                transform.position + Vector3.up * (StandingHeight - radius), radius, overlaps, Obstructions, QueryTriggerInteraction.Ignore);
+            if (count == overlaps.Length) return false;
+            for (int i = 0; i < count; i++) if (!overlaps[i].transform.IsChildOf(transform)) return false;
+            return true;
+        }
+    }
+}

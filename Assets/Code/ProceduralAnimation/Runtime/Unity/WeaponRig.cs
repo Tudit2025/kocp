@@ -1,0 +1,24 @@
+using UnityEngine;
+
+namespace Kocp.ProceduralAnimation
+{
+    /// <summary>Weapon follows a procedural pose, independently of either hand. Grips are wrist targets.</summary>
+    public sealed class WeaponRig : MonoBehaviour
+    {
+        public Transform RightGrip, LeftGrip, Muzzle;
+        public GameObject Visual;
+        public WeaponGripData ReadGrips()
+        {
+            if (!RightGrip || !LeftGrip) return WeaponGripData.Rifle;
+            return new WeaponGripData { RightPosition = transform.InverseTransformPoint(RightGrip.position),
+                LeftPosition = transform.InverseTransformPoint(LeftGrip.position),
+                RightRotation = Quaternion.Inverse(transform.rotation) * RightGrip.rotation,
+                LeftRotation = Quaternion.Inverse(transform.rotation) * LeftGrip.rotation };
+        }
+        public void Apply(Pose pose, bool visible)
+        {
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
+            if (Visual && Visual.activeSelf != visible) Visual.SetActive(visible);
+        }
+    }
+}
