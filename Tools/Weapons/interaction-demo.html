@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KOCP 枪械互动演示场</title>
+<style>
+body{margin:0;background:#19252b;color:#e8edef;font:16px/1.65 system-ui,sans-serif}main{max-width:1280px;padding:32px;margin:auto}h1{font-size:30px}h2{font-size:21px}a{color:#a5d9f3}code{color:#b9dfb5}img{width:100%;display:block;border-radius:8px}figure{margin:0;background:#25343c;border-radius:8px;overflow:hidden}figcaption{padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}.keys{padding:20px;background:#25343c;border-radius:8px;margin:20px 0}@media(max-width:500px){.grid{grid-template-columns:1fr}main{padding:16px}}
+</style><main>
+<h1>枪械互动演示场 · Gunplay v0.2</h1>
+<p>在 Unity 打开 <code>Assets/Scenes/WeaponInteractionDemo.unity</code> 后点击 Play。开场进入自由试玩，观察点型 AA、四部位命中、扩散与后坐恢复、压制、霰弹扇形采样及头/躯干护甲。四个换弹展示位继续运行。</p>
+<p><a href="README.md#枪械互动演示场">操作与重建说明</a> · <a href="InteractionDemoTestResults.xml">运行测试</a> · <a href="../../Assets/Game/WeaponInteractionDemo/BuildReport.json">场景构建报告</a></p>
+<p>12 件武器已配置枪声：顶部滑杆调音量，M 静音/恢复。<a href="../WeaponAudio/review.html">试听 8 组声音及场景实际混音</a> · <a href="../../Docs/weapon-audio-standard.md">音频制作与接入规范</a></p>
+<div class="keys">G：AA / 霰弹采样显示　|　B：开启真实对射压制　|　U：复位生命、护甲与压制<br>1–4：自动展示位近景　|　5：总览　|　0 / Esc：自由试玩<br>V：玩家近景 / 75°俯视　|　空格：0.35× 慢动作<br>WASD 移动、右键瞄准、左键射击、R 换弹、滚轮/Q 切枪、Tab 收枪、E 取枪、F 补给、T 复位靶。</div>
+<p><a href="../../Docs/ArmoredWalk-gunplay-v0.2.md">策划提取</a> · <a href="../../Docs/weapon-game-integration-standard.md">实现与未定范围</a> · <a href="../../Assets/Game/WeaponInteractionDemo/GunplayCatalog.csv">当前原型参数</a> · <a href="GunplayVerification.json">资源验收</a></p>
+<img src="../../Assets/Game/WeaponInteractionDemo/Preview/GunplayRuntime.png" alt="实际运行的枪械判定、护甲和压制面板">
+<h2>场景布局</h2>
+<img src="../../Assets/Game/WeaponInteractionDemo/Preview/Overview.png" alt="四个自动枪械展示位、自由射击区和十二件武器展台">
+<h2>四类枪械互动</h2><div class="grid">
+<figure><img src="../../Assets/Game/WeaponInteractionDemo/Preview/Station_1.png" alt="弹匣装填近景"><figcaption>01 · MCX 弹匣装填。演示射击、拆装弹匣、拆下后切枪，再切回继续装填。</figcaption></figure>
+<figure><img src="../../Assets/Game/WeaponInteractionDemo/Preview/Station_2.png" alt="泵动霰弹枪逐发装填"><figcaption>02 · M500 管式装填。观察逐发装填、支撑手回握及泵柄运动。</figcaption></figure>
+<figure><img src="../../Assets/Game/WeaponInteractionDemo/Preview/Station_3.png" alt="弹链武器供弹盖和装填动作"><figcaption>03 · M60 弹链装填。观察开盖、装填、闭盖与机构恢复。</figcaption></figure>
+<figure><img src="../../Assets/Game/WeaponInteractionDemo/Preview/Station_4.png" alt="栓动武器强手操作枪机"><figcaption>04 · CROSS 栓动操作。观察强手操作枪机与空仓换弹。</figcaption></figure>
+</div><p>场景中的模型和表面材质均复用当前项目资产。动作由真实武器控制器执行，中文面板显示实时弹药、命中、换弹阶段和机构状态。</p>
+</main></html>

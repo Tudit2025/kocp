@@ -13,7 +13,11 @@ namespace Kocp.ProceduralAnimation
         public WeaponRig Weapon;
         [Tooltip("Optional component implementing IAnimationStateSource. Otherwise use SetInput.")]
         public MonoBehaviour StateSource;
+        [Tooltip("Optional ICharacterPoseModifier, applied before IK writes the final pose.")]
+        public MonoBehaviour PoseModifier;
         public bool AutomaticEvaluation = true;
+        [Tooltip("Stable per-character seed for breathing and idle observation; independent of Unity Random.")]
+        public int VariationSeed;
         ProceduralAnimationController controller;
         ICharacterPoseSink sink;
         AnimationInput input;
@@ -32,11 +36,12 @@ namespace Kocp.ProceduralAnimation
             if (StateSource && !(StateSource is IAnimationStateSource)) throw new InvalidOperationException("StateSource must implement IAnimationStateSource.");
             SkeletonMetrics metrics = Rig.CreateMetrics();
             controller = new ProceduralAnimationController(metrics, Profile.Settings, groundOverride ?? Ground,
-                Weapon ? Weapon.ReadGrips() : WeaponGripData.Rifle);
+                Weapon ? Weapon.ReadGrips() : WeaponGripData.Rifle, VariationSeed);
             if (Weapon)
             {
                 if (Weapon.transform.parent != Rig.transform) throw new InvalidOperationException("WeaponRig must be a direct child of the character root.");
-                Weapon.transform.localScale = Vector3.one * metrics.Size;
+                Weapon.transform.localScale = Weapon.MatchCharacterSize ? Vector3.one * metrics.Size : Vector3.one;
+                controller.SetWeaponGrips(ReadGrips(metrics));
             }
             sink = sinkOverride ?? new TransformPoseWriter(Rig, solverOverride ?? new TwoBoneIKSolver(), Weapon);
             controller.InteractionContact += () => InteractionContact?.Invoke();
@@ -46,10 +51,27 @@ namespace Kocp.ProceduralAnimation
             input = AnimationInput.Idle(transform.position + transform.forward * 10 + transform.up * metrics.Chest.y);
         }
         public void SetInput(AnimationInput value) => input = value;
+        WeaponGripData ReadGrips(SkeletonMetrics metrics)
+        {
+            var grips = Weapon ? Weapon.ReadGrips() : WeaponGripData.Rifle;
+            if (Weapon && !Weapon.MatchCharacterSize) { grips.LeftPosition /= metrics.Size; grips.RightPosition /= metrics.Size; }
+            return grips;
+        }
+        public void SetWeapon(WeaponRig value)
+        {
+            if (value && value.transform.parent != Rig.transform) throw new InvalidOperationException("Weapon must be directly under the character root.");
+            Weapon = value;
+            if (controller == null) return;
+            SkeletonMetrics metrics = Rig.CreateMetrics();
+            if (Weapon) Weapon.transform.localScale = Weapon.MatchCharacterSize ? Vector3.one * metrics.Size : Vector3.one;
+            controller.SetWeaponGrips(ReadGrips(metrics));
+            if (sink is TransformPoseWriter writer) writer.SetWeapon(value);
+        }
         public CharacterPose Evaluate(AnimationInput value, float dt)
         {
             Initialize();
             CharacterPose pose = controller.Evaluate(Rig.Frame, value, dt);
+            if (PoseModifier is ICharacterPoseModifier modifier) modifier.ModifyPose(Rig.Frame, value, dt, pose);
             sink.ApplyPose(Rig.Frame, pose);
             return pose;
         }

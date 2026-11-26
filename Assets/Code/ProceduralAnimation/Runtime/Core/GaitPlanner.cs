@@ -16,7 +16,7 @@ namespace Kocp.ProceduralAnimation
         readonly SkeletonMetrics metrics;
         readonly AnimationSettings settings;
         readonly IGroundProbe ground;
-        bool initialized, wasMoving;
+        bool initialized, wasMoving, grounded;
         int nextFoot;
         float stepTimer;
         Vector3 previousRoot;
@@ -24,15 +24,40 @@ namespace Kocp.ProceduralAnimation
         public float Speed { get; private set; }
         public LimbTarget Left { get; private set; }
         public LimbTarget Right { get; private set; }
+        public float LeftSupport => grounded && !left.Swing ? 1 : 0;
+        public float RightSupport => grounded && !right.Swing ? 1 : 0;
+        public float LeftSwing => left.Swing ? left.Elapsed / left.Duration : 0;
+        public float RightSwing => right.Swing ? right.Elapsed / right.Duration : 0;
+        public float Stride { get; private set; }
+        public float LandingImpact { get; private set; }
+        public bool LeftLanded { get; private set; }
+        public bool RightLanded { get; private set; }
 
         public GaitPlanner(SkeletonMetrics metrics, AnimationSettings settings, IGroundProbe ground)
         { this.metrics = metrics; this.settings = settings; this.ground = ground; }
 
-        public void Reset() { initialized = wasMoving = false; Phase = stepTimer = 0; nextFoot = 0; }
+        public void Reset() { initialized = wasMoving = grounded = false; Phase = stepTimer = Stride = LandingImpact = 0; nextFoot = 0; }
+
+        // Transfer ownership from a resting pose to locomotion without jumping back to bind-pose feet.
+        public void AdoptFeet(CharacterFrame frame, LimbTarget leftTarget, LimbTarget rightTarget, bool leftFirst)
+        {
+            void Adopt(Foot foot, LimbTarget target)
+            {
+                foot.Position = foot.Start = foot.End = target.Position;
+                foot.Rotation = foot.StartRotation = foot.EndRotation = target.Rotation;
+                foot.Normal = frame.Up; foot.Swing = false; foot.Elapsed = 0;
+            }
+            Adopt(left, leftTarget); Adopt(right, rightTarget);
+            initialized = true; wasMoving = false; previousRoot = frame.Position;
+            nextFoot = leftFirst ? 0 : 1; stepTimer = 0;
+        }
 
         public void Tick(CharacterFrame frame, AnimationInput input, float dt)
         {
             Vector3 velocity = Vector3.ProjectOnPlane(input.Velocity, frame.Up);
+            grounded = input.Grounded;
+            LeftLanded = RightLanded = false;
+            LandingImpact *= Mathf.Exp(-18 * dt);
             Speed = velocity.magnitude / frame.Scale;
             if (!initialized || Vector3.Distance(frame.Position, previousRoot) > settings.TeleportDistance * metrics.Size * frame.Scale)
                 Initialize(frame);
@@ -46,21 +71,24 @@ namespace Kocp.ProceduralAnimation
                 Left = Target(left, metrics.LeftHip, frame, false);
                 Right = Target(right, metrics.RightHip, frame, false);
                 initialized = false;
+                Stride = 0;
                 return;
             }
             float run = input.Sprint * (1 - input.Crouch);
             float step = Mathf.Lerp(Mathf.Lerp(settings.WalkStep, settings.RunStep, run), settings.CrouchStep, input.Crouch) * metrics.LegLength;
             float interval = Mathf.Clamp(step / Mathf.Max(Speed, .05f), .14f, .65f);
-            float duration = interval * Mathf.Lerp(.80f, 1.16f, run);
+            float duration = interval * Mathf.Lerp(Mathf.Lerp(.80f, 1.16f, run), .70f, input.Crouch);
             float lift = Mathf.Lerp(Mathf.Lerp(settings.WalkLift, settings.RunLift, run), settings.CrouchLift, input.Crouch) * metrics.LegLength * frame.Scale;
             bool moving = Speed > .04f * metrics.Size;
 
+            bool leftWasSwing = left.Swing, rightWasSwing = right.Swing;
             Advance(left, metrics.LeftAnkle, frame, velocity, interval, lift, dt);
             Advance(right, metrics.RightAnkle, frame, velocity, interval, lift, dt);
+            LeftLanded = leftWasSwing && !left.Swing; RightLanded = rightWasSwing && !right.Swing;
+            if (LeftLanded || RightLanded) LandingImpact = Mathf.Min(1, LandingImpact + .45f + run * .4f);
             stepTimer -= dt;
             if (moving)
             {
-                Phase = Mathf.Repeat(Phase + Speed * dt / (2 * step), 1);
                 if (!wasMoving) stepTimer = 0;
                 if (stepTimer <= 0)
                 {
@@ -82,6 +110,8 @@ namespace Kocp.ProceduralAnimation
                 float tolerance = settings.IdleFootTolerance * metrics.Size * frame.Scale;
                 float leftError = Vector3.Distance(left.Position, Landing(metrics.LeftAnkle, frame, Vector3.zero, out _));
                 float rightError = Vector3.Distance(right.Position, Landing(metrics.RightAnkle, frame, Vector3.zero, out _));
+                leftError = Mathf.Max(leftError, Quaternion.Angle(left.Rotation, frame.Rotation) > 35 ? tolerance * 2 : 0);
+                rightError = Mathf.Max(rightError, Quaternion.Angle(right.Rotation, frame.Rotation) > 35 ? tolerance * 2 : 0);
                 if (Mathf.Max(leftError, rightError) > tolerance)
                 {
                     bool chooseLeft = leftError >= rightError;
@@ -90,8 +120,13 @@ namespace Kocp.ProceduralAnimation
                 }
             }
             wasMoving = moving;
-            Left = Target(left, metrics.LeftHip, frame, !left.Swing);
-            Right = Target(right, metrics.RightHip, frame, !right.Swing);
+            // One source of truth: torso and arms follow these actual foot placements and swing phases.
+            Stride = Mathf.Clamp(frame.LocalVector(left.Position - right.Position).z / (metrics.LegLength * .68f), -1, 1);
+            if (left.Swing) Phase = .5f + LeftSwing * .5f;
+            else if (right.Swing) Phase = RightSwing * .5f;
+            float detail = input.SuppressDetails ? 0 : settings.Details.Weight;
+            Left = Target(left, metrics.LeftHip, frame, !left.Swing, detail);
+            Right = Target(right, metrics.RightHip, frame, !right.Swing, detail);
         }
 
         void Initialize(CharacterFrame frame)
@@ -136,10 +171,12 @@ namespace Kocp.ProceduralAnimation
             normal = frame.Up;
             return reference;
         }
-        LimbTarget Target(Foot foot, Vector3 hip, CharacterFrame frame, bool planted)
+        LimbTarget Target(Foot foot, Vector3 hip, CharacterFrame frame, bool planted, float detail = 0)
         {
             Vector3 hint = frame.Point(hip + new Vector3(Mathf.Sign(hip.x) * .04f, -.25f, .65f) * metrics.Size);
-            return new LimbTarget(foot.Position, foot.Rotation, hint, planted);
+            float t = foot.Swing ? foot.Elapsed / foot.Duration : 0;
+            float roll = Mathf.Sin(t * Mathf.PI) * (1 - 2 * t) * settings.Details.SwingFootRoll * detail;
+            return new LimbTarget(foot.Position, foot.Rotation * Quaternion.Euler(roll, 0, 0), hint, planted);
         }
     }
 }

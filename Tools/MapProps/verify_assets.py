@@ -23,7 +23,10 @@ def main():
     old_counts = {(e["id"], e["variant"]): e["triangles"] for e in detail_baseline["entries"]}
     assert expected == actual, ("Catalog coverage mismatch", expected - actual, actual - expected)
     assert len(actual) == len(report["entries"]) == report["prefabs"]
-    assert report["sourceRows"] == len(catalog["items"]) == 120
+    assert report["sourceRows"] == len(catalog["items"])
+    assert old_counts.keys() <= actual, "Historical assets missing from catalog"
+    items = {item["id"]: item for item in catalog["items"]}
+    assert len(items) == len(catalog["items"]), "Duplicate catalog IDs"
     assert report["newMaterials"] == 0
     assert not list(out.rglob("*.mat")) and not list(out.rglob("*.shader"))
     material_root = root / "Assets/Art/PixelMaterials/Materials"
@@ -59,9 +62,15 @@ def main():
             index_format = int(re.search(r"m_IndexFormat: (\d+)", block).group(1))
             actual_triangles += len(buffer) // (8 if index_format == 1 else 4) // 3
         assert actual_triangles == entry["triangles"], ("Saved mesh count differs from report", prefab, actual_triangles, entry["triangles"])
-        previous = old_counts[(entry["id"], entry["variant"])]
+        previous = old_counts.get((entry["id"], entry["variant"]), 0)
         assert entry["previousTriangles"] == previous
-        assert actual_triangles >= previous * 2, ("Detail below 2x", prefab, previous, actual_triangles)
+        if previous:
+            assert actual_triangles >= previous * 2, ("Detail below 2x", prefab, previous, actual_triangles)
+            assert abs(entry["triangleMultiplier"] - actual_triangles / previous) < .0001
+        else:
+            item = items[entry["id"]]
+            assert 0 < item["minTriangles"] <= actual_triangles <= item["maxTriangles"], ("New asset outside its triangle budget", prefab, actual_triangles)
+            assert entry["triangleMultiplier"] == 0, "New assets must not claim historical detail multipliers"
         for file_id, mesh_guid in re.findall(r"m_Mesh: \{fileID: (-?\d+), guid: ([0-9a-f]{32}), type: \d+\}", text):
             assert mesh_guid == guid(mesh) and file_id in subassets, ("Broken mesh reference", prefab, file_id)
         material_guids = re.findall(r"- \{fileID: 2100000, guid: ([0-9a-f]{32}), type: 2\}", text)
@@ -98,10 +107,17 @@ def main():
     assert report["detailLevel"] == 2
     assert tri_sum == report["totalTriangles"]
     assert report["previousTotalTriangles"] == detail_baseline["totalTriangles"]
+    original = [e for e in report["entries"] if e["previousTriangles"] > 0]
+    added = [e for e in report["entries"] if e["previousTriangles"] == 0]
+    assert report["baselinePrefabs"] == len(original) == len(old_counts)
+    assert report["addedPrefabs"] == len(added)
+    assert report["baselineTriangles"] == sum(e["triangles"] for e in original)
+    assert report["addedTriangles"] == sum(e["triangles"] for e in added)
+    assert abs(report["triangleMultiplier"] - report["baselineTriangles"] / detail_baseline["totalTriangles"]) < .0001
     used = set().union(*(set(e["materials"]) for e in report["entries"]))
     print(f"PASS: {len(catalog['items'])} rows, {len(actual)} prefabs, {len(report['previewScenes'])} scenes, {len(used)} existing materials used, 0 new materials.")
     print(f"Visual triangles: {tri_sum:,}; maximum per prefab: {max(e['triangles'] for e in report['entries']):,}; UV edge error: {report['maxUvEdgeError']:.8f} m.")
-    print(f"Detail increase: {tri_sum / detail_baseline['totalTriangles']:.3f}x total; all {len(actual)} prefabs >= 2x baseline.")
+    print(f"Historical detail increase: {report['triangleMultiplier']:.3f}x; all {len(original)} original prefabs >= 2x baseline; {len(added)} new prefabs meet their declared budgets.")
     if checked:
         print(f"Unchanged material/texture/shader files and material metadata: {checked} SHA-256 checks passed.")
 

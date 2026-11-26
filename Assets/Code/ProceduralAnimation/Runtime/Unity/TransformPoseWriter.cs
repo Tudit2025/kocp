@@ -6,7 +6,8 @@ namespace Kocp.ProceduralAnimation
     {
         readonly HumanoidRigBinding rig;
         readonly ITwoBoneSolver solver;
-        readonly WeaponRig weapon;
+        WeaponRig weapon;
+        public void SetWeapon(WeaponRig value) => weapon = value;
         public float MaximumLimbError { get; private set; }
         public TransformPoseWriter(HumanoidRigBinding rig, ITwoBoneSolver solver, WeaponRig weapon = null)
         { this.rig = rig; this.solver = solver; this.weapon = weapon; }
@@ -14,7 +15,7 @@ namespace Kocp.ProceduralAnimation
         public void RestorePose()
         {
             foreach (BoundBone bone in rig.Bones)
-                bone.Transform.SetLocalPositionAndRotation(bone.LocalPosition, bone.LocalRotation);
+                if (bone != null && bone.Transform) bone.Transform.SetLocalPositionAndRotation(bone.LocalPosition, bone.LocalRotation);
         }
         public void ApplyPose(CharacterFrame frame, CharacterPose pose)
         {
@@ -22,15 +23,18 @@ namespace Kocp.ProceduralAnimation
             BoundBone hips = rig[BoneId.Hips];
             hips.Transform.position += frame.Rotation * (pose.HipsOffset * frame.Scale);
             Rotate(BoneId.Hips, pose.HipsRotation); Rotate(BoneId.Spine, pose.SpineRotation);
-            Rotate(BoneId.Chest, pose.ChestRotation); Rotate(BoneId.Head, pose.HeadRotation);
+            Rotate(BoneId.Chest, pose.ChestRotation); Rotate(BoneId.Neck, pose.NeckRotation); Rotate(BoneId.Head, pose.HeadRotation);
+            Rotate(BoneId.LeftShoulder, pose.LeftShoulderRotation); Rotate(BoneId.RightShoulder, pose.RightShoulderRotation);
             Solve(BoneId.LeftUpperLeg, BoneId.LeftLowerLeg, BoneId.LeftFoot, pose.LeftFoot);
             Solve(BoneId.RightUpperLeg, BoneId.RightLowerLeg, BoneId.RightFoot, pose.RightFoot);
+            Rotate(BoneId.LeftToes, pose.LeftToesRotation); Rotate(BoneId.RightToes, pose.RightToesRotation);
             Solve(BoneId.LeftUpperArm, BoneId.LeftLowerArm, BoneId.LeftHand, pose.LeftHand);
             Solve(BoneId.RightUpperArm, BoneId.RightLowerArm, BoneId.RightHand, pose.RightHand);
             if (weapon) weapon.Apply(pose.WeaponPose, pose.WeaponVisible);
         }
         void Rotate(BoneId id, Quaternion delta)
         {
+            if (!rig.HasBone(id)) return;
             BoundBone bone = rig[id];
             bone.Transform.localRotation = Quaternion.Inverse(bone.ParentModelRotation) * delta * bone.ParentModelRotation * bone.LocalRotation;
         }

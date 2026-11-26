@@ -10,7 +10,7 @@ namespace Kocp.ProceduralAnimation.Samples
         public ProceduralAnimator Animation;
         public Camera Camera;
         public InteractionTarget[] Targets;
-        bool armed = true, aiming, running;
+        bool armed = true, aiming, running, looking;
         Vector3 aimPoint;
         float shotTimer, noticeTimer;
         string notice;
@@ -30,6 +30,8 @@ namespace Kocp.ProceduralAnimation.Samples
             running = keyboard.leftShiftKey.isPressed;
             bool crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
             if (keyboard.tabKey.wasPressedThisFrame) armed = !armed;
+            if (keyboard.bKey.wasPressedThisFrame) DemoPresentation.DetailsEnabled = !DemoPresentation.DetailsEnabled;
+            looking = keyboard.lKey.isPressed;
             aiming = armed && (mouse.rightButton.isPressed || mouse.leftButton.isPressed);
             Ray ray = Camera.ScreenPointToRay(mouse.position.ReadValue());
             float aimHeight = Mathf.Lerp(1.3f, .95f, Motor.Crouch);
@@ -52,13 +54,15 @@ namespace Kocp.ProceduralAnimation.Samples
             notice = "Move within arm reach of the orange console"; noticeTimer = 2;
         }
         public AnimationInput ReadAnimationState() => new AnimationInput { Velocity = Motor.Velocity, Grounded = Motor.Grounded,
-            Crouch = Motor.Crouch, Sprint = running ? 1 : 0, Aim = aiming ? 1 : 0, Weapon = armed ? 1 : 0, AimPoint = aimPoint };
+            Crouch = Motor.Crouch, Sprint = running ? 1 : 0, Aim = aiming ? 1 : 0, Weapon = armed ? 1 : 0, AimPoint = aimPoint,
+            LookPoint = aimPoint, LookWeight = looking ? 1 : 0, SuppressDetails = !DemoPresentation.DetailsEnabled };
         void OnGUI()
         {
-            GUI.Box(new Rect(16, 16, 515, 100), "PROCEDURAL TACTICAL ANIMATION / Prototype 02");
+            GUI.Box(new Rect(16, 16, 570, 122), "PROCEDURAL TACTICAL ANIMATION / Prototype 02");
             GUI.Label(new Rect(30, 42, 490, 24), "WASD move  |  Shift run  |  Ctrl / C crouch  |  Mouse aim");
             GUI.Label(new Rect(30, 64, 490, 24), "RMB aim  |  LMB fire  |  Tab holster  |  E interact");
             GUI.Label(new Rect(30, 86, 490, 24), "Back row: six autonomous examples using the same animation core");
+            GUI.Label(new Rect(30, 108, 550, 24), "Hold L: independent look  |  B: details " + (DemoPresentation.DetailsEnabled ? "ON" : "OFF"));
             if (noticeTimer > 0) GUI.Label(new Rect(20, Screen.height - 42, 700, 30), notice);
         }
     }

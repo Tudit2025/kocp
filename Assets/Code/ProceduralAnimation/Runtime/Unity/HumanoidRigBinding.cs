@@ -5,7 +5,9 @@ namespace Kocp.ProceduralAnimation
 {
     public enum BoneId { Hips, Spine, Chest, Head, LeftUpperArm, LeftLowerArm, LeftHand,
         RightUpperArm, RightLowerArm, RightHand, LeftUpperLeg, LeftLowerLeg, LeftFoot,
-        RightUpperLeg, RightLowerLeg, RightFoot, Count }
+        RightUpperLeg, RightLowerLeg, RightFoot,
+        // Append only: the first 16 serialized slots remain compatible with existing prefabs.
+        Neck, LeftShoulder, RightShoulder, LeftToes, RightToes, Count }
 
     [Serializable]
     public sealed class BoundBone
@@ -26,8 +28,10 @@ namespace Kocp.ProceduralAnimation
             HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm,
             HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg,
             HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg,
-            HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
+            HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.Neck,
+            HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.LeftToes, HumanBodyBones.RightToes };
         public BoundBone this[BoneId id] => Bones[(int)id];
+        public bool HasBone(BoneId id) => Bones != null && (int)id < Bones.Length && Bones[(int)id] != null && Bones[(int)id].Transform;
         public CharacterFrame Frame => new CharacterFrame(transform.position, transform.rotation, transform.lossyScale.x);
 
         [ContextMenu("Map Humanoid and Capture Bind Pose (T Pose)")]
@@ -47,6 +51,7 @@ namespace Kocp.ProceduralAnimation
             Quaternion inverse = Quaternion.Inverse(transform.rotation);
             foreach (BoundBone bone in Bones)
             {
+                if (bone == null || !bone.Transform) continue;
                 bone.LocalPosition = bone.Transform.localPosition;
                 bone.LocalRotation = bone.Transform.localRotation;
                 bone.ModelPosition = transform.InverseTransformPoint(bone.Transform.position);
@@ -62,22 +67,33 @@ namespace Kocp.ProceduralAnimation
             if (!captured) throw new InvalidOperationException("Capture the rig's rest pose before enabling procedural animation.");
             Vector3 P(BoneId id) => this[id].ModelPosition;
             float Length(BoneId root, BoneId mid, BoneId end) => Vector3.Distance(P(root), P(mid)) + Vector3.Distance(P(mid), P(end));
+            Vector3? Optional(BoneId id) => HasBone(id) ? P(id) : (Vector3?)null;
             return new SkeletonMetrics(P(BoneId.Hips), P(BoneId.Spine), P(BoneId.Chest), P(BoneId.Head),
                 P(BoneId.LeftUpperArm), P(BoneId.RightUpperArm), P(BoneId.LeftUpperLeg), P(BoneId.RightUpperLeg),
                 P(BoneId.LeftFoot), P(BoneId.RightFoot), Length(BoneId.LeftUpperArm, BoneId.LeftLowerArm, BoneId.LeftHand),
                 Length(BoneId.RightUpperArm, BoneId.RightLowerArm, BoneId.RightHand),
                 Length(BoneId.LeftUpperLeg, BoneId.LeftLowerLeg, BoneId.LeftFoot),
-                Length(BoneId.RightUpperLeg, BoneId.RightLowerLeg, BoneId.RightFoot));
+                Length(BoneId.RightUpperLeg, BoneId.RightLowerLeg, BoneId.RightFoot),
+                Optional(BoneId.Neck), Optional(BoneId.LeftShoulder), Optional(BoneId.RightShoulder),
+                Vector3.Distance(P(BoneId.LeftUpperArm), P(BoneId.LeftLowerArm)),
+                Vector3.Distance(P(BoneId.RightUpperArm), P(BoneId.RightLowerArm)),
+                Vector3.Distance(P(BoneId.LeftUpperLeg), P(BoneId.LeftLowerLeg)),
+                Vector3.Distance(P(BoneId.RightUpperLeg), P(BoneId.RightLowerLeg)),
+                Optional(BoneId.LeftToes), Optional(BoneId.RightToes));
         }
         void ValidateReferences()
         {
             Vector3 scale = transform.lossyScale;
             if (scale.x <= 0 || Mathf.Abs(scale.x - scale.y) > .001f || Mathf.Abs(scale.x - scale.z) > .001f)
                 throw new InvalidOperationException("The rig requires a positive uniform world scale.");
-            if (Bones == null || Bones.Length != (int)BoneId.Count) throw new InvalidOperationException("Incomplete bone bindings.");
+            if (Bones == null || Bones.Length < (int)BoneId.Neck) throw new InvalidOperationException("Incomplete bone bindings.");
+            if (Bones.Length < (int)BoneId.Count) Array.Resize(ref Bones, (int)BoneId.Count);
             for (int i = 0; i < Bones.Length; i++)
+            {
+                if (i >= (int)BoneId.Neck && (Bones[i] == null || !Bones[i].Transform)) continue;
                 if (Bones[i] == null || !Bones[i].Transform || !Bones[i].Transform.IsChildOf(transform))
                     throw new InvalidOperationException("Missing or external bone: " + (BoneId)i);
+            }
             Chain(BoneId.LeftUpperArm, BoneId.LeftLowerArm, BoneId.LeftHand);
             Chain(BoneId.RightUpperArm, BoneId.RightLowerArm, BoneId.RightHand);
             Chain(BoneId.LeftUpperLeg, BoneId.LeftLowerLeg, BoneId.LeftFoot);

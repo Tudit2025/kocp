@@ -1,0 +1,54 @@
+{
+  "unity": "6000.3.29f1",
+  "urp": "17.3.0",
+  "tests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "gpuImageChecks": {
+    "InteractionPressed": {
+      "changedPixels": 9570,
+      "maxChannelDifference": 99,
+      "meanDifference": 0.224765625
+    },
+    "InteractionRecovered": {
+      "changedPixels": 0,
+      "maxChannelDifference": 0,
+      "meanDifference": 0.0
+    },
+    "InteractionOtherFloor": {
+      "changedPixels": 0,
+      "maxChannelDifference": 0,
+      "meanDifference": 0.0
+    }
+  },
+  "unchangedBaselineFiles": {
+    "GrassDynamicMaterialBaseline.json": 372,
+    "GrassDynamicMapBaseline.json": 2134
+  },
+  "build": {
+    "triangles": 220,
+    "vertices": 660,
+    "maxActors": 4,
+    "grassInstances": 57,
+    "captureFrames": 120,
+    "captureFps": 15,
+    "shader": "KOCP/Vegetation/DynamicGrass",
+    "sourceMaterial": "M_Foliage_Green",
+    "data": "UV0: metric; UV3: leaf t/flexibility/phase/height; UV4: root OS",
+    "originalMaterialLibraryUnchanged": true,
+    "shaderErrors": false,
+    "maxUvEdgeError": 2.9802322387695312e-08
+  },
+  "capacityUpdate": {
+    "maxActors": 64,
+    "blockFilteringImplemented": false,
+    "todo": "GRASS_BLOCK_INTERACTION",
+    "testsPassed": 8,
+    "testsFailed": 0,
+    "forwardShaderCompiled": true,
+    "graphicsApi": "Direct3D11",
+    "testResults": "TestResults.xml"
+  },
+  "recordedDemoNote": "build, gpuImageChecks and unchangedBaselineFiles describe the original four-slot demo; not rerun for this capacity update."
+}

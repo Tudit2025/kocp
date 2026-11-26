@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_sbar
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: sbar
+  displayName: SARB-15 bullpup
+  visualPrefab: {fileID: 5728947401383076804, guid: 0689420b1be5a0d48bc4ce099473f394, type: 3}
+  animationProfile: {fileID: 11400000, guid: f210e2c8f326df94c96caccb82aeaab0, type: 2}
+  fireMode: 1
+  capacity: 30
+  initialReserve: 90
+  pellets: 1
+  secondsPerShot: 0.12
+  damage: 25
+  range: 80
+  spreadDegrees: 0.4
+  manualCycle: 0
+  cycleSeconds: 0.55
+  gunplayVersion: 1
+  penetration: 2
+  baseAccuracy: 0.8
+  bloomPerShot: 0.045
+  bloomRecovery: 0.22
+  recoilPerShot: 0.12
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  shotAudio: {fileID: 11400000, guid: 03ace325c6eaafd4f9b7b3fea3403c60, type: 2}
+  shotPitch: 0.97
+  shotGainDb: 0

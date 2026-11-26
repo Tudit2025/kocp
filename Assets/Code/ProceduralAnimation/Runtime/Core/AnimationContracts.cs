@@ -16,6 +16,9 @@ namespace Kocp.ProceduralAnimation
         [Range(0, 1)] public float Aim;
         [Range(0, 1)] public float Weapon;
         public Vector3 AimPoint;
+        public Vector3 LookPoint;
+        [Range(0, 1)] public float LookWeight;
+        public bool SuppressDetails;
 
         public static AnimationInput Idle(Vector3 aimPoint) => new AnimationInput
         { Grounded = true, AimPoint = aimPoint };
@@ -62,6 +65,12 @@ namespace Kocp.ProceduralAnimation
         void RestorePose();
     }
 
+    // Optional gameplay layer, evaluated after locomotion and before the single bone write.
+    public interface ICharacterPoseModifier
+    {
+        void ModifyPose(CharacterFrame frame, AnimationInput input, float deltaTime, CharacterPose pose);
+    }
+
     public interface ITwoBoneSolver
     {
         TwoBoneSolution Solve(Vector3 origin, float firstLength, float secondLength,
@@ -83,10 +92,17 @@ namespace Kocp.ProceduralAnimation
         public Vector3 HipsOffset;
         public Quaternion HipsRotation = Quaternion.identity, SpineRotation = Quaternion.identity;
         public Quaternion ChestRotation = Quaternion.identity, HeadRotation = Quaternion.identity;
+        public Quaternion NeckRotation = Quaternion.identity;
+        public Quaternion LeftShoulderRotation = Quaternion.identity, RightShoulderRotation = Quaternion.identity;
+        public Quaternion LeftToesRotation = Quaternion.identity, RightToesRotation = Quaternion.identity;
         public LimbTarget LeftFoot, RightFoot, LeftHand, RightHand;
         public Pose WeaponPose;
         public float Crouch, GaitPhase, Speed;
         public bool WeaponVisible;
+        public float LeftSupport, RightSupport, SuggestedTurnDegrees, Breath;
+        public float KneelWeight, KneeContactWeight;
+        public bool LeftKneeDown;
+        public Vector3 KneeContact;
     }
 
     public sealed class SkeletonMetrics
@@ -94,12 +110,22 @@ namespace Kocp.ProceduralAnimation
         public readonly Vector3 Hips, Spine, Chest, Head;
         public readonly Vector3 LeftShoulder, RightShoulder, LeftHip, RightHip, LeftAnkle, RightAnkle;
         public readonly float LeftArmLength, RightArmLength, LeftLegLength, RightLegLength;
+        public readonly Vector3 Neck, LeftClavicle, RightClavicle;
+        public readonly float LeftUpperArmLength, RightUpperArmLength;
+        public readonly bool HasNeck, HasLeftShoulder, HasRightShoulder;
+        public readonly float LeftUpperLegLength, RightUpperLegLength;
+        public readonly Vector3 LeftToes, RightToes;
+        public readonly bool HasLeftToes, HasRightToes;
         public float LegLength => (LeftLegLength + RightLegLength) * .5f;
         public float Size => LegLength / .835f;
         public SkeletonMetrics(Vector3 hips, Vector3 spine, Vector3 chest, Vector3 head,
             Vector3 leftShoulder, Vector3 rightShoulder, Vector3 leftHip, Vector3 rightHip,
             Vector3 leftAnkle, Vector3 rightAnkle, float leftArmLength, float rightArmLength,
-            float leftLegLength, float rightLegLength)
+            float leftLegLength, float rightLegLength, Vector3? neck = null,
+            Vector3? leftClavicle = null, Vector3? rightClavicle = null,
+            float leftUpperArmLength = 0, float rightUpperArmLength = 0,
+            float leftUpperLegLength = 0, float rightUpperLegLength = 0,
+            Vector3? leftToes = null, Vector3? rightToes = null)
         {
             if (Mathf.Min(leftArmLength, rightArmLength, leftLegLength, rightLegLength) < .001f)
                 throw new ArgumentException("Limb lengths must be positive.");
@@ -108,6 +134,15 @@ namespace Kocp.ProceduralAnimation
             LeftHip = leftHip; RightHip = rightHip; LeftAnkle = leftAnkle; RightAnkle = rightAnkle;
             LeftArmLength = leftArmLength; RightArmLength = rightArmLength;
             LeftLegLength = leftLegLength; RightLegLength = rightLegLength;
+            HasNeck = neck.HasValue; Neck = neck ?? head;
+            HasLeftShoulder = leftClavicle.HasValue; LeftClavicle = leftClavicle ?? leftShoulder;
+            HasRightShoulder = rightClavicle.HasValue; RightClavicle = rightClavicle ?? rightShoulder;
+            LeftUpperArmLength = leftUpperArmLength > 0 ? leftUpperArmLength : leftArmLength * .545f;
+            RightUpperArmLength = rightUpperArmLength > 0 ? rightUpperArmLength : rightArmLength * .545f;
+            LeftUpperLegLength = leftUpperLegLength > 0 ? leftUpperLegLength : leftLegLength * .49f;
+            RightUpperLegLength = rightUpperLegLength > 0 ? rightUpperLegLength : rightLegLength * .49f;
+            HasLeftToes = leftToes.HasValue; HasRightToes = rightToes.HasValue;
+            LeftToes = leftToes ?? leftAnkle; RightToes = rightToes ?? rightAnkle;
         }
     }
 
@@ -128,14 +163,21 @@ namespace Kocp.ProceduralAnimation
     {
         public HandSide Hand;
         public Pose Target;
-        public float ReachTime, HoldTime, ReturnTime;
-        public InteractionRequest(HandSide hand, Pose target, float reachTime = .3f, float holdTime = .35f, float returnTime = .3f)
-        { Hand = hand; Target = target; ReachTime = reachTime; HoldTime = holdTime; ReturnTime = returnTime; }
+        public float ReachTime, HoldTime, ReturnTime, PrepareTime;
+        // Target-local approach arc and contact motion; gameplay owns the interacted object's movement.
+        public Vector3 ApproachOffset, ContactOffset;
+        public InteractionRequest(HandSide hand, Pose target, float reachTime = .3f, float holdTime = .35f,
+            float returnTime = .3f, float prepareTime = .1f)
+        {
+            Hand = hand; Target = target; ReachTime = reachTime; HoldTime = holdTime; ReturnTime = returnTime;
+            PrepareTime = prepareTime; ApproachOffset = new Vector3(0, .045f, -.04f); ContactOffset = Vector3.zero;
+        }
     }
 
     public static class AnimationMath
     {
         public static float Damp(float from, float to, float response, float dt) => Mathf.Lerp(from, to, 1 - Mathf.Exp(-response * dt));
+        public static Vector3 Damp(Vector3 from, Vector3 to, float response, float dt) => Vector3.Lerp(from, to, 1 - Mathf.Exp(-response * dt));
         public static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
         public static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
         public static bool Finite(Quaternion q) => float.IsFinite(q.x) && float.IsFinite(q.y) && float.IsFinite(q.z) && float.IsFinite(q.w) && Quaternion.Dot(q, q) > .0001f;

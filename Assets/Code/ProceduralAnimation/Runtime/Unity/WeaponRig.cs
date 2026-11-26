@@ -7,6 +7,8 @@ namespace Kocp.ProceduralAnimation
     {
         public Transform RightGrip, LeftGrip, Muzzle;
         public GameObject Visual;
+        [Tooltip("Legacy prototypes can scale with the skeleton. Metre-authored game weapons keep this disabled.")]
+        public bool MatchCharacterSize = true;
         public WeaponGripData ReadGrips()
         {
             if (!RightGrip || !LeftGrip) return WeaponGripData.Rifle;

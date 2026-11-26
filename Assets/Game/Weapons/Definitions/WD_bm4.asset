@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_bm4
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: bm4
+  displayName: Benelli M4
+  visualPrefab: {fileID: 9187646119139361725, guid: a94fdfb5bc34cbb408531dcd3e0ad90a, type: 3}
+  animationProfile: {fileID: 11400000, guid: 81788cc0d0f1a574da369af112f15447, type: 2}
+  fireMode: 0
+  capacity: 7
+  initialReserve: 21
+  pellets: 7
+  secondsPerShot: 0.5
+  damage: 10
+  range: 12
+  spreadDegrees: 3
+  manualCycle: 0
+  cycleSeconds: 0.55
+  gunplayVersion: 1
+  penetration: 1
+  baseAccuracy: 0.65
+  bloomPerShot: 0.1
+  bloomRecovery: 0.15
+  recoilPerShot: 0.26
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  shotAudio: {fileID: 11400000, guid: f9701b3b36ac7b845a285bf6097b6ea2, type: 2}
+  shotPitch: 1
+  shotGainDb: 0

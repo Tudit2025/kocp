@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_bcar
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: bcar
+  displayName: FN SCAR 17S
+  visualPrefab: {fileID: 3702491447990229128, guid: 32d7a14fbf5ad044c9c749a80072c658, type: 3}
+  animationProfile: {fileID: 11400000, guid: e128d8eba410db04e95acbf5547edf15, type: 2}
+  fireMode: 1
+  capacity: 20
+  initialReserve: 60
+  pellets: 1
+  secondsPerShot: 0.14
+  damage: 34
+  range: 80
+  spreadDegrees: 0.4
+  manualCycle: 0
+  cycleSeconds: 0.55
+  gunplayVersion: 1
+  penetration: 2
+  baseAccuracy: 0.8
+  bloomPerShot: 0.045
+  bloomRecovery: 0.22
+  recoilPerShot: 0.12
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  shotAudio: {fileID: 11400000, guid: 96717817ae1866a4aa7da88533ad4190, type: 2}
+  shotPitch: 1.02
+  shotGainDb: 0

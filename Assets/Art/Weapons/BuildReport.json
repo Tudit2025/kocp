@@ -1,0 +1,450 @@
+{
+    "status": "PASS",
+    "texturePolicy": "Existing PixelMaterials only; metric UVs; albedo 10 px/m, normals 20 px/m; reference images are not imported.",
+    "animationStatus": "Authored markers and profiles; runtime reload consumer not implemented.",
+    "count": 12,
+    "totalTriangles": 72080,
+    "newMaterials": 0,
+    "newSurfaceTextures": 0,
+    "newShaders": 0,
+    "sharedMaterialFilesUnchanged": 372,
+    "sharedMaterials": [
+        "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+    ],
+    "entries": [
+        {
+            "id": "300ss",
+            "name": "SIG MCX Rattler LT style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_300ss.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_300ss.asset",
+            "source": "https://www.sigsauer.com/mcx-rattler-lt.html",
+            "note": "Manufacturer PMCX-300B-6B-LT-PCB: 645 mm overall, 57 mm width. Photo identification is by appearance; brace geometry follows supplied image.",
+            "triangles": 5616,
+            "meshCount": 13,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.054349999874830249,
+                "y": 0.21851307153701783,
+                "z": 0.6428921222686768
+            },
+            "targetLength": 0.6449999809265137,
+            "lengthError": 0.002107858657836914,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "bcar",
+            "name": "FN SCAR 17S style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_bcar.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_bcar.asset",
+            "source": "https://s3.amazonaws.com/files.ammunitiondepot.com/fn-firearms/carbines-current/fn-scar-16s-17s-nrch-owners-manual-2021.pdf",
+            "note": "FN manual: 36.0-38.5 in overall; model uses extended 978 mm. Central housing widths are visual estimates within the published 3.2 in envelope.",
+            "triangles": 6720,
+            "meshCount": 14,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.07799999415874481,
+                "y": 0.26094144582748415,
+                "z": 0.9780000448226929
+            },
+            "targetLength": 0.9779999852180481,
+            "lengthError": 5.960464477539063e-8,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "bm4",
+            "name": "Benelli M4 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_bm4.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_bm4.asset",
+            "source": "https://www.benelliusa.com/shotguns/m4-tactical-semi-auto-shotguns",
+            "note": "Benelli publishes 40 in overall. Adjustable stock outline follows supplied image; width is an art estimate.",
+            "triangles": 4456,
+            "meshCount": 12,
+            "colliders": 4,
+            "markers": 8,
+            "size": {
+                "x": 0.06199999526143074,
+                "y": 0.194268137216568,
+                "z": 1.0171165466308594
+            },
+            "targetLength": 1.0160000324249268,
+            "lengthError": 0.0011165142059326172,
+            "maxUvEdgeError": 3.119930624961853e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "gali",
+            "name": "Galil AR style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_gali.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_gali.asset",
+            "source": "https://www.indumil.gov.co/wp-content/uploads/2020/02/Catalogo-de-Armas-Productos-y-Servicios-Indumil-2023.pdf",
+            "note": "INDUMIL Galil AR: 979 mm stock extended. Photo has a short straight magazine; this visual configuration is preserved. Width is an art estimate.",
+            "triangles": 4776,
+            "meshCount": 14,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.057999998331069949,
+                "y": 0.2388329654932022,
+                "z": 0.9789999723434448
+            },
+            "targetLength": 0.9789999723434448,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 4.470348358154297e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "hka",
+            "name": "HK416 D10 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_hka.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_hka.asset",
+            "source": "https://hk-usa.com/wp-content/uploads/2023/09/HK416_HK416-A5-Info-Sheet.pdf",
+            "note": "HK416 10.4 in: 27.6-31.4 in overall; selected 797 mm extended configuration based on supplied short barrel silhouette.",
+            "triangles": 7980,
+            "meshCount": 14,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.06700000166893006,
+                "y": 0.28775712847709658,
+                "z": 0.7969999313354492
+            },
+            "targetLength": 0.796999990940094,
+            "lengthError": 5.960464477539063e-8,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "hks",
+            "name": "HK MP5 A3 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_hks.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_hks.asset",
+            "source": "https://s3.amazonaws.com/hk-manuals/files/Military/MP5/MP5_Presentation.pdf",
+            "note": "Adopted 660 mm from the HK-authored legacy retractable-stock MP5 presentation (table labels A5). Photo resembles A3; exact variant is not certified. Width follows the 50 mm family envelope.",
+            "triangles": 5428,
+            "meshCount": 13,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.05299999564886093,
+                "y": 0.25966668128967287,
+                "z": 0.6585333347320557
+            },
+            "targetLength": 0.6600000262260437,
+            "lengthError": 0.0014666914939880372,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "hkt",
+            "name": "HK MP7 A1 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_hkt.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_hkt.asset",
+            "source": "https://www.bundeswehr.de/de/ausruestung-technik-bundeswehr/ausruestung-bewaffnung/mp7",
+            "note": "Bundeswehr MP7 A1 extended length 638 mm; HK width 51 mm. Fold-down foregrip and stock are shown deployed.",
+            "triangles": 7780,
+            "meshCount": 16,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.05199999734759331,
+                "y": 0.2175121307373047,
+                "z": 0.6372958421707153
+            },
+            "targetLength": 0.6380000114440918,
+            "lengthError": 0.0007041692733764648,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Magazine",
+                "Trigger",
+                "Foregrip",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "Optic",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "m500",
+            "name": "Mossberg 500 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_m500.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_m500.asset",
+            "source": "https://www.af.mil/Portals/1/documents/airman_archive/The%20Book%202011.pdf",
+            "note": "USAF equipment guide groups M1200/M500/M870 shotguns at 40.75 in. Adopted approximate 1035 mm game length, not a uniquely confirmed Mossberg SKU; width estimated.",
+            "triangles": 4788,
+            "meshCount": 11,
+            "colliders": 4,
+            "markers": 7,
+            "size": {
+                "x": 0.04500000178813934,
+                "y": 0.16564567387104035,
+                "z": 1.036142349243164
+            },
+            "targetLength": 1.034999966621399,
+            "lengthError": 0.0011423826217651368,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Trigger",
+                "Pump",
+                "Barrel",
+                "Heatshield",
+                "Bolt",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "rambo",
+            "name": "M60 style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_rambo.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_rambo.asset",
+            "source": "https://www.af.mil/Portals/1/documents/airman_archive/The%20Book%202011.pdf",
+            "note": "USAF lists M60 at 43.5 in. Tiny rear sling wire excluded from overall stock-to-muzzle scale. Receiver width and hidden surfaces are art estimates.",
+            "triangles": 6476,
+            "meshCount": 15,
+            "colliders": 4,
+            "markers": 9,
+            "size": {
+                "x": 0.09600000083446503,
+                "y": 0.2305925190448761,
+                "z": 1.1050000190734864
+            },
+            "targetLength": 1.1050000190734864,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Handguard",
+                "Barrel",
+                "Sights",
+                "FeedCover",
+                "Bolt",
+                "Bipod"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "sbar",
+            "name": "SARB-15 style bullpup",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_sbar.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_sbar.asset",
+            "source": "https://www.sru-precision.com/sarb-15",
+            "note": "SRU states 26-29 in overall for a 16 in configuration. Adopted 700 mm within that range; exact host upper not identifiable from this photo. Width estimated.",
+            "triangles": 6304,
+            "meshCount": 12,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.06700000166893006,
+                "y": 0.2202850729227066,
+                "z": 0.6992324590682983
+            },
+            "targetLength": 0.699999988079071,
+            "lengthError": 0.0007675290107727051,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "sr25sr93j1",
+            "name": "SR-25 Match style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_sr25sr93j1.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_sr25sr93j1.asset",
+            "source": "https://pdfcoffee.com/knights-catalog-pdf-free.html",
+            "note": "Archived manufacturer catalog lists Match rifle 43.5 in with 24 in barrel. Supplied photo omits magazine; model adds a simple removable short magazine for animation integration. Width estimated.",
+            "triangles": 6148,
+            "meshCount": 12,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.056999996304512027,
+                "y": 0.17935186624526978,
+                "z": 1.1050000190734864
+            },
+            "targetLength": 1.1050000190734864,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "sscm",
+            "name": "SIG CROSS Magnum style",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_sscm.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_sscm.asset",
+            "source": "https://www.sigsauer.com/blog/sig-sauer-releases-cross-magnum-bolt-action-rifle",
+            "note": "SIG publishes 45.2 in (1148 mm) overall, 3.25 in width. Bolt handle accounts for envelope width; structural cross-sections are visual estimates.",
+            "triangles": 5608,
+            "meshCount": 13,
+            "colliders": 5,
+            "markers": 9,
+            "size": {
+                "x": 0.07850000262260437,
+                "y": 0.1738257110118866,
+                "z": 1.146749496459961
+            },
+            "targetLength": 1.1480000019073487,
+            "lengthError": 0.0012505054473876954,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Receiver",
+                "Stock",
+                "Grip",
+                "Trigger",
+                "Magazine",
+                "Handguard",
+                "Barrel",
+                "Bolt"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        }
+    ]
+}

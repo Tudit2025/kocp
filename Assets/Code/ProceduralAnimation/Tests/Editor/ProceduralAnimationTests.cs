@@ -88,7 +88,7 @@ namespace Kocp.ProceduralAnimation.Tests
         {
             var model = new InteractionModel(); int contacts = 0; model.Contact += () => contacts++;
             model.Begin(new InteractionRequest(HandSide.Left, new Pose(Vector3.one, Quaternion.identity)));
-            model.Tick(.1f); float weight = model.Weight; model.Cancel(); model.Tick(.01f);
+            model.Tick(.2f); float weight = model.Weight; model.Cancel(); model.Tick(.01f);
             Assert.That(model.Weight, Is.LessThan(weight)); Assert.That(model.Weight, Is.GreaterThan(0));
             model.Tick(1); Assert.That(contacts, Is.Zero); Assert.That(model.Active, Is.False);
         }
@@ -108,7 +108,7 @@ namespace Kocp.ProceduralAnimation.Tests
             Assert.That(controller.BeginInteraction(new InteractionRequest(HandSide.Left, new Pose(Vector3.one * 10, Quaternion.identity)), Frame()), Is.False);
         }
         [Test]
-        public void CurrentRigBakesFiniteMeshAndKeepsCrouchingFeetPlanted()
+        public void CurrentRigBakesFiniteMeshAndSettlesIntoKneelingCrouch()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab");
             Assert.That(prefab, Is.Not.Null, "Build the tactical demo first.");
@@ -119,11 +119,12 @@ namespace Kocp.ProceduralAnimation.Tests
                 var input = AnimationInput.Idle(new Vector3(0, 1.3f, 10)); input.Weapon = input.Aim = 1;
                 for (int i = 0; i < 120; i++) animation.Evaluate(input, 1f / 60);
                 float head = animation.Rig[BoneId.Head].Transform.position.y;
-                Vector3 left = animation.Rig[BoneId.LeftFoot].Transform.position;
                 input.Crouch = 1;
                 for (int i = 0; i < 120; i++) animation.Evaluate(input, 1f / 60);
                 Assert.That(animation.Rig[BoneId.Head].Transform.position.y, Is.LessThan(head - .3f));
-                Assert.That(Vector3.Distance(animation.Rig[BoneId.LeftFoot].Transform.position, left), Is.LessThan(.005f));
+                Assert.That(animation.CurrentPose.KneeContactWeight, Is.EqualTo(1));
+                Assert.That(animation.Rig[BoneId.RightLowerLeg].Transform.position.y, Is.LessThan(.09f));
+                Assert.That(animation.Rig[BoneId.LeftFoot].Transform.position.y, Is.EqualTo(.105f).Within(.005f));
                 Assert.That(Vector3.Distance(animation.Rig[BoneId.LeftHand].Transform.position, animation.CurrentPose.LeftHand.Position), Is.LessThan(.005f));
                 actor.GetComponentInChildren<SkinnedMeshRenderer>().BakeMesh(mesh);
                 foreach (Vector3 p in mesh.vertices) Assert.That(AnimationMath.Finite(p));
@@ -139,10 +140,11 @@ namespace Kocp.ProceduralAnimation.Tests
             try
             {
                 var animation = actor.GetComponent<ProceduralAnimator>();
-                foreach (var bone in animation.Rig.Bones) bone.Transform.name = Guid.NewGuid().ToString();
+                foreach (var bone in animation.Rig.Bones) if (bone != null && bone.Transform) bone.Transform.name = Guid.NewGuid().ToString();
                 actor.transform.localScale = Vector3.one * 1.5f;
                 actor.transform.rotation = Quaternion.Euler(0, 47, 0);
                 animation.Initialize(new Ground()); var input = AnimationInput.Idle(actor.transform.forward * 10 + Vector3.up * 1.9f);
+                input.SuppressDetails = true; // Test accumulation without intentionally time-varying idle motion.
                 for (int i = 0; i < 120; i++) animation.Evaluate(input, 1f / 60);
                 var first = animation.Rig[BoneId.LeftHand].Transform.position;
                 for (int i = 0; i < 120; i++) animation.Evaluate(input, 1f / 60);

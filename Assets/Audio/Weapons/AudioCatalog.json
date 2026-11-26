@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "banks": [
+    {
+      "id": "Carbine300",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_Carbine300_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_Carbine300_02.wav"
+      ],
+      "sourceModel": "Savage Model 10, rifle, bolt action, .300 AAC Blackout, 7.62x35"
+    },
+    {
+      "id": "Rifle556",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_Rifle556_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_Rifle556_02.wav"
+      ],
+      "sourceModel": "AR-15, M4, rifle, carbine, semi automatic, assault rifle, .223, 5.56x45"
+    },
+    {
+      "id": "Rifle762",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_Rifle762_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_Rifle762_02.wav",
+        "Assets/Audio/Weapons/Clips/SG_Rifle762_03.wav",
+        "Assets/Audio/Weapons/Clips/SG_Rifle762_04.wav"
+      ],
+      "sourceModel": "AK-47, rifle, fully automatic, semi automatic, machine gun, assault rifle, 7.62x39"
+    },
+    {
+      "id": "SMG9",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_SMG9_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_SMG9_02.wav",
+        "Assets/Audio/Weapons/Clips/SG_SMG9_03.wav"
+      ],
+      "sourceModel": "Carl Gustav M45, Swedish K, rifle, fully automatic, machine gun, sub machine gun, 9mm"
+    },
+    {
+      "id": "PDW",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_PDW_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_PDW_02.wav",
+        "Assets/Audio/Weapons/Clips/SG_PDW_03.wav",
+        "Assets/Audio/Weapons/Clips/SG_PDW_04.wav",
+        "Assets/Audio/Weapons/Clips/SG_PDW_05.wav"
+      ],
+      "sourceModel": "PPSh, rifle, fully automatic, machine gun, sub machine gun, 7.62x25 Tokarev"
+    },
+    {
+      "id": "ShotgunSemi",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_ShotgunSemi_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_ShotgunSemi_02.wav"
+      ],
+      "sourceModel": "Benelli, Nova, shotgun, pump action, 12 gauge"
+    },
+    {
+      "id": "ShotgunPump",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_ShotgunPump_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_ShotgunPump_02.wav"
+      ],
+      "sourceModel": "Winchester, Model 12, shotgun, pump action, 12 gauge"
+    },
+    {
+      "id": "HeavyRifle",
+      "clips": [
+        "Assets/Audio/Weapons/Clips/SG_HeavyRifle_01.wav",
+        "Assets/Audio/Weapons/Clips/SG_HeavyRifle_02.wav"
+      ],
+      "sourceModel": "Tikka Model T3, rifle, bolt action, .30-06"
+    }
+  ],
+  "weapons": [
+    {
+      "weaponId": "300ss",
+      "bank": "Carbine300",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "bcar",
+      "bank": "HeavyRifle",
+      "pitch": 1.02,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "bm4",
+      "bank": "ShotgunSemi",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "gali",
+      "bank": "Rifle762",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "hka",
+      "bank": "Rifle556",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "hks",
+      "bank": "SMG9",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "hkt",
+      "bank": "PDW",
+      "pitch": 1.08,
+      "gainDb": -1
+    },
+    {
+      "weaponId": "m500",
+      "bank": "ShotgunPump",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "rambo",
+      "bank": "HeavyRifle",
+      "pitch": 0.95,
+      "gainDb": -1
+    },
+    {
+      "weaponId": "sbar",
+      "bank": "Rifle556",
+      "pitch": 0.97,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "sr25sr93j1",
+      "bank": "HeavyRifle",
+      "pitch": 1,
+      "gainDb": 0
+    },
+    {
+      "weaponId": "sscm",
+      "bank": "HeavyRifle",
+      "pitch": 0.92,
+      "gainDb": 1
+    }
+  ]
+}

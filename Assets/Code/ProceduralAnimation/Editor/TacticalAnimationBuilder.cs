@@ -17,7 +17,7 @@ namespace Kocp.ProceduralAnimation.Editor
 
         public static void BuildBatch()
         {
-            try { Build(); ExportPoses(); EditorApplication.Exit(0); }
+            try { Build(); ExportPoses(); MotionReviewExporter.Export(); EditorApplication.Exit(0); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
         [MenuItem("Tools/KOCP/Animation/Build Tactical Animation Demo")]
@@ -29,6 +29,11 @@ namespace Kocp.ProceduralAnimation.Editor
             SceneManager.SetActiveScene(scene);
             var profile = AssetDatabase.LoadAssetAtPath<AnimationProfile>(Output + "/TacticalProfile.asset");
             if (!profile) { profile = ScriptableObject.CreateInstance<AnimationProfile>(); AssetDatabase.CreateAsset(profile, Output + "/TacticalProfile.asset"); }
+            if (profile.Settings.Details == null) profile.Settings.Details = new DetailSettings();
+            EditorUtility.SetDirty(profile);
+            InteractionProfile press = Interaction("Press", new Vector3(0, .04f, -.04f), new Vector3(0, 0, .025f));
+            Interaction("Pull", new Vector3(0, .03f, -.04f), new Vector3(0, 0, -.12f));
+            Interaction("Pickup", new Vector3(0, .09f, 0), new Vector3(0, .12f, -.03f));
             Material floor = Material("Floor", new Color(.15f, .19f, .21f));
             Material metal = Material("Weapon", new Color(.10f, .12f, .14f));
             Material orange = Material("Target", new Color(1, .38f, .09f));
@@ -67,6 +72,7 @@ namespace Kocp.ProceduralAnimation.Editor
             Block("Console", null, new Vector3(0, .48f, .1f), new Vector3(.5f, .96f, .35f), metal, true);
             var button = Block("Interaction_Button", null, new Vector3(.17f, 1.16f, -.1f), new Vector3(.13f, .13f, .07f), orange, false);
             InteractionTarget target = button.AddComponent<InteractionTarget>();
+            target.Profile = press;
             target.transform.rotation = Quaternion.Euler(0, -90, 0);
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera"; camera.transform.position = new Vector3(0, 12, -12);
@@ -91,6 +97,7 @@ namespace Kocp.ProceduralAnimation.Editor
                 example.transform.position = new Vector3(-5 + i * 2, 0, 2.3f);
                 var showcase = example.AddComponent<ActionShowcase>(); showcase.Action = (ShowcaseAction)i;
                 showcase.Animation = example.GetComponent<ProceduralAnimator>(); showcase.Camera = camera;
+                showcase.Animation.VariationSeed = 17 + i * 31;
                 showcase.Animation.StateSource = showcase;
                 Block("Lane_" + i, null, new Vector3(-5 + i * 2, .002f, 3.9f), new Vector3(.025f, .004f, 3.6f), pale, false);
             }
@@ -103,6 +110,17 @@ namespace Kocp.ProceduralAnimation.Editor
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, path); }
             material.SetColor("_BaseColor", color); material.SetFloat("_Smoothness", .25f); EditorUtility.SetDirty(material); return material;
+        }
+        static InteractionProfile Interaction(string name, Vector3 approach, Vector3 contact)
+        {
+            string path = Output + "/Interaction_" + name + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<InteractionProfile>(path);
+            if (!profile)
+            {
+                profile = ScriptableObject.CreateInstance<InteractionProfile>(); profile.ApproachOffset = approach; profile.ContactOffset = contact;
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            return profile;
         }
         static Transform Marker(string name, Transform parent, Vector3 position, Quaternion rotation)
         {

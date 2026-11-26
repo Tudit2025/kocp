@@ -1,0 +1,39 @@
+using System;
+using UnityEngine;
+
+namespace Kocp.WeaponAssets
+{
+    public enum FeedStyle { Magazine, Tube, Belt }
+    [Serializable] public class WeaponPoseSetting
+    {
+        public string name; public Vector3 offset,euler; public float primaryWeight=1,supportWeight=1,transitionSeconds=.2f;
+        public Vector3 primaryElbow=new Vector3(.35f,-.2f,0),supportElbow=new Vector3(-.35f,-.2f,.2f);
+    }
+    [Serializable] public class VisualRecoilSetting
+    {
+        public Vector3 positionImpulse=new Vector3(0,0,-.015f),rotationImpulse=new Vector3(-2,0,0);
+        public float recoverySpeed=18,maximumDistance=.06f,maximumAngle=8,shoulderFraction=.25f;
+    }
+    [Serializable] public class ReloadStageSetting
+    {
+        public string name,hand="Support",targetMarker,eventName;
+        public float seconds=.3f,supportWeight;
+        public bool interruptible=true;
+        public Vector3 approachOffset;
+        public Vector3 weaponTilt;
+        public float eventTimeNormalized=.85f;
+        public Vector3[] handPathOffsets;
+    }
+    [CreateAssetMenu(menuName="KOCP/Weapon Asset Profile")]
+    public sealed class WeaponAssetProfile : ScriptableObject
+    {
+        public string id,displayName,dimensionSource,dimensionNote;
+        public FeedStyle feedStyle;public float referenceLength;
+        public WeaponPoseSetting[] poses;
+        public float aimingTorsoYaw=-30,maximumStockDistance=.25f;
+        public VisualRecoilSetting recoil=new VisualRecoilSetting();
+        public ReloadStageSetting[] reloadStages;
+        public string freshAmmunitionSource="Provided by character equipment; not stored on weapon";
+        public string integrationStatus="Visual data consumed by GameWeaponController and WeaponPoseDriver; requires a WeaponDefinition and character equipment markers.";
+    }
+}

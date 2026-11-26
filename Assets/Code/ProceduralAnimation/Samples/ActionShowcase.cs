@@ -22,9 +22,11 @@ namespace Kocp.ProceduralAnimation.Samples
             input = new AnimationInput { Velocity = transform.forward * speed, Grounded = true,
                 Crouch = Action == ShowcaseAction.Crouch || Action == ShowcaseAction.CrouchMove ? 1 : 0,
                 Sprint = Action == ShowcaseAction.Run ? 1 : 0,
-                Weapon = Action == ShowcaseAction.Interact ? 0 : 1,
+                Weapon = Action == ShowcaseAction.Interact || Action == ShowcaseAction.Walk || (Action == ShowcaseAction.Run && time % 10 < 5) ? 0 : 1,
                 Aim = Action == ShowcaseAction.Shoot ? 1 : 0,
-                AimPoint = transform.position + transform.forward * 12 + Vector3.up * 1.2f };
+                AimPoint = transform.position + transform.forward * 12 + Vector3.up * 1.2f,
+                LookPoint = transform.TransformPoint(new Vector3(Mathf.Sin(time * .7f) * 4, 1.5f, 5)),
+                LookWeight = Action == ShowcaseAction.Crouch ? 1 : 0, SuppressDetails = !DemoPresentation.DetailsEnabled };
             if (Action == ShowcaseAction.Shoot && shotTimer <= 0) { Animation.Fire(); shotTimer = time % 2 < .7f ? .14f : .8f; }
             if (Action == ShowcaseAction.Interact && interactionTimer <= 0)
             {

@@ -17,9 +17,9 @@ namespace Kocp.MapProps.Editor
     {
         const string Output="Assets/Art/MapProps", MaterialRoot="Assets/Art/PixelMaterials";
         [Serializable] public class Catalog { public int version; public Item[] items; }
-        [Serializable] public class Item { public string category,id,source; public string[] variants; }
+        [Serializable] public class Item { public string category,id,source; public string[] variants; public int minTriangles,maxTriangles; }
         [Serializable] public class Entry { public int index,triangles,renderers,colliders,previousTriangles; public string category,id,source,variant,prefab,mesh; public Vector3 size; public string[] materials; public float maxUvEdgeError,triangleMultiplier; }
-        [Serializable] public class Report { public int sourceRows,prefabs,materialLibraryCount,newMaterials,detailLevel=2,totalTriangles,previousTotalTriangles; public string units="1 unit = 1 metre",status="Detailed low-poly static library"; public float albedoPixelsPerMetre=10,normalPixelsPerMetre=20,maxUvEdgeError,triangleMultiplier,minPrefabTriangleMultiplier; public Entry[] entries; public string[] previewScenes; }
+        [Serializable] public class Report { public int sourceRows,prefabs,materialLibraryCount,newMaterials,detailLevel=2,totalTriangles,previousTotalTriangles,baselinePrefabs,addedPrefabs,baselineTriangles,addedTriangles; public string units="1 unit = 1 metre",status="Detailed low-poly static library"; public float albedoPixelsPerMetre=10,normalPixelsPerMetre=20,maxUvEdgeError,triangleMultiplier,minPrefabTriangleMultiplier; public Entry[] entries; public string[] previewScenes; }
         static Dictionary<string,Material> materials;
         static List<Entry> entries;
         static string Root {get{string[] a=Environment.GetCommandLineArgs();int n=Array.IndexOf(a,"-mapPropSourceRoot");return n>=0&&n+1<a.Length?a[n+1]:Path.GetFullPath("Tools/MapProps");}}
@@ -45,6 +45,7 @@ namespace Kocp.MapProps.Editor
                     GameObject root=geometry.Save("P_"+name,mesh,out int triangles);
                     try
                     {
+                        if(item.id=="weedblade"||item.id=="weedshort")foreach(MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>()){r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;}
                         Entry entry=Validate(root);entry.index=entries.Count+1;entry.category=item.category;entry.id=item.id;entry.source=item.source;entry.variant=variant;entry.prefab=path;entry.mesh=mesh;entry.triangles=triangles;
                         PrefabUtility.SaveAsPrefabAsset(root,path);entries.Add(entry);
                     }
@@ -53,23 +54,46 @@ namespace Kocp.MapProps.Editor
                 Debug.Log("MapProps built "+item.id+" ("+item.variants.Length+")");
             }
             AssetDatabase.SaveAssets();
-            var baseline=JsonUtility.FromJson<Report>(File.ReadAllText(Path.Combine(Root,"detail-baseline-v1.json"),Encoding.UTF8)).entries.ToDictionary(e=>e.id+"/"+e.variant,e=>e.triangles);
-            foreach(Entry e in entries){e.previousTriangles=baseline[e.id+"/"+e.variant];e.triangleMultiplier=e.triangles/(float)e.previousTriangles;}
-            var below=entries.Where(e=>e.triangleMultiplier<2).ToArray();
-            if(below.Length>0)throw new InvalidOperationException("Detail below 2x baseline: "+string.Join(", ",below.Select(e=>e.id+"/"+e.variant+" "+e.triangles+"/"+e.previousTriangles)));
+            ApplyDetailStandards(catalog);
             var scenes=new List<string>();
             foreach(string category in catalog.items.Select(x=>x.category).Distinct()){BuildGallery(category,entries.Where(x=>x.category==category).ToArray());scenes.Add(Output+"/Preview/"+category+"Gallery.unity");}
             BuildParkDemo();scenes.Add(Output+"/Preview/ParkAssembly.unity");
             CaptureDetailPreviews(false);
+            CaptureBroadcastPreview();scenes.Add(Output+"/Preview/BroadcastModernTwin.unity");
+            CaptureWeedPreviews();scenes.Add(Output+"/Preview/WeedPrototype.unity");scenes.Add(Output+"/Preview/WeedPatch.unity");
             var afterHashes=HashLibrary();foreach(var pair in hashes)if(!afterHashes.TryGetValue(pair.Key,out string value)||value!=pair.Value)throw new InvalidOperationException("Supplied material library was modified: "+pair.Key);
             if(Directory.GetFiles(Output,"*.mat",SearchOption.AllDirectories).Length!=0)throw new InvalidOperationException("New materials are forbidden");
-            var report=new Report{sourceRows=catalog.items.Length,prefabs=entries.Count,materialLibraryCount=materials.Count,newMaterials=0,entries=entries.ToArray(),maxUvEdgeError=entries.Max(x=>x.maxUvEdgeError),previewScenes=scenes.ToArray()};
-            report.totalTriangles=entries.Sum(e=>e.triangles);report.previousTotalTriangles=entries.Sum(e=>e.previousTriangles);report.triangleMultiplier=report.totalTriangles/(float)report.previousTotalTriangles;report.minPrefabTriangleMultiplier=entries.Min(e=>e.triangleMultiplier);
+            WriteReport(catalog,scenes);
+        }
+        static void ApplyDetailStandards(Catalog catalog)
+        {
+            var baseline=JsonUtility.FromJson<Report>(File.ReadAllText(Path.Combine(Root,"detail-baseline-v1.json"),Encoding.UTF8)).entries.ToDictionary(e=>e.id+"/"+e.variant,e=>e.triangles);
+            foreach(Entry e in entries)
+            {
+                Item item=catalog.items.Single(i=>i.id==e.id);
+                if(baseline.TryGetValue(e.id+"/"+e.variant,out int previous))
+                {
+                    e.previousTriangles=previous;e.triangleMultiplier=e.triangles/(float)previous;
+                    if(e.triangleMultiplier<2)throw new InvalidOperationException("Detail below 2x baseline: "+e.id+"/"+e.variant);
+                }
+                else
+                {
+                    e.previousTriangles=0;e.triangleMultiplier=0;
+                    if(item.minTriangles<=0||item.maxTriangles<item.minTriangles)throw new InvalidOperationException("New asset needs an explicit triangle budget: "+e.id);
+                }
+                if(item.minTriangles>0&&(e.triangles<item.minTriangles||e.triangles>item.maxTriangles))throw new InvalidOperationException("Triangle budget exceeded: "+e.id+" "+e.triangles+" outside "+item.minTriangles+".."+item.maxTriangles);
+            }
+        }
+        static void WriteReport(Catalog catalog,List<string> scenes)
+        {
+            var report=new Report{sourceRows=catalog.items.Length,prefabs=entries.Count,materialLibraryCount=materials.Count,newMaterials=0,entries=entries.ToArray(),maxUvEdgeError=entries.Max(x=>x.maxUvEdgeError),previewScenes=scenes.Distinct().ToArray()};
+            Entry[] original=entries.Where(e=>e.previousTriangles>0).ToArray();
+            report.totalTriangles=entries.Sum(e=>e.triangles);report.previousTotalTriangles=original.Sum(e=>e.previousTriangles);report.baselineTriangles=original.Sum(e=>e.triangles);report.baselinePrefabs=original.Length;report.addedPrefabs=entries.Count-original.Length;report.addedTriangles=report.totalTriangles-report.baselineTriangles;report.triangleMultiplier=report.baselineTriangles/(float)report.previousTotalTriangles;report.minPrefabTriangleMultiplier=original.Min(e=>e.triangleMultiplier);
             File.WriteAllText(Output+"/BuildReport.json",JsonUtility.ToJson(report,true),new UTF8Encoding(false));
             var csv=new StringBuilder("Index,Category,Source,Variant,Prefab,Triangles,Width_m,Height_m,Depth_m,Materials\n");
             foreach(Entry e in entries)csv.AppendLine(string.Join(",",new[]{e.index.ToString(),e.category,e.source,e.variant,e.prefab,e.triangles.ToString(),e.size.x.ToString("F3",System.Globalization.CultureInfo.InvariantCulture),e.size.y.ToString("F3",System.Globalization.CultureInfo.InvariantCulture),e.size.z.ToString("F3",System.Globalization.CultureInfo.InvariantCulture),string.Join(";",e.materials)}));
             File.WriteAllText(Output+"/AssetCatalog.csv",csv.ToString(),new UTF8Encoding(true));AssetDatabase.Refresh();AssetDatabase.SaveAssets();
-            var comparison=new StringBuilder("Index,Source,Variant,PreviousTriangles,Triangles,Multiplier\n");foreach(Entry e in entries)comparison.AppendLine(string.Join(",",new[]{e.index.ToString(),e.source,e.variant,e.previousTriangles.ToString(),e.triangles.ToString(),e.triangleMultiplier.ToString("F3",System.Globalization.CultureInfo.InvariantCulture)}));
+            var comparison=new StringBuilder("Index,Source,Variant,PreviousTriangles,Triangles,Multiplier\n");foreach(Entry e in entries)comparison.AppendLine(string.Join(",",new[]{e.index.ToString(),e.source,e.variant,e.previousTriangles>0?e.previousTriangles.ToString():"",e.triangles.ToString(),e.previousTriangles>0?e.triangleMultiplier.ToString("F3",System.Globalization.CultureInfo.InvariantCulture):""}));
             File.WriteAllText(Output+"/DetailComparison.csv",comparison.ToString(),new UTF8Encoding(true));AssetDatabase.Refresh();
             Debug.Log("MAP_PROPS_OK sourceRows="+report.sourceRows+" prefabs="+report.prefabs+" newMaterials=0 maxUvError="+report.maxUvEdgeError);
         }
@@ -90,6 +114,7 @@ namespace Kocp.MapProps.Editor
                 if(v.Length==0||uv.Length!=v.Length||mesh.normals.Length!=v.Length||mesh.tangents.Length!=v.Length)throw new InvalidOperationException("Incomplete mesh "+root.name);
                 if(v.Any(p=>!float.IsFinite(p.x)||!float.IsFinite(p.y)||!float.IsFinite(p.z))||uv.Any(p=>!float.IsFinite(p.x)||!float.IsFinite(p.y)))throw new InvalidOperationException("Non-finite geometry");
                 if(mesh.normals.Any(n=>!float.IsFinite(n.sqrMagnitude)||Mathf.Abs(n.sqrMagnitude-1)>.001f))throw new InvalidOperationException("Invalid surface normals on "+root.name);
+                if(mesh.tangents.Any(t=>!float.IsFinite(t.sqrMagnitude)||Mathf.Abs(t.x*t.x+t.y*t.y+t.z*t.z-1)>.001f||Mathf.Abs(Mathf.Abs(t.w)-1)>.001f))throw new InvalidOperationException("Invalid surface tangents on "+root.name);
                 for(int k=0;k<t.Length;k+=3)for(int edge=0;edge<3;edge++){int a=t[k+edge],b=t[k+(edge+1)%3];float length=(v[a]-v[b]).magnitude,error=Mathf.Abs((uv[a]-uv[b]).magnitude-length);maxError=Mathf.Max(error,maxError);if(error>Mathf.Max(.0002f,length*.0001f))throw new InvalidOperationException("UV metre density mismatch on "+root.name+": "+error);}
             }
             if(root.transform.localScale!=Vector3.one)throw new InvalidOperationException("Scaled prefab root");
@@ -151,6 +176,7 @@ namespace Kocp.MapProps.Editor
                 for(int k=0;k<10;k++){float z=-14+k*3.2f;Put("tree",k%3==0?"LargeTall":k%2==0?"MediumRound":"LargeSpreading",-18,z);Put("tree",k%2==0?"MediumRound":"LargeTall",18,z+1);}
                 foreach(float x in new[]{-12f,-8f,8f,12f}){Put("tree","LargeRound",x,15);Put("hedge","LowStraight",x,-16);}
                 Put("rock","Cluster",-5,12);Put("plants","DenseFlowers",5,-3);Put("planter","Straight",4,-13);Put("sign","Direction",-4,3);
+                if(entries.Any(e=>e.id=="broadcast"))Put("broadcast","ModernTwin",-4,-10,0,35);
                 Camera camera=SetupScene(55);camera.transform.rotation=Quaternion.Euler(55,-25,0);Fit(camera,new Bounds(new Vector3(0,1,0),new Vector3(42,8,38)),1.5f);AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,Output+"/Preview/ParkAssembly.unity");Render(camera,2400,1600,Output+"/Preview/ParkAssembly.png");
                 camera.transform.rotation=Quaternion.Euler(75,0,0);Fit(camera,new Bounds(Vector3.zero,new Vector3(41,5,37)),1.5f);Render(camera,2400,1600,Output+"/Preview/ParkTopDown.png");
                 camera.transform.rotation=Quaternion.Euler(48,-25,0);Fit(camera,new Bounds(new Vector3(0,1,-.5f),new Vector3(12,4,11)),1.5f);Render(camera,1800,1200,Output+"/Preview/MaterialDetail.png");

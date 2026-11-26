@@ -145,6 +145,8 @@ namespace Kocp.MapProps.Editor
             g=geometry;
             switch(id)
             {
+                case "weedblade": ScenePropWeeds.AddSingle(g); break;
+                case "weedshort": ScenePropWeeds.AddShort(g); break;
                 case "ground": Tile(4,4,new[]{"Grass_Park","Soil_Earth","Soil_Gravel","Soil_Sand","Asphalt_Dark","Masonry_LightBrick"}[i]);break;
                 case "path":
                     if(v=="Straight"||v=="End")Tile(2,4,"Asphalt_Light");
@@ -180,6 +182,7 @@ namespace Kocp.MapProps.Editor
                 case "litter":if(i==0){for(int k=0;k<13;k++)S(Mathf.Sin(k*2)*.45f,.04f,Mathf.Cos(k*3)*.45f,.2f,.07f,.12f,"Foliage_YellowGreen",k+1,false);}else if(i==3){C(0,0,0,.35f,.45f,"Bark_Brown",8,.3f);C(0,.45f,0,.28f,.015f,Wood,8);}else for(int k=0;k<5;k++)E(P(0,i==2?.15f:0,0),P(Mathf.Cos(k)*.75f,.03f,Mathf.Sin(k)*.75f),i==2?.12f:.05f,"Bark_Brown",i==2);break;
                 case "log":using(g.Transform(P(0,.25f,0),P(0,0,90))){C(0,-(i==2?.6f:1.5f),0,.25f,i==2?1.2f:3,"Bark_Brown",9,i==1?.1f:.23f);C(0,-(i==2?.605f:1.505f),0,.22f,.01f,Wood,9);}break;
                 case "rock":S(0,i==0?.2f:i==2?.18f:.65f,0,i==0?.6f:i==2?2:1.9f,i==0?.4f:i==2?.36f:1.3f,i==2?1.5f:1.4f,"Stone_Rough",7);if(i==3){S(1,.3f,.4f,1.2f,.6f,.8f,"Stone_Rough",3);S(-.8f,.4f,-.5f,1,.8f,1,"Stone_Rough",9);}break;
+                case "broadcast":ParkBroadcast();break;
                 default:if(!BuildArchitecture(id,v,i)&&!BuildActivities(id,v,i))throw new InvalidOperationException("Unimplemented prop row: "+id);break;
             }
             DetailExtras(id,v,i);

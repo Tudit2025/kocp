@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 15:46:51Z" end-time="2026-11-26 15:46:52Z" duration="0.4675914">
+  <test-suite type="TestSuite" id="1000" name="kocp" fullname="kocp" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:51Z" end-time="2026-11-26 15:46:52Z" duration="0.467591" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1010" name="Kocp.Vegetation.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/GrassCapacityValidation/Library/ScriptAssemblies/Kocp.Vegetation.Tests.dll" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.402427" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9876" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1011" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.401605" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1012" name="Vegetation" fullname="Kocp.Vegetation" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.401314" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1013" name="Tests" fullname="Kocp.Vegetation.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.401002" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="GrassInteractionTests" fullname="Kocp.Vegetation.Tests.GrassInteractionTests" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.399825" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="CapacityDoesNotEvictExistingActors" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.CapacityDoesNotEvictExistingActors" methodname="CapacityDoesNotEvictExistingActors" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="1195990908" result="Passed" start-time="2026-11-26 15:46:44Z" end-time="2026-11-26 15:46:44Z" duration="0.020620" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1008" name="ControllerUnsubscribesAndReconnectsWithoutDuplicateEvents" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.ControllerUnsubscribesAndReconnectsWithoutDuplicateEvents" methodname="ControllerUnsubscribesAndReconnectsWithoutDuplicateEvents" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="2056146700" result="Passed" start-time="2026-11-26 15:46:44Z" end-time="2026-11-26 15:46:48Z" duration="4.086314" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="InvalidStateCannotPoisonGpuInputs" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.InvalidStateCannotPoisonGpuInputs" methodname="InvalidStateCannotPoisonGpuInputs" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="315722780" result="Passed" start-time="2026-11-26 15:46:48Z" end-time="2026-11-26 15:46:48Z" duration="0.004078" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1004" name="MissingUpdatesExpireEvenDuringLongFrame" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.MissingUpdatesExpireEvenDuringLongFrame" methodname="MissingUpdatesExpireEvenDuringLongFrame" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="1297111359" result="Passed" start-time="2026-11-26 15:46:48Z" end-time="2026-11-26 15:46:48Z" duration="0.000338" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1003" name="RemovalFadesThenReleasesSlot" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.RemovalFadesThenReleasesSlot" methodname="RemovalFadesThenReleasesSlot" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="396875669" result="Passed" start-time="2026-11-26 15:46:48Z" end-time="2026-11-26 15:46:48Z" duration="0.004096" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1007" name="ResponseIsStableAcrossFrameRates" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.ResponseIsStableAcrossFrameRates" methodname="ResponseIsStableAcrossFrameRates" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="1224816342" result="Passed" start-time="2026-11-26 15:46:48Z" end-time="2026-11-26 15:46:48Z" duration="0.000753" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1009" name="RuntimeMaterialIsSharedPerGroupAndRestoredOnDisable" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.RuntimeMaterialIsSharedPerGroupAndRestoredOnDisable" methodname="RuntimeMaterialIsSharedPerGroupAndRestoredOnDisable" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="831320093" result="Passed" start-time="2026-11-26 15:46:48Z" end-time="2026-11-26 15:46:52Z" duration="3.964656" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="TeleportStartsInfluenceAtDestinationWithoutSweep" fullname="Kocp.Vegetation.Tests.GrassInteractionTests.TeleportStartsInfluenceAtDestinationWithoutSweep" methodname="TeleportStartsInfluenceAtDestinationWithoutSweep" classname="Kocp.Vegetation.Tests.GrassInteractionTests" runstate="Runnable" seed="2047075976" result="Passed" start-time="2026-11-26 15:46:52Z" end-time="2026-11-26 15:46:52Z" duration="0.001870" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/11447/AppData/LocalLow/DefaultCompany/kocp\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

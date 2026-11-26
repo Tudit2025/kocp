@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3246a3fcb1f9ee94d96af47ce3f64984, type: 3}
+  m_Name: WP_gali
+  m_EditorClassIdentifier: Assembly-CSharp::Kocp.WeaponAssets.WeaponAssetProfile
+  id: gali
+  displayName: Galil AR style
+  dimensionSource: https://www.indumil.gov.co/wp-content/uploads/2020/02/Catalogo-de-Armas-Productos-y-Servicios-Indumil-2023.pdf
+  dimensionNote: 'INDUMIL Galil AR: 979 mm stock extended. Photo has a short straight
+    magazine; this visual configuration is preserved. Width is an art estimate.'
+  feedStyle: 0
+  referenceLength: 0.979
+  poses:
+  - name: LowReady
+    offset: {x: -0.12, y: -0.04, z: 0.25}
+    euler: {x: 23, y: 0, z: 0}
+    primaryWeight: 1
+    supportWeight: 1
+    transitionSeconds: 0.2
+    primaryElbow: {x: 0.35, y: -0.2, z: 0}
+    supportElbow: {x: -0.35, y: -0.2, z: 0.2}
+  - name: Aim
+    offset: {x: -0.12, y: 0.02, z: 0.25}
+    euler: {x: 0, y: 0, z: 0}
+    primaryWeight: 1
+    supportWeight: 1
+    transitionSeconds: 0.16
+    primaryElbow: {x: 0.35, y: -0.2, z: 0}
+    supportElbow: {x: -0.35, y: -0.2, z: 0.2}
+  - name: Sprint
+    offset: {x: -0.1, y: -0.07, z: 0.15}
+    euler: {x: 55, y: -15, z: -15}
+    primaryWeight: 1
+    supportWeight: 0.85
+    transitionSeconds: 0.28
+    primaryElbow: {x: 0.35, y: -0.2, z: 0}
+    supportElbow: {x: -0.35, y: -0.2, z: 0.2}
+  - name: Reload
+    offset: {x: -0.06, y: 0.1, z: 0.23}
+    euler: {x: -15, y: 10, z: -25}
+    primaryWeight: 1
+    supportWeight: 0
+    transitionSeconds: 0.2
+    primaryElbow: {x: 0.35, y: -0.2, z: 0}
+    supportElbow: {x: -0.35, y: -0.2, z: 0.2}
+  aimingTorsoYaw: -30
+  maximumStockDistance: 0.25
+  recoil:
+    positionImpulse: {x: 0, y: 0, z: -0.016}
+    rotationImpulse: {x: -2.0800002, y: 0, z: 0}
+    recoverySpeed: 18
+    maximumDistance: 0.048
+    maximumAngle: 8
+    shoulderFraction: 0.25
+  reloadStages:
+  - name: EnterReload
+    hand: Support
+    targetMarker: SupportGrip
+    eventName: 
+    seconds: 0.2
+    supportWeight: 1
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: ReleaseSupport
+    hand: Support
+    targetMarker: SupportGrip
+    eventName: 
+    seconds: 0.16
+    supportWeight: 0
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: ReachMagazine
+    hand: Support
+    targetMarker: MagazineGrip
+    eventName: 
+    seconds: 0.28
+    supportWeight: 0
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: RemoveMagazine
+    hand: Support
+    targetMarker: MagazineGrip
+    eventName: DetachMagazine
+    seconds: 0.28
+    supportWeight: 0
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: FetchFromEquipment
+    hand: Support
+    targetMarker: Character.Equipment.AmmunitionSource
+    eventName: RequestFreshMagazine
+    seconds: 0.5
+    supportWeight: 0
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: InsertMagazine
+    hand: Support
+    targetMarker: MagazineSocket
+    eventName: InsertMagazine
+    seconds: 0.4
+    supportWeight: 0
+    interruptible: 0
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: OperateAction
+    hand: Support
+    targetMarker: ActionHandle
+    eventName: CycleAction
+    seconds: 0.3
+    supportWeight: 0
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: Regrip
+    hand: Support
+    targetMarker: SupportGrip
+    eventName: 
+    seconds: 0.25
+    supportWeight: 1
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  - name: Recover
+    hand: Support
+    targetMarker: SupportGrip
+    eventName: ReloadVisualComplete
+    seconds: 0.2
+    supportWeight: 1
+    interruptible: 1
+    approachOffset: {x: -0.04, y: -0.05, z: -0.02}
+    weaponTilt: {x: -15, y: 10, z: -25}
+    eventTimeNormalized: 0.85
+    handPathOffsets:
+    - {x: -0.04, y: -0.05, z: -0.02}
+    - {x: 0, y: 0, z: 0}
+  freshAmmunitionSource: Provided by character equipment; not stored on weapon
+  integrationStatus: Consumed by GameWeaponController and WeaponPoseDriver; gameplay
+    state is per player, definitions and visual profiles are shared read-only data.

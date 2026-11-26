@@ -1,11 +1,15 @@
 {
-    "sourceRows": 120,
-    "prefabs": 465,
+    "sourceRows": 123,
+    "prefabs": 468,
     "materialLibraryCount": 73,
     "newMaterials": 0,
     "detailLevel": 2,
-    "totalTriangles": 674708,
+    "totalTriangles": 682898,
     "previousTotalTriangles": 106286,
+    "baselinePrefabs": 465,
+    "addedPrefabs": 3,
+    "baselineTriangles": 674708,
+    "addedTriangles": 8190,
     "units": "1 unit = 1 metre",
     "status": "Detailed low-poly static library",
     "albedoPixelsPerMetre": 10.0,
@@ -11416,6 +11420,82 @@
             ],
             "maxUvEdgeError": 1.1548399925231934e-7,
             "triangleMultiplier": 3.6666667461395265
+        },
+        {
+            "index": 466,
+            "triangles": 7948,
+            "renderers": 17,
+            "colliders": 4,
+            "previousTriangles": 0,
+            "category": "Park",
+            "id": "broadcast",
+            "source": "高杆公园广播喇叭",
+            "variant": "ModernTwin",
+            "prefab": "Assets/Art/MapProps/Prefabs/Park/P_broadcast_ModernTwin.prefab",
+            "mesh": "Assets/Art/MapProps/Meshes/SM_broadcast_ModernTwin.asset",
+            "size": {
+                "x": 0.7160000801086426,
+                "y": 4.800297260284424,
+                "z": 1.246448040008545
+            },
+            "materials": [
+                "Concrete_Light",
+                "Emissive_WarmWhite",
+                "Metal_Gunmetal",
+                "Metal_Silver",
+                "PaintedMetal_Charcoal",
+                "PaintedMetal_Yellow",
+                "Polymer_Ivory",
+                "Rubber_HardBlack"
+            ],
+            "maxUvEdgeError": 4.76837158203125e-7,
+            "triangleMultiplier": 0.0
+        },
+        {
+            "index": 467,
+            "triangles": 22,
+            "renderers": 1,
+            "colliders": 0,
+            "previousTriangles": 0,
+            "category": "Nature",
+            "id": "weedblade",
+            "source": "程序化草叶试件",
+            "variant": "Single",
+            "prefab": "Assets/Art/MapProps/Prefabs/Nature/P_weedblade_Single.prefab",
+            "mesh": "Assets/Art/MapProps/Meshes/SM_weedblade_Single.asset",
+            "size": {
+                "x": 0.03685694560408592,
+                "y": 0.32352426648139956,
+                "z": 0.18093320727348329
+            },
+            "materials": [
+                "Foliage_Green"
+            ],
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "triangleMultiplier": 0.0
+        },
+        {
+            "index": 468,
+            "triangles": 220,
+            "renderers": 1,
+            "colliders": 0,
+            "previousTriangles": 0,
+            "category": "Nature",
+            "id": "weedshort",
+            "source": "立体低草丛",
+            "variant": "A",
+            "prefab": "Assets/Art/MapProps/Prefabs/Nature/P_weedshort_A.prefab",
+            "mesh": "Assets/Art/MapProps/Meshes/SM_weedshort_A.asset",
+            "size": {
+                "x": 0.33932027220726015,
+                "y": 0.31318172812461855,
+                "z": 0.43115389347076418
+            },
+            "materials": [
+                "Foliage_Green"
+            ],
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "triangleMultiplier": 0.0
         }
     ],
     "previewScenes": [
@@ -11434,6 +11514,9 @@
         "Assets/Art/MapProps/Preview/ParkingGallery.unity",
         "Assets/Art/MapProps/Preview/GameplayGallery.unity",
         "Assets/Art/MapProps/Preview/OptionalGallery.unity",
-        "Assets/Art/MapProps/Preview/ParkAssembly.unity"
+        "Assets/Art/MapProps/Preview/ParkAssembly.unity",
+        "Assets/Art/MapProps/Preview/BroadcastModernTwin.unity",
+        "Assets/Art/MapProps/Preview/WeedPrototype.unity",
+        "Assets/Art/MapProps/Preview/WeedPatch.unity"
     ]
 }

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f0e5b11dab34e44b405d5b9e66c7e4, type: 3}
+  m_Name: WA_HeavyRifle
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponAudioProfile
+  id: HeavyRifle
+  sourceModel: Tikka Model T3, rifle, bolt action, .30-06
+  shots:
+  - {fileID: 8300000, guid: 815dae11943a4bb4296100e57b81d318, type: 3}
+  - {fileID: 8300000, guid: d8dcb50ffb22f1a43839b7f5dad51b2e, type: 3}
+  output: {fileID: 24300002, guid: 738d0b8c36650794aaa7f9561cd34ecb, type: 2}
+  gainDb: -3
+  minDistance: 2
+  maxDistance: 70
+  pitchVariation: 0.015

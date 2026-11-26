@@ -22,7 +22,7 @@ page = f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="v
 <title>地图资产精细度对比</title><style>
 body{{margin:0;background:#171e25;color:#dce4e9;font:16px/1.65 system-ui,sans-serif}}main{{max-width:1380px;margin:auto;padding:32px 24px}}h1{{font-size:28px;margin:0 0 12px}}h2{{font-size:19px;font-weight:600}}small{{font-weight:400;color:#9cd6bc;margin-left:18px}}p{{color:#b7c6cf}}section{{margin:36px 0 48px}}.pair{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}figure{{margin:0;background:#202a33;border-radius:8px;overflow:hidden}}img{{width:100%;display:block}}figcaption{{padding:10px 16px}}a{{color:#9cd6bc}}@media(max-width:650px){{.pair{{grid-template-columns:1fr}}main{{padding:20px 12px}}}}
 </style><main><h1>地图资产精细度对比</h1>
-<p>465 个预制体全部达到原面数的 2 倍以上。总三角面：{report["previousTotalTriangles"]:,} → {report["totalTriangles"]:,}（{report["triangleMultiplier"]:.2f} 倍）。</p>
+<p>原有 {report["baselinePrefabs"]} 个预制体全部达到第一版面数的 2 倍以上。该批三角面：{report["previousTotalTriangles"]:,} → {report["baselineTriangles"]:,}（{report["triangleMultiplier"]:.2f} 倍）。当前库另含 {report["addedPrefabs"]} 个新增资产，按各自登记的面数预算验收。</p>
 <p>以下均为 Unity 实际渲染，升级前后使用相同相机、光照及配套材质。点击图片查看原尺寸。漫射 10 px/m、法线 20 px/m 保持不变。</p>
 <p><a href="../../Assets/Art/MapProps/DetailComparison.csv">全部预制体的面数对照 CSV</a> · <a href="../../Assets/Art/MapProps/Preview/ParkAssembly.png">公园拼装预览</a></p>
 {"".join(cards)}</main></html>'''

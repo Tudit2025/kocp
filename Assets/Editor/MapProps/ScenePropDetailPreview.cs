@@ -21,7 +21,7 @@ namespace Kocp.MapProps.Editor
                 entries=JsonUtility.FromJson<Report>(File.ReadAllText(Output+"/BuildReport.json")).entries.ToList();
                 materials=AssetDatabase.FindAssets("t:Material",new[]{MaterialRoot+"/Materials"}).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m=>m.name.Substring(2),m=>m);
                 foreach(string category in entries.Select(e=>e.category).Distinct())BuildGallery(category,entries.Where(e=>e.category==category).ToArray());
-                BuildParkDemo();CaptureDetailPreviews(false);AssetDatabase.SaveAssets();Debug.Log("MAP_PROPS_PREVIEWS_OK");EditorApplication.Exit(0);
+                BuildParkDemo();CaptureDetailPreviews(false);CaptureBroadcastPreview();AssetDatabase.SaveAssets();Debug.Log("MAP_PROPS_PREVIEWS_OK");EditorApplication.Exit(0);
             }
             catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
         }
