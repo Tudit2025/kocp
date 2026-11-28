@@ -37,10 +37,11 @@ namespace Kocp.WeaponGameplay.Samples
             Vector3 forward=Vector3.ProjectOnPlane(Camera.transform.forward,Vector3.up).normalized,right=Vector3.Cross(Vector3.up,forward);
             Vector3 move=right*((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0))+forward*((k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
             aim=!Weapons.Holstered&&!Weapons.IsReloading&&!overUI&&(m.rightButton.isPressed||m.leftButton.isPressed);
-            run=k.leftShiftKey.isPressed&&!aim&&!Weapons.IsReloading;
+            bool crouch=k.leftCtrlKey.isPressed||k.cKey.isPressed;
+            run=k.leftShiftKey.isPressed&&!aim&&!Weapons.IsReloading&&!crouch&&move.sqrMagnitude>.001f;
             var plane=new Plane(Weapons.AimPlaneNormal,transform.position+Vector3.up*Mathf.Lerp(1.30f,.95f,Motor.Crouch));
             Ray ray=Camera.ScreenPointToRay(m.position.ReadValue());if(plane.Raycast(ray,out float distance))aimPoint=ray.GetPoint(distance);
-            Motor.SetCommand(move,aim?aimPoint-transform.position:move,run,k.leftCtrlKey.isPressed||k.cKey.isPressed);
+            Motor.SetCommand(move,CharacterMotor.ResolveFacing(move,aimPoint-transform.position,run),run,crouch);
             Weapons.SetCommand(!overUI&&m.leftButton.isPressed,!overUI&&m.leftButton.wasPressedThisFrame,run,aimPoint);
             if(k.rKey.wasPressedThisFrame)Weapons.RequestReload();
             if(k.tabKey.wasPressedThisFrame)Weapons.ToggleHolster();

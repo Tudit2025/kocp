@@ -13,28 +13,44 @@ MonoBehaviour:
   m_Name: TacticalProfile
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.AnimationProfile
   Settings:
-    WalkStep: 0.56
-    RunStep: 0.9
+    WalkStep: 0.7
+    RunStep: 1.12
     CrouchStep: 0.34
     WalkLift: 0.09
-    RunLift: 0.17
+    RunLift: 0.24
     CrouchLift: 0.055
+    MaximumStepsPerSecond: 3.2
+    WalkDutyFactor: 0.62
+    RunDutyFactor: 0.36
+    WalkStepWidth: 0.14
+    RunStepWidth: 0.1
+    CrouchStepWidth: 0.18
+    IdleStepWidth: 0.2
+    IdleStepStagger: 0.42
+    MinimumKneeBend: 30
+    MaximumFootTrail: 0.43
+    FootReleaseLookAhead: 0.1
+    MaximumPlantedTurn: 55
+    LandingRetargetSpeed: 2
     IdleFootTolerance: 0.075
     TeleportDistance: 1.8
     GroundProbeAbove: 0.6
     GroundProbeBelow: 1.2
     CrouchDrop: 0.43
+    StandingDrop: 0.15
+    StandingLean: 30
     RunLean: 10
     CrouchLean: 13
     BodyResponse: 12
     StanceResponse: 9
     WalkBob: 0.012
-    RunBob: 0.045
+    RunFlightLift: 0.035
+    RunCompression: 0.025
     MaximumYaw: 65
     MaximumPitch: 55
     AimResponse: 14
     WeaponOffset: {x: -0.12, y: 0.02, z: 0.25}
-    ReadyPitch: 23
+    ReadyPitch: 0
     WeaponBlendResponse: 12
     RecoilFrequency: 22
     RecoilImpulse: 1.25
@@ -43,15 +59,19 @@ MonoBehaviour:
     MaximumRecoilAngle: 9
     Details:
       Weight: 1
-      WeightShift: 0.022
-      PelvisTwist: 4
-      ChestCounterTwist: 6
+      WeightShift: 0.014
+      PelvisTwist: 2
+      ChestCounterTwist: 2.5
       AccelerationLean: 1.1
       MaximumLean: 9
       TurnLean: 0.012
       MotionResponse: 10
       MaximumAcceleration: 9
       BodyInertiaFrequency: 11
+      FootBalanceWeight: 0.65
+      MaximumFootBalanceLean: 8
+      FootBalanceDeadZone: 0.025
+      FootBalanceAimWeight: 0.4
       HeadResponse: 18
       TorsoResponse: 7
       MaximumHeadYaw: 55
@@ -72,8 +92,7 @@ MonoBehaviour:
       CarryPitch: 42
       CarryYaw: 12
       CarryRoll: 8
-      WeaponInertia: 0.018
-      BodyRecoilImpulse: 19
+      BodyRecoilImpulse: 75
       BodyRecoilFrequency: 10
       InteractionLean: 7
       InteractionShift: 0.018

@@ -1,0 +1,307 @@
+{
+  "note": "Real runtime target and Transform measurements, normalized to the measured leg length. Frame displacement and planted slip are divided by actor scale. Root translation is external; no skeletal length or scale is changed.",
+  "before": [
+    {
+      "mode": "run",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.4845,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2389,
+      "passed": false
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.4849,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1213,
+      "passed": false
+    },
+    {
+      "mode": "run",
+      "fps": 120,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.4849,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0609,
+      "passed": false
+    },
+    {
+      "mode": "walk",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.6723,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0953,
+      "passed": false
+    },
+    {
+      "mode": "strafe",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.8979,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1031,
+      "passed": false
+    },
+    {
+      "mode": "backward",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.6723,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0953,
+      "passed": false
+    },
+    {
+      "mode": "reverse",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 1.4848,
+      "maximumTrailRatio": 1.4589,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.3161,
+      "passed": false
+    },
+    {
+      "mode": "turn",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.6339,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2335,
+      "passed": false
+    },
+    {
+      "mode": "startstop",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.7236,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1215,
+      "passed": false
+    },
+    {
+      "mode": "crouch",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.8184,
+      "maximumTrailRatio": 0.2418,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0485,
+      "passed": true
+    },
+    {
+      "mode": "stance",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9582,
+      "maximumTrailRatio": 0.6659,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.3343,
+      "passed": false
+    },
+    {
+      "mode": "slope",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.5071,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1234,
+      "passed": false
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 0.65,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.4849,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1213,
+      "passed": false
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 1.5,
+      "maximumReachRatio": 0.985,
+      "maximumTrailRatio": 0.4849,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1213,
+      "passed": false
+    }
+  ],
+  "after": [
+    {
+      "mode": "run",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9555,
+      "maximumTrailRatio": 0.43,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2018,
+      "passed": true
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9466,
+      "maximumTrailRatio": 0.4297,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1021,
+      "passed": true
+    },
+    {
+      "mode": "run",
+      "fps": 120,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9397,
+      "maximumTrailRatio": 0.4059,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0514,
+      "passed": true
+    },
+    {
+      "mode": "walk",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9528,
+      "maximumTrailRatio": 0.43,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0744,
+      "passed": true
+    },
+    {
+      "mode": "strafe",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9581,
+      "maximumTrailRatio": 0.4305,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0743,
+      "passed": true
+    },
+    {
+      "mode": "backward",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9528,
+      "maximumTrailRatio": 0.43,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0744,
+      "passed": true
+    },
+    {
+      "mode": "reverse",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9547,
+      "maximumTrailRatio": 0.4302,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2018,
+      "passed": true
+    },
+    {
+      "mode": "turn",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9545,
+      "maximumTrailRatio": 0.2737,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2048,
+      "passed": true
+    },
+    {
+      "mode": "startstop",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9452,
+      "maximumTrailRatio": 0.4298,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0936,
+      "passed": true
+    },
+    {
+      "mode": "crouch",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.8184,
+      "maximumTrailRatio": 0.2363,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0396,
+      "passed": true
+    },
+    {
+      "mode": "stance",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9538,
+      "maximumTrailRatio": 0.4299,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2074,
+      "passed": true
+    },
+    {
+      "mode": "slope",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9175,
+      "maximumTrailRatio": 0.1969,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0929,
+      "passed": true
+    },
+    {
+      "mode": "pivot",
+      "fps": 60,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9089,
+      "maximumTrailRatio": 0.0,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.0312,
+      "passed": true
+    },
+    {
+      "mode": "lookturn",
+      "fps": 30,
+      "scale": 1.0,
+      "maximumReachRatio": 0.9525,
+      "maximumTrailRatio": 0.4304,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.2115,
+      "passed": true
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 0.65,
+      "maximumReachRatio": 0.9466,
+      "maximumTrailRatio": 0.4297,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1021,
+      "passed": true
+    },
+    {
+      "mode": "run",
+      "fps": 60,
+      "scale": 1.5,
+      "maximumReachRatio": 0.9466,
+      "maximumTrailRatio": 0.4297,
+      "maximumPlantedSlipMeters": 0.0,
+      "maximumFrameDisplacementMeters": 0.1021,
+      "passed": true
+    }
+  ]
+}

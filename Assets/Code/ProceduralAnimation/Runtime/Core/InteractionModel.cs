@@ -14,6 +14,7 @@ namespace Kocp.ProceduralAnimation
         public InteractionPhase Phase { get; private set; }
         public float Weight { get; private set; }
         public HandSide Hand => request.Hand;
+        public float Curl => request.Curl;
         public Pose Target
         {
             get
@@ -37,7 +38,7 @@ namespace Kocp.ProceduralAnimation
             if (Active) return false;
             if (!AnimationMath.Finite(value.Target.position) || !AnimationMath.Finite(value.Target.rotation) ||
                 !float.IsFinite(value.ReachTime) || !float.IsFinite(value.HoldTime) || !float.IsFinite(value.ReturnTime) || !float.IsFinite(value.PrepareTime) ||
-                !AnimationMath.Finite(value.ApproachOffset) || !AnimationMath.Finite(value.ContactOffset) ||
+                !AnimationMath.Finite(value.ApproachOffset) || !AnimationMath.Finite(value.ContactOffset) || !float.IsFinite(value.Curl) || value.Curl < 0 || value.Curl > 1 ||
                 value.ReachTime <= 0 || value.ReturnTime <= 0 || value.HoldTime < 0 || value.PrepareTime < 0)
                 throw new ArgumentException("Invalid interaction request.");
             request = value; elapsed = 0; Weight = BodyWeight = 0; returnStart = 1;

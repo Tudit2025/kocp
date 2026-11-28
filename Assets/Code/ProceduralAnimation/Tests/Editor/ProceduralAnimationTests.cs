@@ -60,9 +60,9 @@ namespace Kocp.ProceduralAnimation.Tests
         public void TeleportReinitializesFootPlants()
         {
             var controller = Controller(); var input = AnimationInput.Idle(Vector3.forward * 10);
-            controller.Evaluate(Frame(), input, .016f);
+            Vector3 initial = controller.Evaluate(Frame(), input, .016f).LeftFoot.Position;
             var pose = controller.Evaluate(Frame(Vector3.right * 30), input, .016f);
-            Assert.That(pose.LeftFoot.Position.x, Is.EqualTo(30.112f).Within(.001));
+            Assert.That(pose.LeftFoot.Position.x, Is.EqualTo(initial.x + 30).Within(.001));
         }
         [Test]
         public void RecoilDecayIsIndependentOfFrameSubdivision()

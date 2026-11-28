@@ -85,6 +85,7 @@ namespace Kocp.CharacterPrototype.Editor
                     byName.Add(def.name, t);
                 }
                 Mesh mesh = BuildMesh(source, bones, root.transform);
+                if (source.name == "Prototype02") Kocp.ProceduralAnimation.Editor.HandCurlAuthoring.Build(mesh, bones);
                 mesh = SaveAsset(mesh, Output + "/" + source.name + "_Mesh.asset");
                 var body = new GameObject("Body");
                 body.transform.SetParent(root.transform, false);

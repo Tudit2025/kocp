@@ -10,13 +10,17 @@ $outputFolder = if ($sourceConfig.outputFolder) { $sourceConfig.outputFolder } e
 if (-not $outputFolder.StartsWith('Assets/Art/Characters/') -or $outputFolder.Contains('..')) {
     throw 'Character output must stay inside Assets/Art/Characters.'
 }
-$buildProject = Join-Path $PSScriptRoot '.build\UnityProject'
+$buildProject = Join-Path $PSScriptRoot '.build\CharacterAuthoring'
 $logPath = Join-Path $PSScriptRoot '.build\unity-build.log'
 $editorDirectory = Join-Path $buildProject 'Assets\Editor'
 $packageDirectory = Join-Path $buildProject 'Packages'
 $settingsDirectory = Join-Path $buildProject 'ProjectSettings'
 New-Item -ItemType Directory -Force -Path $editorDirectory,$packageDirectory,$settingsDirectory | Out-Null
 Copy-Item -LiteralPath (Join-Path $workspacePath 'Assets\Editor\Characters\CharacterPrototypeBuilder.cs') -Destination $editorDirectory
+# Reuse the same mesh authoring source and channel convention without pulling gameplay into this standalone builder.
+foreach ($relative in @('Assets\Code\ProceduralAnimation\Editor\HandCurlAuthoring.cs','Assets\Code\ProceduralAnimation\Runtime\Core\HandShapeChannels.cs')) {
+    Copy-Item -LiteralPath (Join-Path $workspacePath $relative) -Destination $editorDirectory -Force
+}
 Copy-Item -LiteralPath (Join-Path $workspacePath 'ProjectSettings\ProjectVersion.txt') -Destination $settingsDirectory
 $existingAssets = Join-Path $workspacePath $outputFolder
 $stagedParent = Join-Path $buildProject 'Assets\Art\Characters'

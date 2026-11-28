@@ -7,7 +7,8 @@
    Tab 收起/拿出武器，E 与橙色按钮互动，需要进入手臂可达范围。
 3. 后排六个角色自动展示行走、奔跑、射击、蹲伏、蹲伏移动和伸手互动。
    左前方低顶区域用于检查蹲伏通行和阻止站起，右前方斜坡用于地面适配。
-4. 按住 L 可独立看向鼠标，身体移动朝向仍由移动器控制；B 切换全场动作细节作对比。
+4. 步行、横移和静止时始终朝向鼠标；只有实际奔跑时朝向移动方向，停跑后恢复鼠标朝向。
+   按住 L 可指定独立注视；B 切换装饰性动作细节，射击后坐力和受击仍然生效。
    行走示例展示自由摆臂；奔跑示例每五秒切换空手与携枪；蹲伏示例展示独立观察。
 
 蹲伏静息 / 半跪
@@ -26,7 +27,31 @@
   头部先于胸腔转向，颈部分担注视角度；蹲伏和射击时补偿胸腔倾斜。
   肩带参与摆臂、抬枪和伸手；手臂采用弧形轨迹、不同肘部弯曲和腕部滞后。
   停步后摆臂弹簧继续收敛，行走/奔跑和持枪姿态之间平滑过渡。
-  低姿持枪、奔跑携枪、稳定瞄准连续混合；射击冲量传到肩胸，头部维持观察。
+  常规上半身基准前倾 30°，骨盆下压至腿长的 15%，双膝明显屈曲、前后错脚。
+  当前骨架相较上一版再降低骨盆约 7 cm；站立、步行和半跪持枪均使用抵肩准备姿态。
+  StandingLean 表示合成后的基准前倾，胸腔不再抵消其中一部分；瞄准、呼吸、受击仍可叠加。
+  实际奔跑时降低武器，换弹按阶段释放握点；无需按住瞄准键才能抵肩。
+  持枪时进一步减小胸髋扭转、骨盆横移和侧倾，头部保持观察目标。
+  一个步态相位统一决定支撑、摆动与腾空；步频由速度/步长决定，上限 3.2 步/秒。
+  当前 2.8 m/s 跑步约 3 步/秒，支撑占周期 36%，双脚离地约占 28%；不再通过提前抬脚反复重置计时。
+  步行/跑步脚道分别为腿长的 14%/10%，沿运动方向定义，保留脚部净空；不复用肩宽或静息脚位。
+  静息前后错步为腿长的 42%，横向距离为 20%；停步后逐脚恢复，保留 30° 前倾与低骨盆。
+  跑步身体升降来自同一支撑/腾空相位；这是视觉腾空，不改变移动器的 Grounded 或重力。
+  抬脚同时受实际骨骼可达性约束：绑定器测量左右大腿/小腿长度，步态根据合成髋位与短时位移预测释放支撑脚。
+  MinimumKneeBend 保留膝部弯曲余量（默认 30°），MaximumFootTrail 限制脚相对自身髋部的后拖（默认腿长 43%）。
+  FootReleaseLookAhead 最多预判 0.1 秒，且不超过原定抬脚时刻；转身超过 MaximumPlantedTurn（默认 55°）也会释放脚锁。
+  提前释放只改变当前脚的支撑/摆动状态，不重置全局步态相位；稳态跑步仍保持原有步频和腾空。
+  支撑脚锁定世界位置；离地后的起点和落点偏移随根节点平移，避免身体前进而空中脚仍拖在原地。
+  落点沿运动方向按单腿可达范围缩短，保留窄脚道；接触时沿当前轨迹落地，不突然换成新的速度预测点。
+  LandingRetargetSpeed 限制落点重定向速度（默认每秒 2 倍腿长），收脚最后三分之一逐渐固定落点。
+  半跪交接保留当前脚位，在收脚前段渐进恢复正常后拖范围；腾空脚不再通过额外压低骨盆掩盖不可达目标。
+  上半身侧倾结合实际下半身姿态：双脚中点相对骨盆偏右时，躯干适度左倾，反之亦然。
+  Details.FootBalanceWeight 控制反馈权重（默认 0.65，0 关闭）；MaximumFootBalanceLean 为反馈上限（默认 8°）。
+  FootBalanceDeadZone 忽略腿长 2.5% 以内的中点偏移；双脚对称时，支撑脚交替不会额外制造左右摇摆。
+  持枪准备时反馈乘以 0.75，瞄准再乘 FootBalanceAimWeight（默认 0.4）；跑步腾空时减弱，真正离地时平滑消退。
+  BodyPoseModel.ApplyBalance 在半跪/步态确定最终脚位后，将脚位反馈与原有转向/加速惯性合入同一个侧倾弹簧。
+  倾斜分配给脊柱和胸腔，随后再计算头部稳定、抵肩和手部目标；不会改变骨盆、脚位或已有的腿部可达约束。
+  开火冲量统一传到武器、双手和肩胸；方向性受击叠加到躯干，头部命中另有局部反应。
   互动增加准备、注视、移重心、肩带前伸、弧形伸手以及接触后的局部运动。
   呼吸随运动强度变化，停下后缓慢恢复；精确瞄准/互动时减小幅度。
   VariationSeed 控制每个角色可复现的呼吸相位和待机观察差异。
@@ -41,11 +66,28 @@
     设置在控制器初始化时复制，各角色的模拟状态互不共享。
     修改配置后重新启用 ProceduralAnimator，让新参数生效。
 
+整体握曲
+  LimbTarget.Curl 为 0..1：0 张开，1 最大整体握曲；它与腕部朝向、肘部 IK 分开。
+  WeaponRig.LeftCurl/RightCurl 控制示例武器；游戏武器使用 WeaponAssetProfile.supportHandCurl/primaryHandCurl。
+  换弹阶段使用 ReloadStageSetting.handCurl；InteractionRequest.Curl / InteractionProfile.Curl 指定互动手型。
+  武器/互动先确定最终手目标，再由 UpperBodyModel.FinalizeHands 统一平滑，TransformPoseWriter 统一输出。
+  Prototype02 使用 GripCurl_L/R 四级渐进 BlendShape，保持 22 根骨骼、986 三角面；支持左右手独立变化。
+  Tools / KOCP / Animation / Build Prototype02 Hand Shapes 可重建形变；重建角色时也会调用同一作者工具。
+  运行时只设置各 Renderer 的权重，不修改共享 Mesh；更换 sharedMesh 时重新识别通道。
+  其他模型可采用相同通道约定；合并或裁切换装网格时必须同时保留并重映射 BlendShape 顶点增量。
+  没有这些通道的模型仍可运行手腕 IK，但不会产生整体握曲。
+
+步态参考
+  Arellano & Kram (2011), The effects of step width and arm swing on energetic cost and lateral balance during running:
+  https://pubmed.ncbi.nlm.nih.gov/21316058/
+  采用狭窄但非零的移动脚道；本项目参数是动画调校值，并非所有人的生理定值。
+
 职责与依赖方向
   玩家 / AI / 网络 / 回放
        -> AnimationInput（实际世界速度、着地、蹲伏、奔跑、瞄准、持枪、世界目标点）
        -> ProceduralAnimationController
-            GaitPlanner         世界空间落脚、交替迈步、落地和停步归位
+            GaitPlanner         骨骼可达性预判、世界空间脚锁、随身体收脚、单一相位和停步归位
+            LegReach            实测大腿/小腿的可达范围、膝部弯曲余量与落点约束；不写骨骼
             MotionContext       实际速度、加速度、转向速度、运动强度的过滤
             BodyPoseModel       蹲伏、重心、腿部可达性、脊柱瞄准
             KneelingPoseModel    静止半跪、接地规划、进入/退出和步态脚位交接
@@ -54,7 +96,8 @@
             UpperBodyModel      手部控制权的组合：互动 > 握持 > 自由摆臂
             ArmPoseModel        肩带、肘部、腕部和自由摆臂
             WeaponPoseModel     三种持枪姿态及武器惯性
-            RecoilModel         解析阻尼弹簧
+            RecoilModel         武器与肩胸共用的视觉后坐力状态，使用 PoseSpring
+            HitReactionModel    方向性受击与头部反应，不接管脚步或角色位移
             InteractionModel    准备 / 伸手 / 保持 / 收回状态和事件
             PoseComposer        统一参考姿态和坐标空间的组合数学
        -> CharacterPose
@@ -70,8 +113,12 @@
   Runtime 程序集不引用 Samples、Input System 或 Animation Rigging。
 
   调度顺序固定为：运动上下文 -> 动作阶段/步态 -> 呼吸和注视意图 -> 躯干及腿部可达性
-  -> 半跪姿态及脚位 -> 头颈补偿 -> 肩臂/武器/互动目标 -> 统一骨架输出和四肢 IK。
-  模块不直接写 Transform；只在 TransformPoseWriter 中一次性还原参考姿态并应用结果。
+  -> 半跪姿态及脚位 -> 受击与武器躯干准备 -> 头颈补偿 -> 肩臂 -> 武器目标 -> 互动手覆盖
+  -> TransformPoseWriter 一次性还原参考姿态、执行四肢 IK 并输出骨骼。
+  IWeaponPoseModifier 标识外部武器所有者：接入 GameWeaponController 后跳过内置武器求解。
+  PrepareBody 在头颈/肩臂求解前准备持枪转体；ModifyPose 只生成武器与握持/换弹目标。
+  两个阶段均接收核心已过滤的同一份输入和时间步；互动手最后覆盖，避免被持枪层抢回。
+  动画核心不写骨骼 Transform；武器层可操作武器零件，不能另写角色骨骼。
   肩骨变化后的上臂位置通过 PoseComposer.ArmPoint 计算，与实际骨架输出保持一致。
 
 接入已有控制器（最少用法）
@@ -99,6 +146,13 @@
 
 射击与互动
   procedural.Fire(); 只触发视觉后坐力和 Fired 事件；命中、弹药、音效由玩法层处理。
+  武器系统通过 Fire(RecoilImpulse) 提供本枪的局部位移/角度峰值、恢复频率、累计上限及肩胸比例。
+  GameWeaponController 每次接受射击只调用一次；WeaponPoseDriver 消费 CharacterPose 的后坐力结果，
+  不再维护另一套视觉后坐力。WeaponState 中的准星偏移属于射击判定，不驱动骨骼弹簧。
+  procedural.Hit(worldTravelDirection, strength, HitRegion.Torso / Head / LowerBody) 触发受击。
+  方向是冲击传播方向；强度限制在 0..2。可从任意伤害、AI 或回放系统调用，动画核心不依赖伤害系统。
+  当前 GameWeaponController 适配 Combatant.Damaged，将命中方向和护甲/生命伤害转为受击输入；
+  禁用时解绑，重新启用或更换 Combatant 时重绑。ResetSimulation 同时清理后坐力和受击。
   procedural.BeginInteraction(new InteractionRequest(HandSide.Left,
       new Pose(target.position, target.rotation), .3f, .35f, .3f));
   返回 false 表示正在互动或目标超出手臂初始可达范围。
@@ -106,7 +160,9 @@
   InteractionCompleted 在收回完成时触发。CancelInteraction 会平滑收回。
   UpdateInteractionTarget 更新移动目标；玩法层应持续检查可达性，必要时取消或重新定位角色。
   事件表达动画阶段，不自动保证游戏对象可用或物理接触成立。
-  手部目标使用腕关节位置、角色标准轴向旋转；武器握点也是腕关节目标。
+  手部目标使用腕关节位置和世界空间握持坐标：+Z 从腕部指向手指，+Y 为掌面法线。
+  TransformPoseWriter 从参考姿态校准骨骼轴，限制腕部弯折，并将旋前/旋后分配给前臂。
+  不再把握点旋转直接当作 T 姿势手骨的旋转偏移。脚部目标仍使用角色参考轴。
   InteractionRequest.PrepareTime 默认为 0.1 秒；接触仍在 Reach 完成时触发一次。
   ApproachOffset 和 ContactOffset 是相对于目标旋转的向量，分别定义接近弧线和保持阶段位移。
   已提供 Interaction_Press / Pull / Pickup 三个 InteractionProfile 资产，可由 InteractionTarget 引用。
@@ -134,7 +190,9 @@
   要启用已有骨架上的可选骨骼，在参考姿态下重新执行 Map Humanoid and Capture Bind Pose。
   核心不依赖节点名称，不假定骨骼局部旋转轴；绑定会保存局部/模型参考姿态。
   武器根节点必须直接挂在角色根节点下，不能挂在手上，否则会形成求解依赖环。
-  双手通过武器的 RightGrip / LeftGrip 跟随。武器尺寸按腿长比例适配。
+  双手通过武器的 RightGrip / LeftGrip 跟随；StockContact 定义枪托接触点。
+  基础原型的默认枪托位置兼容旧资产；米制武器从 WeaponAssetBinding 传入真实标记。
+  MatchCharacterSize 启用时按腿长适配，否则保留米制尺寸。
   默认武器偏移为当前 Prototype02 配置；另一骨架的左右朝向、比例和武器可能需要调整。
   若要接入 Animation Rigging，可实现另一个 ICharacterPoseSink，将目标传入约束；
   当前版本无需安装该包，使用解析双骨 IK，不会新增包依赖。
@@ -149,7 +207,7 @@
   已实现本需求的六种动作和基础斜坡落脚；这是可扩展的原型动作系统。
   IK 不负责角色导航、完整物理动力学、碰撞避障或自动弯腰够取地面物品。
   互动目标应处于当前姿态的手臂可达范围，靠近/蹲下由玩法层发起。
-  当前没有手指动画、布娃娃、跳跃/攀爬或移动平台的脚部跟随。
+  当前支持整体握曲，尚无逐指独立动画、布娃娃、跳跃/攀爬或移动平台的脚部跟随。
   未着地时释放脚部锁定；外部系统仍负责重力、着地和根节点运动。
   原型采用 Transform 和主线程射线，未做 Jobs/Burst 或大量人群性能优化。
   速度应与配置步幅匹配；异常高速度/大跨度地形会受到 IK 长度限制。
@@ -161,7 +219,17 @@
   菜单会生成/覆盖上述演示资产，但保留已有 TacticalProfile 设置；修改演示前请另存副本。
   Window / General / Test Runner 可运行 Kocp.ProceduralAnimation.Tests。
   Tools/TacticalAnimation/build_and_test.ps1 在隔离项目中构建并验证，保留主编辑器会话。
-  Tools/TacticalAnimation/TestResults.xml 是本次测试报告。
+  Tools/TacticalAnimation/RegressionTestResults.xml 是本次动画与武器回归报告。
+  本次 146 项测试覆盖 12 种武器抵肩与握点、后坐力/受击、30/60/120 FPS 步频与腾空、腕部弯折、
+  运动中线脚道、停步错脚、握曲蒙皮、互动手型恢复、半跪、脚部锁定、弹药守恒、换弹和切枪；未做大量角色性能测试。
+  LegReachRegressionTests 逐帧检查实际骨骼长度、目标可达性、后拖距离、脚锁和脚位连续性，包含横移、后退、突然反向、
+  转弯、原地转身、鼠标转向、起停、蹲站切换、斜坡及 0.65/1/1.5 倍角色缩放；非后拖方向的超限也会提前抬脚。
+  修复前后的测量见 Tools/TacticalAnimation/LegReachValidation.json。
+  FootBalanceTests 检查反向倾斜、对称脚位下的稳定性、平滑回正、重置、瞄准/腾空衰减及旋转/缩放一致性。
+  Tools/TacticalAnimation/FootBalanceComparison.png 对比同一横移动作关闭和开启脚位反馈的实际蒙皮结果。
+  Tools/TacticalAnimation/TacticalFixesReview.gif / .png 是本次十二组实际动作预览，数据见 TacticalFixesValidation.json。
+  Unity 菜单 Tools / KOCP / Animation / Review Tactical Fixes 使用游戏角色并逐帧 BakeMesh 渲染；
+  再运行 python Tools/TacticalAnimation/render_tactical_fixes.py 合成 GIF 与对照图。
   Tools/TacticalAnimation/PoseReview.png 由 Unity BakeMesh 真实导出生成，用于检查六种蒙皮姿态。
   Tools/TacticalAnimation/MotionReview.gif 是八组真实蒙皮的动态预览，覆盖自由摆臂、起停、观察和互动。
   重建脚本同时导出压缩的 MotionReview.json.gz；执行 python Tools/TacticalAnimation/render_motion.py 更新 GIF。

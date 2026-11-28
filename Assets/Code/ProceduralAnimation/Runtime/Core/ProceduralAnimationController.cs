@@ -16,6 +16,7 @@ namespace Kocp.ProceduralAnimation
         readonly BodyPoseModel body = new BodyPoseModel();
         readonly UpperBodyModel upper = new UpperBodyModel();
         readonly RecoilModel recoil = new RecoilModel();
+        readonly HitReactionModel hit = new HitReactionModel();
         readonly InteractionModel interaction = new InteractionModel();
         readonly MotionContext motion = new MotionContext();
         readonly LookPoseModel look = new LookPoseModel();
@@ -38,7 +39,7 @@ namespace Kocp.ProceduralAnimation
             gait = new GaitPlanner(metrics, this.settings, ground ?? throw new ArgumentNullException(nameof(ground)));
             kneeling = new KneelingPoseModel(metrics, this.settings, ground);
         }
-        public CharacterPose Evaluate(CharacterFrame frame, AnimationInput input, float deltaTime)
+        public CharacterPose Evaluate(CharacterFrame frame, AnimationInput input, float deltaTime, ICharacterPoseModifier modifier = null)
         {
             if (!float.IsFinite(deltaTime) || deltaTime < 0 || !AnimationMath.Finite(input.Velocity) || !AnimationMath.Finite(input.AimPoint) ||
                 !float.IsFinite(input.Crouch) || !float.IsFinite(input.Sprint) || !float.IsFinite(input.Aim) || !float.IsFinite(input.Weapon) ||
@@ -53,16 +54,24 @@ namespace Kocp.ProceduralAnimation
             input.Sprint = sprint; input.Weapon = Mathf.Clamp01(input.Weapon);
             input.LookWeight = Mathf.Clamp01(input.LookWeight);
             motion.Tick(frame, input, metrics, settings.Details, dt);
-            recoil.Tick(dt, settings); interaction.Tick(dt);
+            recoil.Tick(dt, settings); hit.Tick(dt); interaction.Tick(dt);
+            pose.WeaponRecoilPosition = recoil.Position; pose.WeaponRecoilEuler = recoil.Euler;
             kneeling.Prepare(frame, input, gait, pose, dt);
-            gait.Tick(frame, input, dt);
+            gait.Tick(frame, input, dt, pose);
             secondary.Tick(input, motion, interaction, settings.Details, dt);
             look.Tick(frame, input, metrics, motion, secondary, interaction, settings, pose, dt);
             pose.LeftFoot = gait.Left; pose.RightFoot = gait.Right;
             body.Evaluate(frame, input, gait, metrics, settings, motion, look, secondary, recoil, interaction, dt, pose);
             kneeling.Apply(frame, input, gait, dt, pose);
+            body.ApplyBalance(frame, input, metrics, settings.Details, motion, gait.RunWeight, dt, pose);
+            hit.ApplyBody(pose);
+            var weaponOwner = modifier as IWeaponPoseModifier;
+            weaponOwner?.PrepareBody(frame, input, dt, pose);
             look.Apply(metrics, motion, settings.Details, pose);
-            upper.Evaluate(frame, input, metrics, settings, grips, motion, gait, recoil, interaction, dt, pose);
+            hit.ApplyHead(pose);
+            upper.Evaluate(frame, input, metrics, settings, grips, motion, gait, recoil, interaction, dt, pose, weaponOwner != null);
+            modifier?.ModifyPose(frame, input, dt, pose);
+            upper.FinalizeHands(interaction, motion.DetailWeight, dt, pose);
             return pose;
         }
         public void Fire(float strength = 1)
@@ -77,17 +86,20 @@ namespace Kocp.ProceduralAnimation
             if (Vector3.Distance(origin, request.Target.position) > length * frame.Scale * .98f) return false;
             return interaction.Begin(request);
         }
+        public void Fire(RecoilImpulse impulse) => recoil.Fire(settings, impulse);
+        public void Hit(CharacterFrame frame, Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) => hit.Hit(frame, direction, strength, region);
         public void UpdateInteractionTarget(Pose target) => interaction.SetTarget(target);
         public void CancelInteraction() => interaction.Cancel();
         public void Reset()
         {
-            gait.Reset(); body.Reset(); upper.Reset(); recoil.Reset(); interaction.Reset(); motion.Reset(); look.Reset(); secondary.Reset(); crouch = aim = sprint = 0;
+            gait.Reset(); body.Reset(); upper.Reset(); recoil.Reset(); hit.Reset(); interaction.Reset(); motion.Reset(); look.Reset(); secondary.Reset(); crouch = aim = sprint = 0;
             kneeling.Reset(); pose.KneelWeight = pose.KneeContactWeight = 0;
             pose.HipsOffset = Vector3.zero;
+            pose.WeaponRecoilPosition = pose.WeaponRecoilEuler = Vector3.zero;
             pose.HipsRotation = pose.SpineRotation = pose.ChestRotation = pose.HeadRotation = Quaternion.identity;
             pose.NeckRotation = pose.LeftShoulderRotation = pose.RightShoulderRotation = pose.LeftToesRotation = pose.RightToesRotation = Quaternion.identity;
             pose.Breath = pose.SuggestedTurnDegrees = 0;
-            pose.Crouch = pose.GaitPhase = pose.Speed = 0; pose.WeaponVisible = false;
+            pose.Crouch = pose.GaitPhase = pose.Speed = pose.GaitFlight = 0; pose.WeaponVisible = false;
         }
     }
 }

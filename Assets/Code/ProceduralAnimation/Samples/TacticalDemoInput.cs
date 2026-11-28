@@ -37,7 +37,8 @@ namespace Kocp.ProceduralAnimation.Samples
             float aimHeight = Mathf.Lerp(1.3f, .95f, Motor.Crouch);
             Plane plane = new Plane(Vector3.up, transform.position + Vector3.up * aimHeight);
             if (plane.Raycast(ray, out float distance)) aimPoint = ray.GetPoint(distance);
-            Motor.SetCommand(move, aiming ? aimPoint - transform.position : move, running, crouch);
+            running &= !aiming && !crouch && move.sqrMagnitude > .001f;
+            Motor.SetCommand(move, CharacterMotor.ResolveFacing(move, aimPoint - transform.position, running), running, crouch);
             shotTimer -= Time.deltaTime; noticeTimer -= Time.deltaTime;
             if (armed && mouse.leftButton.isPressed && shotTimer <= 0 && Animation.Controller.InteractionPhase == InteractionPhase.None)
             { Animation.Fire(); shotTimer = .13f; }

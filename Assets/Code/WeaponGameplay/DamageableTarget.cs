@@ -19,8 +19,9 @@ namespace Kocp.WeaponGameplay
         public readonly HitZone Zone;
         public readonly float HealthDamage,ArmorDamage;
         public readonly bool ArmorBroken,Killed;
-        public TargetHit(HitZone zone,float health,float armor,bool broken,bool killed)
-        {Zone=zone;HealthDamage=health;ArmorDamage=armor;ArmorBroken=broken;Killed=killed;}
+        public readonly Vector3 Direction;
+        public TargetHit(HitZone zone,float health,float armor,bool broken,bool killed,Vector3 direction=default)
+        {Zone=zone;HealthDamage=health;ArmorDamage=armor;ArmorBroken=broken;Killed=killed;Direction=direction;}
     }
     public sealed class DamageableTarget:MonoBehaviour
     {
@@ -65,14 +66,14 @@ namespace Kocp.WeaponGameplay
         public Vector3 ZoneCenter(int zone)=>Zones[zone].Center(transform);
         public void ApplyDamage(float amount){ApplyHit(HitZone.UpperChest,amount,0);}
         // Input damage already includes the zone multiplier. Torso zones and pellets share one live pool.
-        public TargetHit ApplyHit(HitZone zone,float damage,int penetration)
+        public TargetHit ApplyHit(HitZone zone,float damage,int penetration,Vector3 direction=default)
         {
             if(!float.IsFinite(damage)||damage<=0||Health<=0)return default;
             bool head=zone==HitZone.Head;float old=head?HeadArmor:TorsoArmor;
             var split=GunplayMath.SplitDamage(damage,Mathf.Clamp(penetration,0,5),head?HeadArmorGrade:TorsoArmorGrade,old);
             if(head)HeadArmor=old-split.Armor;else TorsoArmor=old-split.Armor;
             Health=Mathf.Max(0,Health-split.Health);HitCount++;
-            LastHit=new TargetHit(zone,split.Health,split.Armor,old>0&&old-split.Armor<=.0001f,Health==0);
+            LastHit=new TargetHit(zone,split.Health,split.Armor,old>0&&old-split.Armor<=.0001f,Health==0,direction);
             if(Health==0&&FallWhenKilled)transform.localRotation=original*Quaternion.Euler(65,0,0);
             Damaged?.Invoke(LastHit);return LastHit;
         }

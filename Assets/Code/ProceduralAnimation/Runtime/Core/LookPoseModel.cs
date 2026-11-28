@@ -25,14 +25,15 @@ namespace Kocp.ProceduralAnimation
                 targetYaw = Mathf.LerpAngle(targetYaw, y, weight); targetPitch = Mathf.Lerp(targetPitch, p, weight);
             }
             Attend(input.LookPoint, input.LookWeight);
-            Attend(input.AimPoint, input.Aim);
+            float ready = Mathf.Max(input.Aim, input.Weapon * (1 - input.Sprint * motion.Movement));
+            Attend(input.AimPoint, ready * (1 - input.LookWeight));
             if (interaction.Active) Attend(interaction.Target.position, interaction.AttentionWeight);
             targetYaw = Mathf.DeltaAngle(0, targetYaw);
             TurnRequest = Mathf.Abs(targetYaw) > 65 ? targetYaw - Mathf.Sign(targetYaw) * 45 : 0;
-            float torsoWeight = Mathf.Max(Mathf.Max(input.Aim, input.LookWeight * .35f), interaction.BodyWeight * .5f);
+            float torsoWeight = Mathf.Max(Mathf.Max(ready, input.LookWeight * .35f), interaction.BodyWeight * .5f);
             TorsoYaw = AnimationMath.Damp(TorsoYaw, Mathf.Clamp(targetYaw, -settings.MaximumYaw, settings.MaximumYaw) * torsoWeight,
                 Mathf.Lerp(settings.Details.TorsoResponse, settings.AimResponse, input.Aim), dt);
-            TorsoPitch = AnimationMath.Damp(TorsoPitch, Mathf.Clamp(targetPitch, -settings.MaximumPitch, settings.MaximumPitch) * input.Aim * .65f,
+            TorsoPitch = AnimationMath.Damp(TorsoPitch, Mathf.Clamp(targetPitch, -settings.MaximumPitch, settings.MaximumPitch) * ready * .65f,
                 settings.Details.TorsoResponse, dt);
             yaw = AnimationMath.Damp(yaw, Mathf.Clamp(targetYaw, -110, 110), settings.Details.HeadResponse, dt);
             pitch = AnimationMath.Damp(pitch, Mathf.Clamp(targetPitch, -45, 45), settings.Details.HeadResponse, dt);

@@ -92,7 +92,7 @@ namespace Kocp.WeaponGameplay
                     if(pellet.Target)break;
                 }
             }
-            foreach(var p in shot.Pellets)if(p.Target)p.Damage=p.Target.ApplyHit(p.Zone,p.PreArmorDamage,weapon.penetration);
+            foreach(var p in shot.Pellets)if(p.Target)p.Damage=p.Target.ApplyHit(p.Zone,p.PreArmorDamage,weapon.penetration,(p.End-origin).normalized);
             foreach(var pair in threatMisses)
             {
                 var threat=new ThreatResolution{Target=pair.Key,Threat=1-pair.Value,Before=pair.Key.Suppression};

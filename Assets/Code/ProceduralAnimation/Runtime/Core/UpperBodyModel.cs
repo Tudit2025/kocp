@@ -7,31 +7,43 @@ namespace Kocp.ProceduralAnimation
     {
         readonly ArmPoseModel arms = new ArmPoseModel();
         readonly WeaponPoseModel weapon = new WeaponPoseModel();
-        float weaponWeight;
-        public void Reset() { weaponWeight = 0; arms.Reset(); weapon.Reset(); }
+        float weaponWeight, leftCurl, rightCurl;
+        public void Reset() { weaponWeight = leftCurl = rightCurl = 0; arms.Reset(); weapon.Reset(); }
         public void Evaluate(CharacterFrame frame, AnimationInput input, SkeletonMetrics m, AnimationSettings settings,
             WeaponGripData grips, MotionContext motion, GaitPlanner gait, RecoilModel recoil, InteractionModel interaction,
-            float dt, CharacterPose pose)
+            float dt, CharacterPose pose, bool externalWeaponPose = false)
         {
             weaponWeight = AnimationMath.Damp(weaponWeight, input.Weapon, settings.WeaponBlendResponse, dt);
             arms.Evaluate(frame, input, m, settings.Details, motion, gait, recoil, interaction, weaponWeight, dt, pose, out var left, out var right);
-            weapon.Evaluate(frame, input, m, settings, motion, gait, recoil, dt, pose);
             pose.WeaponVisible = weaponWeight > .01f;
-            left = AnimationMath.Blend(left, Grip(grips.LeftPosition, grips.LeftRotation, left.Hint, pose.WeaponPose, m.Size * frame.Scale), weaponWeight);
-            right = AnimationMath.Blend(right, Grip(grips.RightPosition, grips.RightRotation, right.Hint, pose.WeaponPose, m.Size * frame.Scale), weaponWeight);
-            if (interaction.Active)
+            if (!externalWeaponPose)
             {
-                bool isLeft = interaction.Hand == HandSide.Left;
-                LimbTarget from = isLeft ? left : right;
-                Pose target = interaction.Target;
-                Vector3 arc = interaction.ApproachOffset * Mathf.Sin(interaction.Weight * Mathf.PI) * motion.DetailWeight;
-                LimbTarget result = AnimationMath.Blend(from, new LimbTarget(target.position, target.rotation, from.Hint), interaction.Weight);
-                result = new LimbTarget(result.Position + arc, result.Rotation, result.Hint);
-                if (isLeft) left = result; else right = result;
+                weapon.Evaluate(frame, input, m, settings, grips, motion, gait, recoil, dt, pose);
+                left = AnimationMath.Blend(left, Grip(grips.LeftPosition, grips.LeftRotation, left.Hint, pose.WeaponPose, m.Size * frame.Scale, grips.LeftCurl), weaponWeight);
+                right = AnimationMath.Blend(right, Grip(grips.RightPosition, grips.RightRotation, right.Hint, pose.WeaponPose, m.Size * frame.Scale, grips.RightCurl), weaponWeight);
             }
             pose.LeftHand = left; pose.RightHand = right;
         }
-        static LimbTarget Grip(Vector3 point, Quaternion rotation, Vector3 hint, Pose weapon, float scale) =>
-            new LimbTarget(weapon.position + weapon.rotation * (point * scale), weapon.rotation * rotation, hint);
+        public void FinalizeHands(InteractionModel interaction, float detailWeight, float dt, CharacterPose pose)
+        {
+            if (interaction.Active)
+            {
+                bool isLeft = interaction.Hand == HandSide.Left;
+                LimbTarget from = isLeft ? pose.LeftHand : pose.RightHand;
+                Pose target = interaction.Target;
+                Vector3 arc = interaction.ApproachOffset * Mathf.Sin(interaction.Weight * Mathf.PI) * detailWeight;
+                LimbTarget result = AnimationMath.Blend(from, new LimbTarget(target.position, target.rotation, from.Hint, curl: interaction.Curl), interaction.Weight);
+                result = new LimbTarget(result.Position + arc, result.Rotation, result.Hint, curl: result.Curl);
+                if (isLeft) pose.LeftHand = result; else pose.RightHand = result;
+            }
+            // Resolve ownership first, then filter the final hand shape exactly once.
+            leftCurl = AnimationMath.Damp(leftCurl, pose.LeftHand.Curl, 14, dt);
+            rightCurl = AnimationMath.Damp(rightCurl, pose.RightHand.Curl, 14, dt);
+            pose.LeftHand = WithCurl(pose.LeftHand, leftCurl);
+            pose.RightHand = WithCurl(pose.RightHand, rightCurl);
+        }
+        static LimbTarget WithCurl(LimbTarget target, float curl) => new LimbTarget(target.Position, target.Rotation, target.Hint, target.Planted, curl);
+        static LimbTarget Grip(Vector3 point, Quaternion rotation, Vector3 hint, Pose weapon, float scale, float curl) =>
+            new LimbTarget(weapon.position + weapon.rotation * (point * scale), weapon.rotation * rotation, hint, curl: curl);
     }
 }

@@ -6,16 +6,20 @@ namespace Kocp.ProceduralAnimation
     public sealed class WeaponRig : MonoBehaviour
     {
         public Transform RightGrip, LeftGrip, Muzzle;
+        public Transform StockContact;
+        [Range(0, 1)] public float LeftCurl = .55f, RightCurl = .85f;
         public GameObject Visual;
         [Tooltip("Legacy prototypes can scale with the skeleton. Metre-authored game weapons keep this disabled.")]
         public bool MatchCharacterSize = true;
         public WeaponGripData ReadGrips()
         {
             if (!RightGrip || !LeftGrip) return WeaponGripData.Rifle;
-            return new WeaponGripData { RightPosition = transform.InverseTransformPoint(RightGrip.position),
+            return new WeaponGripData { LeftCurl = LeftCurl, RightCurl = RightCurl, RightPosition = transform.InverseTransformPoint(RightGrip.position),
                 LeftPosition = transform.InverseTransformPoint(LeftGrip.position),
                 RightRotation = Quaternion.Inverse(transform.rotation) * RightGrip.rotation,
-                LeftRotation = Quaternion.Inverse(transform.rotation) * LeftGrip.rotation };
+                LeftRotation = Quaternion.Inverse(transform.rotation) * LeftGrip.rotation,
+                HasStock = StockContact || MatchCharacterSize,
+                StockPosition = StockContact ? transform.InverseTransformPoint(StockContact.position) : WeaponGripData.Rifle.StockPosition };
         }
         public void Apply(Pose pose, bool visible)
         {

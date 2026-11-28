@@ -1,0 +1,49 @@
+﻿id,label,group,clips,note,cooldownSeconds,maxVoices,spatial,loop,sourcePage
+music_menu,主菜单 · 林间暮色,Music,Assets/Audio/Gameplay/Music/music_menu_01.ogg,柔和环境音乐；主菜单默认底层。,0.15,1,False,True,https://opengameart.org/content/forest-ambience
+music_roam,打野发育 · 探索,Music,Assets/Audio/Gameplay/Music/music_roam_01.ogg,探索用合成器与钢琴氛围；战斗时建议再压低 6 dB。,0.15,1,False,True,https://opengameart.org/content/exploration-theme
+music_koth,KOTH · 潜入压力,Music,Assets/Audio/Gameplay/Music/music_koth_01.ogg,紧张阶段候选；整曲去静音后交叠循环，需复核节拍衔接。,0.15,1,False,True,https://opengameart.org/content/infiltration
+music_koth_alt,KOTH 备选 · Pressure,Music,Assets/Audio/Gameplay/Music/music_koth_alt_01.ogg,较暗的动作背景备选；与 KOTH 主选二选一，不能叠放。,0.15,1,False,True,https://opengameart.org/content/pressure
+ambient_park,公园 · 风与鸟鸣,Ambience,Assets/Audio/Gameplay/Ambience/ambient_park_01.ogg,主菜单可叠加；局内保持更低电平，不能掩盖脚步。,0.15,1,False,True,https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth
+support_helicopter,支援 · 直升机经过,Support,Assets/Audio/Gameplay/Support/support_helicopter_01.ogg,复活支援抵达的一次性经过声；只由实际支援事件触发，不循环。,15,1,True,False,https://opengameart.org/content/helicopter-sfx
+ui_focus,界面 · 焦点切换,UI,Assets/Audio/Gameplay/UI/ui_focus_01.wav,只在焦点改变时播放；悬停可关闭。,0.12,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_confirm,界面 · 点击确认,UI,Assets/Audio/Gameplay/UI/ui_confirm_01.wav,普通按钮成功点击。,0.15,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_back,界面 · 返回,UI,Assets/Audio/Gameplay/UI/ui_back_01.wav,返回上一级菜单。,0.15,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_open,界面 · 面板打开,UI,Assets/Audio/Gameplay/UI/ui_open_01.wav,背包、地图等面板打开。,0.15,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_close,界面 · 面板关闭,UI,Assets/Audio/Gameplay/UI/ui_close_01.wav,关闭面板。,0.15,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_toggle,界面 · 开关,UI,Assets/Audio/Gameplay/UI/ui_toggle_01.wav,设置项开关；拖动滑杆不逐帧发声。,0.1,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_error,界面 · 操作无效,UI,Assets/Audio/Gameplay/UI/ui_error_01.wav,资源不足或当前操作不可用；只响应主动操作。,0.6,1,False,False,https://kenney.nl/assets/interface-sounds
+ui_scroll,界面 · 列表滚动,UI,Assets/Audio/Gameplay/UI/ui_scroll_01.wav,低电平，可默认关闭；限速。,0.12,1,False,False,https://kenney.nl/assets/interface-sounds
+interact_focus,互动 · 可交互目标,Interaction,Assets/Audio/Gameplay/Interaction/interact_focus_01.wav,进入可交互范围时一次；不要跟随每帧瞄准重复。,0.8,3,False,False,https://kenney.nl/assets/interface-sounds
+interact_start,互动 · 开始,Interaction,Assets/Audio/Gameplay/Interaction/interact_start_01.wav,开始长按互动；进度条不逐秒响。,0.3,3,False,False,https://kenney.nl/assets/interface-sounds
+interact_complete,互动 · 完成,Interaction,Assets/Audio/Gameplay/Interaction/interact_complete_01.wav,互动成功，和取消音区别。,0.5,3,False,False,https://kenney.nl/assets/interface-sounds
+interact_cancel,互动 · 中断,Interaction,Assets/Audio/Gameplay/Interaction/interact_cancel_01.wav,玩家取消或离开范围。,0.5,3,False,False,https://kenney.nl/assets/interface-sounds
+crate_unlock,支援箱 · 解锁锁扣,Foley,Assets/Audio/Gameplay/Foley/crate_unlock_01.wav,锁解除瞬间；按真实动画接触帧播放。,0.5,3,True,False,https://kenney.nl/assets/rpg-audio
+crate_open,支援箱 · 开盖,Foley,Assets/Audio/Gameplay/Foley/crate_open_01.wav,箱盖转轴近似素材，需随箱体材质复核。,0.5,3,True,False,https://kenney.nl/assets/rpg-audio
+loot_weapon,拾取 · 武器和弹药,Foley,Assets/Audio/Gameplay/Foley/loot_weapon_01.wav,拾取确认的金属机构近似；不是换弹整段录音。,0.2,3,True,False,https://kenney.nl/assets/rpg-audio
+loot_resource,拾取 · 资源,Foley,Assets/Audio/Gameplay/Foley/loot_resource_01.wav|Assets/Audio/Gameplay/Foley/loot_resource_02.wav,小物件收纳；连续拾取合并，避免每单位一声。,0.2,3,True,False,https://kenney.nl/assets/rpg-audio
+equip_armor,装备 · 护甲与弹挂,Foley,Assets/Audio/Gameplay/Foley/equip_armor_01.wav|Assets/Audio/Gameplay/Foley/equip_armor_02.wav,织物、带扣拟音。,0.3,3,True,False,https://kenney.nl/assets/rpg-audio
+use_medkit,消耗品 · 包扎,Foley,Assets/Audio/Gameplay/Foley/use_medkit_01.wav|Assets/Audio/Gameplay/Foley/use_medkit_02.wav,布料拟音，作为包扎占位；按实际使用时刻触发。,0.5,3,True,False,https://kenney.nl/assets/rpg-audio
+door_open,场景 · 开门,Foley,Assets/Audio/Gameplay/Foley/door_open_01.wav|Assets/Audio/Gameplay/Foley/door_open_02.wav,按门轴动作触发，随机不连续重复。,0.5,3,True,False,https://kenney.nl/assets/rpg-audio
+door_close,场景 · 关门,Foley,Assets/Audio/Gameplay/Foley/door_close_01.wav|Assets/Audio/Gameplay/Foley/door_close_02.wav,附近可听的世界事件。,0.5,3,True,False,https://kenney.nl/assets/rpg-audio
+upgrade_complete,发育 · 升级完成,Notification,Assets/Audio/Gameplay/Notification/upgrade_complete_01.wav,压低高频的短升级提示；只给本地玩家。,1,1,False,False,https://kenney.nl/assets/digital-audio
+navigation_ping,导航 · 标记目标,Notification,Assets/Audio/Gameplay/Notification/navigation_ping_01.wav,主动导航标记，避免地图每次刷新都播。,0.5,1,False,False,https://kenney.nl/assets/interface-sounds
+objective_available,目标 · 新目标开启,Notification,Assets/Audio/Gameplay/Notification/objective_available_01.wav,新支援箱或任务可用；同时出现合并一次。,3,1,False,False,https://kenney.nl/assets/interface-sounds
+koth_begin,KOTH · 阶段开始,Objective,Assets/Audio/Gameplay/Objective/koth_begin_01.wav,阶段状态真正变化时一次，随后切换 BGM。,4,1,False,False,https://kenney.nl/assets/digital-audio
+koth_captured,KOTH · 我方占领,Objective,Assets/Audio/Gameplay/Objective/koth_captured_01.wav,归属变为我方时一次；占领进度不连续鸣响。,2,1,False,False,https://kenney.nl/assets/interface-sounds
+koth_lost,KOTH · 据点失守,Objective,Assets/Audio/Gameplay/Objective/koth_lost_01.wav,失去控制权时一次，配合视觉颜色变化。,2,1,False,False,https://kenney.nl/assets/digital-audio
+koth_contested,KOTH · 进入争夺,Objective,Assets/Audio/Gameplay/Objective/koth_contested_01.wav,仅首次进入争夺状态；不要按占点计分 tick 播。,5,1,False,False,https://kenney.nl/assets/digital-audio
+koth_countdown,KOTH · 最后倒计时,Objective,Assets/Audio/Gameplay/Objective/koth_countdown_01.wav,仅最后 3 秒；不能整局每秒响。,0.8,1,False,False,https://kenney.nl/assets/digital-audio
+low_health,状态 · 低血量,Notification,Assets/Audio/Gameplay/Notification/low_health_01.wav,跨过低血量阈值一次；恢复后才重新武装，不循环警报。,10,1,False,False,https://kenney.nl/assets/interface-sounds
+revive_start,复活 · 节点启动,Notification,Assets/Audio/Gameplay/Notification/revive_start_01.wav,启动复活无线电节点的按钮反馈。,1,1,False,False,https://kenney.nl/assets/interface-sounds
+revive_complete,复活 · 队友归来,Notification,Assets/Audio/Gameplay/Notification/revive_complete_01.wav,复活成功，发送给相关队友。,3,1,False,False,https://kenney.nl/assets/interface-sounds
+boss_unlock,Boss 区 · 解封,Objective,Assets/Audio/Gameplay/Objective/boss_unlock_01.wav,计时结束解封时一次；避免持续警笛。,10,1,False,False,https://kenney.nl/assets/digital-audio
+round_win,结算 · 胜利,Result,Assets/Audio/Gameplay/Result/round_win_01.wav,短上行提示，不使用长庆祝旋律。,5,1,False,False,https://kenney.nl/assets/digital-audio
+round_loss,结算 · 失败,Result,Assets/Audio/Gameplay/Result/round_loss_01.wav,短收束提示；结算界面出现时一次。,5,1,False,False,https://kenney.nl/assets/interface-sounds
+step_grass,脚步 · 草地,Footsteps,Assets/Audio/Gameplay/Footsteps/step_grass_01.wav|Assets/Audio/Gameplay/Footsteps/step_grass_02.wav|Assets/Audio/Gameplay/Footsteps/step_grass_03.wav,三种采样随机且不连续重复；由落脚触发，保留定位信息。,0.1,3,True,False,https://kenney.nl/assets/impact-sounds
+step_concrete,脚步 · 硬质步道,Footsteps,Assets/Audio/Gameplay/Footsteps/step_concrete_01.wav|Assets/Audio/Gameplay/Footsteps/step_concrete_02.wav|Assets/Audio/Gameplay/Footsteps/step_concrete_03.wav,三种采样随机且不连续重复；由落脚触发，保留定位信息。,0.1,3,True,False,https://kenney.nl/assets/impact-sounds
+step_wood,脚步 · 木地板,Footsteps,Assets/Audio/Gameplay/Footsteps/step_wood_01.wav|Assets/Audio/Gameplay/Footsteps/step_wood_02.wav|Assets/Audio/Gameplay/Footsteps/step_wood_03.wav,三种采样随机且不连续重复；由落脚触发，保留定位信息。,0.1,3,True,False,https://kenney.nl/assets/impact-sounds
+landing,动作 · 落地,Foley,Assets/Audio/Gameplay/Foley/landing_01.wav,软质撞击作落地占位，按落地速度缩放增益。,0.3,3,True,False,https://kenney.nl/assets/impact-sounds
+hit_body,命中 · 身体,Impacts,Assets/Audio/Gameplay/Impacts/hit_body_01.wav|Assets/Audio/Gameplay/Impacts/hit_body_02.wav|Assets/Audio/Gameplay/Impacts/hit_body_03.wav,材质撞击近似音；按命中事件播放并限制同帧数量。,0.06,3,True,False,https://kenney.nl/assets/impact-sounds
+hit_metal,命中 · 金属,Impacts,Assets/Audio/Gameplay/Impacts/hit_metal_01.wav|Assets/Audio/Gameplay/Impacts/hit_metal_02.wav|Assets/Audio/Gameplay/Impacts/hit_metal_03.wav,材质撞击近似音；按命中事件播放并限制同帧数量。,0.06,3,True,False,https://kenney.nl/assets/impact-sounds
+hit_wood,命中 · 木材,Impacts,Assets/Audio/Gameplay/Impacts/hit_wood_01.wav|Assets/Audio/Gameplay/Impacts/hit_wood_02.wav|Assets/Audio/Gameplay/Impacts/hit_wood_03.wav,材质撞击近似音；按命中事件播放并限制同帧数量。,0.06,3,True,False,https://kenney.nl/assets/impact-sounds
+hit_hard,命中 · 硬质表面,Impacts,Assets/Audio/Gameplay/Impacts/hit_hard_01.wav|Assets/Audio/Gameplay/Impacts/hit_hard_02.wav|Assets/Audio/Gameplay/Impacts/hit_hard_03.wav,材质撞击近似音；按命中事件播放并限制同帧数量。,0.06,3,True,False,https://kenney.nl/assets/impact-sounds

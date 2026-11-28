@@ -18,6 +18,7 @@ namespace Kocp.WeaponAssets
     {
         public string name,hand="Support",targetMarker,eventName;
         public float seconds=.3f,supportWeight;
+        [Range(0,1)] public float handCurl=.7f;
         public bool interruptible=true;
         public Vector3 approachOffset;
         public Vector3 weaponTilt;
@@ -31,6 +32,7 @@ namespace Kocp.WeaponAssets
         public FeedStyle feedStyle;public float referenceLength;
         public WeaponPoseSetting[] poses;
         public float aimingTorsoYaw=-30,maximumStockDistance=.25f;
+        [Range(0,1)] public float primaryHandCurl=.85f,supportHandCurl=.55f;
         public VisualRecoilSetting recoil=new VisualRecoilSetting();
         public ReloadStageSetting[] reloadStages;
         public string freshAmmunitionSource="Provided by character equipment; not stored on weapon";

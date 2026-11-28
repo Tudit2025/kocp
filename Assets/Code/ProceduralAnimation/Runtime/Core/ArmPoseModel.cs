@@ -23,7 +23,7 @@ namespace Kocp.ProceduralAnimation
                 float reaching = interaction.Active && (interaction.Hand == HandSide.Left) == isLeft ? interaction.BodyWeight : 0;
                 float protract = weaponWeight * Mathf.Lerp(4, 7, input.Aim) + reaching * settings.ShoulderReach;
                 float swingFollow = (isLeft ? -1 : 1) * swing.Value * .11f * (1 - weaponWeight);
-                return Quaternion.Euler(-recoil.BodyAngle * weaponWeight * .35f * motion.DetailWeight,
+                return Quaternion.Euler(-recoil.BodyAngle * weaponWeight * .35f,
                     -sign * (protract + swingFollow) * motion.DetailWeight,
                     -sign * (shoulderBreath + run * 1.4f) * motion.DetailWeight);
             }
@@ -48,8 +48,8 @@ namespace Kocp.ProceduralAnimation
             if (!hintsInitialized) { leftHint = l; rightHint = r; hintsInitialized = true; }
             leftHint = AnimationMath.Damp(leftHint, l, settings.ElbowResponse, dt);
             rightHint = AnimationMath.Damp(rightHint, r, settings.ElbowResponse, dt);
-            left = new LimbTarget(left.Position, frame.Rotation * leftWrist, frame.Point(leftHint));
-            right = new LimbTarget(right.Position, frame.Rotation * rightWrist, frame.Point(rightHint));
+            left = new LimbTarget(left.Position, frame.Rotation * leftWrist, frame.Point(leftHint), curl: .15f);
+            right = new LimbTarget(right.Position, frame.Rotation * rightWrist, frame.Point(rightHint), curl: .15f);
         }
         static LimbTarget FreeHand(HandSide side, float swing, float run, CharacterFrame frame,
             SkeletonMetrics m, MotionContext motion, DetailSettings settings, CharacterPose pose)
@@ -67,7 +67,9 @@ namespace Kocp.ProceduralAnimation
             Vector3 forearm = new Vector3(sign * .035f, -Mathf.Cos(b), Mathf.Sin(b)).normalized;
             Vector3 elbowPoint = shoulder + upper * upperLength;
             Vector3 point = elbowPoint + forearm * (length - upperLength);
-            Quaternion rotation = frame.Rotation * PoseComposer.ChestRotation(pose) * Quaternion.Euler(-b * Mathf.Rad2Deg, 0, -sign * 90);
+            Vector3 handForward = frame.Rotation * (PoseComposer.ArmPoint(side, point, m, pose) - PoseComposer.ArmPoint(side, elbowPoint, m, pose));
+            Vector3 palm = frame.Rotation * PoseComposer.ChestRotation(pose) * (Vector3.right * -sign);
+            Quaternion rotation = Quaternion.LookRotation(handForward, palm);
             return new LimbTarget(frame.Point(PoseComposer.ArmPoint(side, point, m, pose)), rotation,
                 frame.Point(PoseComposer.ArmPoint(side, elbowPoint + Vector3.right * sign * .025f * m.Size, m, pose)));
         }

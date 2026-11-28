@@ -1,0 +1,997 @@
+{
+  "version": 1,
+  "status": "asset_collection_not_runtime_integration",
+  "sampleRate": 48000,
+  "musicTransitionSeconds": 3,
+  "combatMusicDuckDb": -6,
+  "noticeMusicDuckDb": -3,
+  "phaseMusic": {
+    "menu": "music_menu",
+    "roam": "music_roam",
+    "koth": "music_koth"
+  },
+  "optionalMusic": {
+    "koth": "music_koth_alt"
+  },
+  "events": [
+    {
+      "id": "music_menu",
+      "label": "主菜单 · 林间暮色",
+      "group": "Music",
+      "source": "forest",
+      "note": "柔和环境音乐；主菜单默认底层。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": true,
+      "seamCrossfadeSeconds": 0.12,
+      "lowpassHz": 5500,
+      "clips": [
+        "Assets/Audio/Gameplay/Music/music_menu_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/forest-ambience",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "music_roam",
+      "label": "打野发育 · 探索",
+      "group": "Music",
+      "source": "exploration",
+      "note": "探索用合成器与钢琴氛围；战斗时建议再压低 6 dB。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": true,
+      "seamCrossfadeSeconds": 0.08,
+      "lowpassHz": 5000,
+      "clips": [
+        "Assets/Audio/Gameplay/Music/music_roam_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/exploration-theme",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "music_koth",
+      "label": "KOTH · 潜入压力",
+      "group": "Music",
+      "source": "infiltration",
+      "note": "紧张阶段候选；整曲去静音后交叠循环，需复核节拍衔接。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": true,
+      "seamCrossfadeSeconds": 3,
+      "lowpassHz": 4200,
+      "clips": [
+        "Assets/Audio/Gameplay/Music/music_koth_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/infiltration",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "music_koth_alt",
+      "label": "KOTH 备选 · Pressure",
+      "group": "Music",
+      "source": "pressure",
+      "note": "较暗的动作背景备选；与 KOTH 主选二选一，不能叠放。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": true,
+      "seamCrossfadeSeconds": 2,
+      "lowpassHz": 4000,
+      "clips": [
+        "Assets/Audio/Gameplay/Music/music_koth_alt_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/pressure",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ambient_park",
+      "label": "公园 · 风与鸟鸣",
+      "group": "Ambience",
+      "source": "birds",
+      "note": "主菜单可叠加；局内保持更低电平，不能掩盖脚步。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": true,
+      "seamCrossfadeSeconds": 1.5,
+      "lowpassHz": 6000,
+      "clips": [
+        "Assets/Audio/Gameplay/Ambience/ambient_park_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "support_helicopter",
+      "label": "支援 · 直升机经过",
+      "group": "Support",
+      "source": "helicopter",
+      "note": "复活支援抵达的一次性经过声；只由实际支援事件触发，不循环。",
+      "cooldownSeconds": 15,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 4200,
+      "clips": [
+        "Assets/Audio/Gameplay/Support/support_helicopter_01.ogg"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://opengameart.org/content/helicopter-sfx",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_focus",
+      "label": "界面 · 焦点切换",
+      "group": "UI",
+      "source": "interface",
+      "note": "只在焦点改变时播放；悬停可关闭。",
+      "cooldownSeconds": 0.12,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_focus_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_confirm",
+      "label": "界面 · 点击确认",
+      "group": "UI",
+      "source": "interface",
+      "note": "普通按钮成功点击。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_confirm_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_back",
+      "label": "界面 · 返回",
+      "group": "UI",
+      "source": "interface",
+      "note": "返回上一级菜单。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_back_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_open",
+      "label": "界面 · 面板打开",
+      "group": "UI",
+      "source": "interface",
+      "note": "背包、地图等面板打开。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_open_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_close",
+      "label": "界面 · 面板关闭",
+      "group": "UI",
+      "source": "interface",
+      "note": "关闭面板。",
+      "cooldownSeconds": 0.15,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_close_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_toggle",
+      "label": "界面 · 开关",
+      "group": "UI",
+      "source": "interface",
+      "note": "设置项开关；拖动滑杆不逐帧发声。",
+      "cooldownSeconds": 0.1,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_toggle_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_error",
+      "label": "界面 · 操作无效",
+      "group": "UI",
+      "source": "interface",
+      "note": "资源不足或当前操作不可用；只响应主动操作。",
+      "cooldownSeconds": 0.6,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_error_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "ui_scroll",
+      "label": "界面 · 列表滚动",
+      "group": "UI",
+      "source": "interface",
+      "note": "低电平，可默认关闭；限速。",
+      "cooldownSeconds": 0.12,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/UI/ui_scroll_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "interact_focus",
+      "label": "互动 · 可交互目标",
+      "group": "Interaction",
+      "source": "interface",
+      "note": "进入可交互范围时一次；不要跟随每帧瞄准重复。",
+      "cooldownSeconds": 0.8,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Interaction/interact_focus_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "interact_start",
+      "label": "互动 · 开始",
+      "group": "Interaction",
+      "source": "interface",
+      "note": "开始长按互动；进度条不逐秒响。",
+      "cooldownSeconds": 0.3,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Interaction/interact_start_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "interact_complete",
+      "label": "互动 · 完成",
+      "group": "Interaction",
+      "source": "interface",
+      "note": "互动成功，和取消音区别。",
+      "cooldownSeconds": 0.5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Interaction/interact_complete_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "interact_cancel",
+      "label": "互动 · 中断",
+      "group": "Interaction",
+      "source": "interface",
+      "note": "玩家取消或离开范围。",
+      "cooldownSeconds": 0.5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Interaction/interact_cancel_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "crate_unlock",
+      "label": "支援箱 · 解锁锁扣",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "锁解除瞬间；按真实动画接触帧播放。",
+      "cooldownSeconds": 0.5,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/crate_unlock_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "crate_open",
+      "label": "支援箱 · 开盖",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "箱盖转轴近似素材，需随箱体材质复核。",
+      "cooldownSeconds": 0.5,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/crate_open_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "loot_weapon",
+      "label": "拾取 · 武器和弹药",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "拾取确认的金属机构近似；不是换弹整段录音。",
+      "cooldownSeconds": 0.2,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/loot_weapon_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "loot_resource",
+      "label": "拾取 · 资源",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "小物件收纳；连续拾取合并，避免每单位一声。",
+      "cooldownSeconds": 0.2,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/loot_resource_01.wav",
+        "Assets/Audio/Gameplay/Foley/loot_resource_02.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "equip_armor",
+      "label": "装备 · 护甲与弹挂",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "织物、带扣拟音。",
+      "cooldownSeconds": 0.3,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/equip_armor_01.wav",
+        "Assets/Audio/Gameplay/Foley/equip_armor_02.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "use_medkit",
+      "label": "消耗品 · 包扎",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "布料拟音，作为包扎占位；按实际使用时刻触发。",
+      "cooldownSeconds": 0.5,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/use_medkit_01.wav",
+        "Assets/Audio/Gameplay/Foley/use_medkit_02.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "door_open",
+      "label": "场景 · 开门",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "按门轴动作触发，随机不连续重复。",
+      "cooldownSeconds": 0.5,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/door_open_01.wav",
+        "Assets/Audio/Gameplay/Foley/door_open_02.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "door_close",
+      "label": "场景 · 关门",
+      "group": "Foley",
+      "source": "rpg",
+      "note": "附近可听的世界事件。",
+      "cooldownSeconds": 0.5,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/door_close_01.wav",
+        "Assets/Audio/Gameplay/Foley/door_close_02.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "upgrade_complete",
+      "label": "发育 · 升级完成",
+      "group": "Notification",
+      "source": "digital",
+      "note": "压低高频的短升级提示；只给本地玩家。",
+      "cooldownSeconds": 1,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 2800,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/upgrade_complete_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "navigation_ping",
+      "label": "导航 · 标记目标",
+      "group": "Notification",
+      "source": "interface",
+      "note": "主动导航标记，避免地图每次刷新都播。",
+      "cooldownSeconds": 0.5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3500,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/navigation_ping_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "objective_available",
+      "label": "目标 · 新目标开启",
+      "group": "Notification",
+      "source": "interface",
+      "note": "新支援箱或任务可用；同时出现合并一次。",
+      "cooldownSeconds": 3,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3500,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/objective_available_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "koth_begin",
+      "label": "KOTH · 阶段开始",
+      "group": "Objective",
+      "source": "digital",
+      "note": "阶段状态真正变化时一次，随后切换 BGM。",
+      "cooldownSeconds": 4,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3200,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/koth_begin_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "koth_captured",
+      "label": "KOTH · 我方占领",
+      "group": "Objective",
+      "source": "interface",
+      "note": "归属变为我方时一次；占领进度不连续鸣响。",
+      "cooldownSeconds": 2,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 4000,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/koth_captured_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "koth_lost",
+      "label": "KOTH · 据点失守",
+      "group": "Objective",
+      "source": "digital",
+      "note": "失去控制权时一次，配合视觉颜色变化。",
+      "cooldownSeconds": 2,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3200,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/koth_lost_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "koth_contested",
+      "label": "KOTH · 进入争夺",
+      "group": "Objective",
+      "source": "digital",
+      "note": "仅首次进入争夺状态；不要按占点计分 tick 播。",
+      "cooldownSeconds": 5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 2800,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/koth_contested_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "koth_countdown",
+      "label": "KOTH · 最后倒计时",
+      "group": "Objective",
+      "source": "digital",
+      "note": "仅最后 3 秒；不能整局每秒响。",
+      "cooldownSeconds": 0.8,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 2600,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/koth_countdown_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "low_health",
+      "label": "状态 · 低血量",
+      "group": "Notification",
+      "source": "interface",
+      "note": "跨过低血量阈值一次；恢复后才重新武装，不循环警报。",
+      "cooldownSeconds": 10,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3000,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/low_health_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "revive_start",
+      "label": "复活 · 节点启动",
+      "group": "Notification",
+      "source": "interface",
+      "note": "启动复活无线电节点的按钮反馈。",
+      "cooldownSeconds": 1,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3500,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/revive_start_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "revive_complete",
+      "label": "复活 · 队友归来",
+      "group": "Notification",
+      "source": "interface",
+      "note": "复活成功，发送给相关队友。",
+      "cooldownSeconds": 3,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 4000,
+      "clips": [
+        "Assets/Audio/Gameplay/Notification/revive_complete_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "boss_unlock",
+      "label": "Boss 区 · 解封",
+      "group": "Objective",
+      "source": "digital",
+      "note": "计时结束解封时一次；避免持续警笛。",
+      "cooldownSeconds": 10,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 2800,
+      "clips": [
+        "Assets/Audio/Gameplay/Objective/boss_unlock_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "round_win",
+      "label": "结算 · 胜利",
+      "group": "Result",
+      "source": "digital",
+      "note": "短上行提示，不使用长庆祝旋律。",
+      "cooldownSeconds": 5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3500,
+      "clips": [
+        "Assets/Audio/Gameplay/Result/round_win_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/digital-audio",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "round_loss",
+      "label": "结算 · 失败",
+      "group": "Result",
+      "source": "interface",
+      "note": "短收束提示；结算界面出现时一次。",
+      "cooldownSeconds": 5,
+      "spatial": false,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 3000,
+      "clips": [
+        "Assets/Audio/Gameplay/Result/round_loss_01.wav"
+      ],
+      "maxVoices": 1,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "step_grass",
+      "label": "脚步 · 草地",
+      "group": "Footsteps",
+      "source": "impact",
+      "note": "三种采样随机且不连续重复；由落脚触发，保留定位信息。",
+      "cooldownSeconds": 0.1,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Footsteps/step_grass_01.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_grass_02.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_grass_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "step_concrete",
+      "label": "脚步 · 硬质步道",
+      "group": "Footsteps",
+      "source": "impact",
+      "note": "三种采样随机且不连续重复；由落脚触发，保留定位信息。",
+      "cooldownSeconds": 0.1,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Footsteps/step_concrete_01.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_concrete_02.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_concrete_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "step_wood",
+      "label": "脚步 · 木地板",
+      "group": "Footsteps",
+      "source": "impact",
+      "note": "三种采样随机且不连续重复；由落脚触发，保留定位信息。",
+      "cooldownSeconds": 0.1,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Footsteps/step_wood_01.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_wood_02.wav",
+        "Assets/Audio/Gameplay/Footsteps/step_wood_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "landing",
+      "label": "动作 · 落地",
+      "group": "Foley",
+      "source": "impact",
+      "note": "软质撞击作落地占位，按落地速度缩放增益。",
+      "cooldownSeconds": 0.3,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Foley/landing_01.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "hit_body",
+      "label": "命中 · 身体",
+      "group": "Impacts",
+      "source": "impact",
+      "note": "材质撞击近似音；按命中事件播放并限制同帧数量。",
+      "cooldownSeconds": 0.06,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Impacts/hit_body_01.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_body_02.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_body_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "hit_metal",
+      "label": "命中 · 金属",
+      "group": "Impacts",
+      "source": "impact",
+      "note": "材质撞击近似音；按命中事件播放并限制同帧数量。",
+      "cooldownSeconds": 0.06,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Impacts/hit_metal_01.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_metal_02.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_metal_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "hit_wood",
+      "label": "命中 · 木材",
+      "group": "Impacts",
+      "source": "impact",
+      "note": "材质撞击近似音；按命中事件播放并限制同帧数量。",
+      "cooldownSeconds": 0.06,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Impacts/hit_wood_01.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_wood_02.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_wood_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    },
+    {
+      "id": "hit_hard",
+      "label": "命中 · 硬质表面",
+      "group": "Impacts",
+      "source": "impact",
+      "note": "材质撞击近似音；按命中事件播放并限制同帧数量。",
+      "cooldownSeconds": 0.06,
+      "spatial": true,
+      "loop": false,
+      "seamCrossfadeSeconds": 0,
+      "lowpassHz": 6500,
+      "clips": [
+        "Assets/Audio/Gameplay/Impacts/hit_hard_01.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_hard_02.wav",
+        "Assets/Audio/Gameplay/Impacts/hit_hard_03.wav"
+      ],
+      "maxVoices": 3,
+      "recommendedGainDb": 0,
+      "sourcePage": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "status": "collected_and_prepared_not_runtime_wired"
+    }
+  ]
+}

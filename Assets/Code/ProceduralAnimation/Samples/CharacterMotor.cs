@@ -17,6 +17,8 @@ namespace Kocp.ProceduralAnimation.Samples
         bool sprint, crouch;
         float vertical;
         readonly Collider[] overlaps = new Collider[24];
+        public static Vector3 ResolveFacing(Vector3 movement, Vector3 aimDirection, bool running) =>
+            running && movement.sqrMagnitude > .001f ? movement : aimDirection;
         public void SetCommand(Vector3 movement, Vector3 facingDirection, bool run, bool duck)
         { direction = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(movement, Vector3.up), 1); facing = facingDirection; sprint = run; crouch = duck; }
         void Awake() { capsule = GetComponent<CharacterController>(); }

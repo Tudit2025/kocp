@@ -7,21 +7,40 @@ namespace Kocp.ProceduralAnimation
     public sealed class AnimationSettings
     {
         [Header("Gait: distances relative to leg length")]
-        [Range(.1f, 1.5f)] public float WalkStep = .56f;
-        [Range(.1f, 1.5f)] public float RunStep = .90f;
+        [Range(.1f, 1.5f)] public float WalkStep = .70f;
+        [Range(.1f, 1.5f)] public float RunStep = 1.12f;
         [Range(.1f, 1)] public float CrouchStep = .34f;
-        [Range(.01f, .4f)] public float WalkLift = .09f, RunLift = .17f, CrouchLift = .055f;
+        [Range(.01f, .4f)] public float WalkLift = .09f, RunLift = .24f, CrouchLift = .055f;
+        [Tooltip("Total foot contacts per second, not strides. Speed / step length determines cadence below this cap.")]
+        public float MaximumStepsPerSecond = 3.2f;
+        [Tooltip("Fraction of a stride spent supporting weight. Below 0.5 creates flight; walking must stay at or above 0.5.")]
+        public float WalkDutyFactor = .62f, RunDutyFactor = .36f;
+        [Tooltip("Full distance between the two travel-relative foot lanes, in leg lengths.")]
+        public float WalkStepWidth = .14f, RunStepWidth = .10f, CrouchStepWidth = .18f;
+        [Tooltip("Full lateral and fore/aft separation at rest. Separate from the moving foot lanes.")]
+        public float IdleStepWidth = .20f, IdleStepStagger = .42f;
+        [Tooltip("Minimum knee flexion reserved by the measured thigh/shin workspace, in degrees.")]
+        public float MinimumKneeBend = 30;
+        [Tooltip("Maximum trailing ankle distance from its own hip, in leg lengths. Applies to support and recovery.")]
+        public float MaximumFootTrail = .43f;
+        [Tooltip("Predict support-leg reach until scheduled lift-off, up to this many seconds. Never resets the stride clock.")]
+        public float FootReleaseLookAhead = .10f;
+        [Tooltip("Release a planted foot when its ground-facing direction differs this far from the body, in degrees.")]
+        public float MaximumPlantedTurn = 55;
+        [Tooltip("Maximum retargeting speed of a landing offset, in leg lengths per second. Root movement is handled separately.")]
+        public float LandingRetargetSpeed = 2;
         public float IdleFootTolerance = .075f, TeleportDistance = 1.8f;
         public float GroundProbeAbove = .6f, GroundProbeBelow = 1.2f;
         [Header("Body")]
         [Range(0, .65f)] public float CrouchDrop = .43f;
         public float RunLean = 10, CrouchLean = 13, BodyResponse = 12, StanceResponse = 9;
-        public float WalkBob = .012f, RunBob = .045f;
+        public float StandingDrop = .15f, StandingLean = 30;
+        public float WalkBob = .012f, RunFlightLift = .035f, RunCompression = .025f;
         [Header("Aim")]
         public float MaximumYaw = 65, MaximumPitch = 55, AimResponse = 14;
         [Header("Weapon: metres at reference skeleton size")]
         public Vector3 WeaponOffset = new Vector3(-.12f, .02f, .25f);
-        public float ReadyPitch = 23, WeaponBlendResponse = 12;
+        public float ReadyPitch = 0, WeaponBlendResponse = 12;
         [Header("Recoil: visual motion only")]
         public float RecoilFrequency = 22, RecoilImpulse = 1.25f, RecoilPitch = 105;
         public float MaximumRecoil = .075f, MaximumRecoilAngle = 9;
@@ -41,7 +60,11 @@ namespace Kocp.ProceduralAnimation
                 GroundProbeAbove < 0 || GroundProbeBelow <= 0 || TeleportDistance <= 0 || IdleFootTolerance < 0 ||
                 CrouchDrop < 0 || CrouchDrop > .65f || Mathf.Min(WalkLift, RunLift, CrouchLift) < 0 ||
                 MaximumYaw < 0 || MaximumYaw > 89 || MaximumPitch < 0 || MaximumPitch > 89 ||
-                Mathf.Min(MaximumRecoil, MaximumRecoilAngle, RecoilImpulse, RecoilPitch) < 0)
+                Mathf.Min(MaximumRecoil, MaximumRecoilAngle, RecoilImpulse, RecoilPitch, StandingDrop, StandingLean, RunFlightLift, RunCompression) < 0 ||
+                StandingDrop > .3f || MaximumStepsPerSecond <= 0 || WalkDutyFactor < .5f || WalkDutyFactor > .8f || RunDutyFactor < .25f || RunDutyFactor >= .5f ||
+                MinimumKneeBend < 5 || MinimumKneeBend > 60 || MaximumFootTrail < .1f || MaximumFootTrail > .8f || FootReleaseLookAhead < 0 || FootReleaseLookAhead > .3f ||
+                MaximumPlantedTurn < 10 || MaximumPlantedTurn > 90 || LandingRetargetSpeed <= 0 ||
+                Mathf.Min(WalkStepWidth, RunStepWidth, CrouchStepWidth, IdleStepWidth, IdleStepStagger) <= 0)
                 throw new ArgumentException("Invalid animation settings.");
             return copy;
         }

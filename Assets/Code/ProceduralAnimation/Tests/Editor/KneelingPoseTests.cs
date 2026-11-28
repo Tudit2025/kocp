@@ -84,15 +84,17 @@ namespace Kocp.ProceduralAnimation.Tests
             var actor = Actor(out var animation);
             try
             {
+                var standing = Crouch; standing.Crouch = 0; Tick(animation, standing, 150);
+                float standingHeight = animation.Rig[BoneId.Hips].Transform.position.y;
                 Tick(animation, Crouch, 150);
                 actor.transform.position = new Vector3(20, 0, 0);
                 animation.Evaluate(Crouch, 1f / 60);
                 Assert.That(animation.CurrentPose.KneeContactWeight, Is.Zero);
                 Assert.That(animation.Rig[BoneId.Hips].Transform.position.x, Is.GreaterThan(19));
                 Tick(animation, Crouch, 150);
-                var standing = Crouch; standing.Crouch = 0; Tick(animation, standing, 150);
+                Tick(animation, standing, 150);
                 Assert.That(animation.CurrentPose.KneelWeight, Is.Zero);
-                Assert.That(animation.Rig[BoneId.Hips].Transform.position.y, Is.GreaterThan(.90f));
+                Assert.That(animation.Rig[BoneId.Hips].Transform.position.y, Is.EqualTo(standingHeight).Within(.015f), "Return to the configured ready stance height");
             }
             finally { Cleanup(actor, animation); }
         }

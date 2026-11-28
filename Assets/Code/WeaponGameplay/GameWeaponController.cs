@@ -11,7 +11,7 @@ namespace Kocp.WeaponGameplay
         public WeaponShot(string id,Vector3 origin,Vector3 end,bool hit){WeaponId=id;Origin=origin;End=end;Hit=hit;}
     }
     [DefaultExecutionOrder(1100)]
-    public sealed class GameWeaponController:MonoBehaviour,ICharacterPoseModifier
+    public sealed class GameWeaponController:MonoBehaviour,IWeaponPoseModifier
     {
         public ProceduralAnimator Animation;
         public WeaponGameCatalog Catalog;
@@ -40,6 +40,7 @@ namespace Kocp.WeaponGameplay
         WeaponState[] states;
         GameObject[] instances;
         WeaponPoseDriver poses;
+        DamageableTarget observedCombatant;
         bool triggerHeld,triggerPressed,sprinting,wasTriggerHeld,initialized;
         Vector3 aimPoint;
         float clock,cycleRemaining,cycleDuration,semiPending;
@@ -54,6 +55,7 @@ namespace Kocp.WeaponGameplay
             for(int i=0;i<states.Length;i++)states[i]=new WeaponState(Catalog.weapons[i]);
             poses=new WeaponPoseDriver(this,Animation.Rig.CreateMetrics());Animation.PoseModifier=this;initialized=true;
             EquipNow(Mathf.Clamp(StartingWeapon,0,states.Length-1));
+            BindDamage();
         }
         void Start(){Initialize();}
         void OnEnable()
@@ -61,6 +63,21 @@ namespace Kocp.WeaponGameplay
             if(!initialized)return;
             Equipped.gameObject.SetActive(true);Animation.SetWeapon(Equipped.GetComponent<WeaponRig>());
             poses.Bind(Equipped);Animation.PoseModifier=this;
+            BindDamage();
+        }
+        void BindDamage()
+        {
+            if(observedCombatant==Combatant)return;
+            if(observedCombatant)observedCombatant.Damaged-=OnDamaged;
+            observedCombatant=Combatant;
+            if(observedCombatant)observedCombatant.Damaged+=OnDamaged;
+        }
+        void OnDamaged(TargetHit hit)
+        {
+            if(!Animation||!Animation.isActiveAndEnabled)return;
+            Vector3 direction=hit.Direction.sqrMagnitude>.001f?hit.Direction:-Animation.Rig.transform.forward;
+            HitRegion region=hit.Zone==HitZone.Head?HitRegion.Head:hit.Zone==HitZone.LowerBody?HitRegion.LowerBody:HitRegion.Torso;
+            Animation.Hit(direction,Mathf.Clamp((hit.HealthDamage+hit.ArmorDamage)/35f,.3f,2),region);
         }
         public void SetCommand(bool held,bool pressed,bool sprint,Vector3 aim)
         {triggerHeld=held;triggerPressed|=pressed;sprinting=sprint;aimPoint=aim;}
@@ -96,7 +113,7 @@ namespace Kocp.WeaponGameplay
                 foreach(var part in instances[index].GetComponentsInChildren<Transform>(true))part.gameObject.layer=2;
             }
             instances[index].SetActive(true);Equipped=instances[index].GetComponent<WeaponAssetBinding>();
-            var rig=instances[index].GetComponent<WeaponRig>();rig.MatchCharacterSize=false;Animation.SetWeapon(rig);
+            var rig=instances[index].GetComponent<WeaponRig>();rig.MatchCharacterSize=false;rig.StockContact=Equipped.StockContact;Animation.SetWeapon(rig);
             Equipped.transform.localScale=Vector3.one;poses.Bind(Equipped);
             Reload=new WeaponReloadSession(State);Reload.StageStarted+=poses.StageStarted;Reload.EventCommitted+=poses.EventCommitted;
             Reload.Finished+=cancelled=>{poses.Finish(cancelled);if(cancelled&&Equipped.profile.feedStyle==FeedStyle.Tube&&State.Rounds>0&&State.NeedsCycle)StartCycle();};
@@ -105,7 +122,7 @@ namespace Kocp.WeaponGameplay
         }
         public void Tick(float dt)
         {
-            Initialize();if(!float.IsFinite(dt)||dt<0)throw new ArgumentOutOfRangeException(nameof(dt));clock+=dt;
+            Initialize();BindDamage();if(!float.IsFinite(dt)||dt<0)throw new ArgumentOutOfRangeException(nameof(dt));clock+=dt;
             foreach(var state in states)state.RecoverGunplay(dt);
             if(cycleRemaining>0){cycleRemaining=Mathf.Max(0,cycleRemaining-dt);if(cycleRemaining==0)State.CompleteCycle();}
             Reload.Tick(dt);
@@ -120,6 +137,8 @@ namespace Kocp.WeaponGameplay
         void StartCycle(){cycleDuration=State.Definition.manualCycle?State.Definition.cycleSeconds:Mathf.Min(.09f,State.Definition.secondsPerShot*.65f);cycleRemaining=cycleDuration;}
         public void ModifyPose(CharacterFrame frame,AnimationInput input,float dt,CharacterPose pose)
         {Initialize();poses.Evaluate(frame,input,dt,pose);}
+        public void PrepareBody(CharacterFrame frame,AnimationInput input,float dt,CharacterPose pose)
+        {Initialize();poses.PrepareBody(input,dt,pose);}
         void LateUpdate(){ProcessFire();}
         public bool ProcessFire()
         {
@@ -139,7 +158,9 @@ namespace Kocp.WeaponGameplay
                 if(!blocked&&!pellet.Target&&Closest(origin,(pellet.End-origin).normalized,def.range*2,out var wall))pellet.End=wall.point;
             }
             State.TryFire(clock,true);State.AddGunplayImpulse(Vector3.ProjectOnPlane(cursor-origin,AimPlaneNormal));
-            semiPending=0;poses.Shot();Animation.Fire(Equipped.profile.recoil.shoulderFraction);StartCycle();
+            var recoil=Equipped.profile.recoil;
+            semiPending=0;Animation.Fire(new RecoilImpulse(recoil.positionImpulse,recoil.rotationImpulse,recoil.recoverySpeed,
+                recoil.maximumDistance,recoil.maximumAngle,recoil.shoulderFraction));StartCycle();
             GunplayResolved?.Invoke(LastShot);
             // Exactly one accepted-shot event, regardless of pellet count or hit count.
             ShotFired?.Invoke(new WeaponShot(def.id,origin,LastShot.Pellets[0].End,LastShot.Hits>0));return true;
@@ -167,6 +188,8 @@ namespace Kocp.WeaponGameplay
         }
         void OnDisable()
         {
+            if(observedCombatant)observedCombatant.Damaged-=OnDamaged;
+            observedCombatant=null;
             if(!initialized)return;
             Reload.Cancel(true);poses.Restore();triggerHeld=triggerPressed=wasTriggerHeld=false;semiPending=0;
             if(Animation&&Animation.PoseModifier==this)Animation.PoseModifier=null;

@@ -28,6 +28,8 @@
 
 **握点统一以手腕为定位目标**，不能直接放在枪柄几何中心。强手、弱手是动作角色，由角色的惯用手配置映射到左右手。左右手的轴向差异由骨架适配层校准。
 
+握持旋转统一采用 `+Z` 从手腕指向手指、`+Y` 为掌面法线的坐标框架。目标使用世界旋转，由骨架输出层转换为手骨参考轴；不能直接叠乘 T 姿势手骨旋转。腕部弯折需限制，旋前/旋后由前臂参与分担。
+
 ## 3. 必要的动作配置
 
 | 配置 | 最少内容 |
@@ -37,6 +39,12 @@
 | `ReloadProfile` | 换弹阶段、各阶段时长、执行哪只手、手部路径、握点释放权重、武器倾转姿态及事件时刻。 |
 
 ## 4. 换弹流程
+
+整体手型使用独立于握点旋转的 `0..1` 握曲量。`WeaponAssetProfile.primaryHandCurl` / `supportHandCurl`
+分别控制强弱手（默认 0.85 / 0.55），`ReloadStageSetting.handCurl` 控制阶段操作手（默认 0.7）。
+握点仍表示手腕位置，握曲不会移动握点或改变手臂长度。互动由 `InteractionRequest.Curl` 覆盖相应手型。
+所有权确定后统一平滑一次，再由同一个姿态输出器写入 `GripCurl_L` / `GripCurl_R` 渐进形变通道。
+Prototype02 提供整体手指弯曲与拇指内收，不提供逐指控制；新武器应结合握把粗细调校两手握曲量。
 
 1. 进入换弹姿态。
 2. 弱手脱离握点。
@@ -58,10 +66,12 @@
 
 ## 6. 当前项目的实现与验收
 
-上述三组配置统一序列化于 `WeaponAssetProfile`，标记和活动件由 `WeaponAssetBinding` 引用。`WeaponPoseDriver` 消费四种姿态、肘方向、阶段手角色、路径、权重、机构行程和后坐力；`WeaponReloadSession` 消费事件并保证每阶段至多提交一次；`GameWeaponController` 持有弹药、开火权限及切枪状态。
+上述三组配置统一序列化于 `WeaponAssetProfile`，标记和活动件由 `WeaponAssetBinding` 引用。`WeaponPoseDriver` 消费抵肩、奔跑、换弹姿态、肘方向、阶段手角色、路径、权重和机构行程。原 `LowReady` 数据保留供其他姿态策略使用，当前战术控制器的默认准备姿态为抵肩。`WeaponReloadSession` 消费事件并保证每阶段至多提交一次；`GameWeaponController` 持有弹药、开火权限及切枪状态。
 
-`ProceduralAnimator` 通过 `ICharacterPoseModifier` 在原身体姿态生成之后、最终 IK 写入之前调用武器姿态修改。更换武器使用 `SetWeapon` 更新握点，不重置步态。米制武器设置 `WeaponRig.MatchCharacterSize=false`，保留原始尺寸。
+`IWeaponPoseModifier` 明确外部武器所有权，接入后跳过内置武器求解。控制器先调用 `PrepareBody` 准备持枪转体，再求解头颈和手臂，调用 `ModifyPose` 生成武器目标，最后应用互动手覆盖并执行一次 IK/骨骼输出。更换武器使用 `SetWeapon` 更新握点，不重置步态。米制武器设置 `WeaponRig.MatchCharacterSize=false`，保留原始尺寸。
 
-当前为右手强手适配。CROSS 操作枪机使用强手，其余已配置阶段使用支撑手；M500 泵柄操作点与支撑腕一致。更换骨架或主手必须重新校准。瞄准使用枪托范围约束，上身转角与整体武器可达性调整共同保证固定握点可达。
+接受射击后只向动画核心提交一次 `RecoilImpulse`，武器位移/旋转和肩胸反应共用 `RecoilModel`；枪械层读取结果，不保留另一份视觉后坐力状态。`WeaponState.RecoilOffset` 用于命中判定和准星，职责与视觉后坐力分开。受击方向经 `TargetHit.Direction` 传给 `ProceduralAnimator.Hit`，不新增骨骼写入者。
+
+当前为右手强手适配。CROSS 操作枪机使用强手，其余已配置阶段使用支撑手；M500 泵柄操作点与支撑腕一致。更换骨架或主手必须重新校准。站立、步行和半跪均通过 `StockContact` 抵肩；奔跑携枪和换弹阶段允许离肩，上身转角与整体武器可达性调整共同保证固定握点可达。
 
 交付需检查低姿、瞄准、奔跑、蹲姿和完整空仓换弹，不只检查静止瞄准。实际手腕与动作目标误差上限为 4 cm。普通/空仓换弹、逐发装填、事件去重、弹匣/供弹盖中断恢复均由运行测试覆盖。入口、接口、重建和验收细则见[武器进入游戏规范](weapon-game-integration-standard.md)。

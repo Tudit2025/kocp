@@ -54,7 +54,7 @@ namespace Kocp.ProceduralAnimation
         WeaponGripData ReadGrips(SkeletonMetrics metrics)
         {
             var grips = Weapon ? Weapon.ReadGrips() : WeaponGripData.Rifle;
-            if (Weapon && !Weapon.MatchCharacterSize) { grips.LeftPosition /= metrics.Size; grips.RightPosition /= metrics.Size; }
+            if (Weapon && !Weapon.MatchCharacterSize) { grips.LeftPosition /= metrics.Size; grips.RightPosition /= metrics.Size; grips.StockPosition /= metrics.Size; }
             return grips;
         }
         public void SetWeapon(WeaponRig value)
@@ -70,8 +70,8 @@ namespace Kocp.ProceduralAnimation
         public CharacterPose Evaluate(AnimationInput value, float dt)
         {
             Initialize();
-            CharacterPose pose = controller.Evaluate(Rig.Frame, value, dt);
-            if (PoseModifier is ICharacterPoseModifier modifier) modifier.ModifyPose(Rig.Frame, value, dt, pose);
+            var modifier = PoseModifier && PoseModifier.isActiveAndEnabled ? PoseModifier as ICharacterPoseModifier : null;
+            CharacterPose pose = controller.Evaluate(Rig.Frame, value, dt, modifier);
             sink.ApplyPose(Rig.Frame, pose);
             return pose;
         }
@@ -81,6 +81,8 @@ namespace Kocp.ProceduralAnimation
             Evaluate(StateSource is IAnimationStateSource source ? source.ReadAnimationState() : input, Time.deltaTime);
         }
         public void Fire(float strength = 1) { Controller.Fire(strength); Fired?.Invoke(); }
+        public void Fire(RecoilImpulse impulse) { Controller.Fire(impulse); Fired?.Invoke(); }
+        public void Hit(Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) => Controller.Hit(Rig.Frame, direction, strength, region);
         public bool BeginInteraction(InteractionRequest request) => Controller.BeginInteraction(request, Rig.Frame);
         public void UpdateInteractionTarget(Pose target) => Controller.UpdateInteractionTarget(target);
         public void CancelInteraction() => Controller.CancelInteraction();
