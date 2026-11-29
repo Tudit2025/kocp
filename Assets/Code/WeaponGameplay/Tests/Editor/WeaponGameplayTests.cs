@@ -111,12 +111,12 @@ namespace Kocp.WeaponGameplay.Tests
                 foreach(var r in d.visualPrefab.GetComponentsInChildren<Renderer>(true))foreach(var material in r.sharedMaterials)
                     Assert.That(AssetDatabase.GetAssetPath(material),Does.StartWith("Assets/Art/PixelMaterials/Materials/"));
             }
-            Assert.That(EditorBuildSettings.scenes[0].path,Is.EqualTo("Assets/Scenes/WeaponsGameplay.unity"));Assert.That(EditorBuildSettings.scenes[0].enabled,Is.True);
+            Assert.That(EditorBuildSettings.scenes[0].path,Is.EqualTo("Assets/Scenes/CharacterDemo.unity"));Assert.That(EditorBuildSettings.scenes[0].enabled,Is.True);
         }
         [UnityTest]
         public IEnumerator AllTwelveWeaponsEquipHoldFireDamageAndPreserveAmmo()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponsGameplay.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var actor=GameObject.Find("Player");var controls=actor.GetComponent<WeaponGameInput>();controls.ControlsEnabled=false;
             var animation=actor.GetComponent<ProceduralAnimator>();animation.StateSource=null;
             var motor=actor.GetComponent<CharacterMotor>();motor.SetCommand(Vector3.zero,Vector3.forward,false,false);
@@ -125,7 +125,7 @@ namespace Kocp.WeaponGameplay.Tests
             var target=targetObject.GetComponent<DamageableTarget>();target.MaximumHealth=10000;target.ResetTarget();
             // This integration test checks accepted fire/damage, not random odds (covered by GunplayTests).
             target.HitMultiplier=100;foreach(var zone in target.Zones){zone.LocalCenter=Vector3.zero;zone.OuterRadius=3;}
-            Vector3 aim=actor.transform.position+new Vector3(0,1.25f,4);targetObject.transform.position=aim;Physics.SyncTransforms();
+            Vector3 aim=actor.transform.position+new Vector3(0,1.25f,2.5f);targetObject.transform.position=aim;Physics.SyncTransforms();
             var input=new AnimationInput{Grounded=true,Weapon=1,Aim=1,AimPoint=aim};
             for(int n=0;n<Ids.Length;n++)
             {
@@ -150,7 +150,7 @@ namespace Kocp.WeaponGameplay.Tests
         [UnityTest]
         public IEnumerator TriggerModesSprintAndNearWallAreEnforced()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponsGameplay.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var actor=GameObject.Find("Player");actor.GetComponent<WeaponGameInput>().ControlsEnabled=false;
             var animation=actor.GetComponent<ProceduralAnimator>();animation.StateSource=null;
             actor.GetComponent<CharacterMotor>().SetCommand(Vector3.zero,Vector3.forward,false,false);
@@ -182,7 +182,7 @@ namespace Kocp.WeaponGameplay.Tests
         [UnityTest]
         public IEnumerator SwitchingDuringReloadAndDisablePreserveMechanismState()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponsGameplay.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var actor=GameObject.Find("Player");actor.GetComponent<WeaponGameInput>().ControlsEnabled=false;
             var animation=actor.GetComponent<ProceduralAnimator>();animation.StateSource=null;
             actor.GetComponent<CharacterMotor>().SetCommand(Vector3.zero,Vector3.forward,false,false);

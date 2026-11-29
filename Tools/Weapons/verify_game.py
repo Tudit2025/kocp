@@ -33,10 +33,10 @@ for path in (ROOT / "Assets").rglob("*.meta"):
 def guid(path):
     return re.search(r"^guid: ([a-f0-9]{32})$", Path(str(path) + ".meta").read_text(), re.M)[1]
 
-scene = ROOT / "Assets/Scenes/WeaponsGameplay.unity"
+scene = ROOT / "Assets/Scenes/CharacterDemo.unity"
 check(scene.exists(), "Missing gameplay scene")
 settings = (ROOT / "ProjectSettings/EditorBuildSettings.asset").read_text()
-check("path: Assets/Scenes/WeaponsGameplay.unity" in settings and guid(scene) in settings, "Scene missing from Build Settings")
+check("path: Assets/Scenes/CharacterDemo.unity" in settings and guid(scene) in settings, "Scene missing from Build Settings")
 
 for path in [scene, *OUT.rglob("*.asset"), *OUT.rglob("*.prefab")]:
     contents = path.read_text(encoding="utf-8-sig")
@@ -78,7 +78,7 @@ body{{margin:0;background:#172028;color:#e9eef2;font:16px/1.6 system-ui,sans-ser
 a{{color:#9ed1ef}}h1{{font-size:30px}}h2{{font-size:20px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}}
 article,figure{{background:#25333d;border-radius:10px;overflow:hidden;margin:0}}article p,article h2,figcaption{{margin:12px 18px}}img{{display:block;width:100%}}.scene{{max-width:800px;border-radius:10px}}
 </style><main><h1>12 件武器 · 游戏接入</h1>
-<p>打开 <code>Assets/Scenes/WeaponsGameplay.unity</code> 后 Play。WASD 移动，右键瞄准，左键射击，R 换弹，滚轮/Q 切枪，E 使用展台，Tab 收枪；F 备弹补给，T 重置靶。</p>
+<p>打开 <code>Assets/Scenes/CharacterDemo.unity</code> 后 Play。WASD 移动，右键瞄准，左键射击，R 换弹，滚轮/Q 切枪，E 使用展台，Tab 收枪；F 备弹补给，T 重置靶。</p>
 <p><a href="../../Docs/weapon-game-integration-standard.md">接入规范</a> · <a href="GameVerification.json">独立验收</a> · <a href="GameTestResults.xml">Unity 测试</a> · <a href="review.html">美术资产审阅</a></p>
 <p>验收 {result["status"]} · 测试 {result["testsPassed"]}/{result["unityTests"]} · 全动作最大腕部误差 {REPORT["maximumPoseError"]*1000:.2f} mm。玩法数值用于游戏试用。全套表面继续复用既有材质。</p>
 <img class="scene" src="{prefix}Gameplay.png" alt="75 度俯视武器试用场景">

@@ -11,7 +11,9 @@ namespace Kocp.ProceduralAnimation
         [Range(.1f, 1.5f)] public float RunStep = 1.12f;
         [Range(.1f, 1)] public float CrouchStep = .34f;
         [Range(.01f, .4f)] public float WalkLift = .09f, RunLift = .24f, CrouchLift = .055f;
-        [Tooltip("Total foot contacts per second, not strides. Speed / step length determines cadence below this cap.")]
+        [Tooltip("Scales the shared gait clock and stationary foot recovery, without changing character movement speed.")]
+        public float GaitSpeedMultiplier = 1.5f;
+        [Tooltip("Base foot contacts per second before GaitSpeedMultiplier, not strides. Speed / step length determines the base cadence.")]
         public float MaximumStepsPerSecond = 3.2f;
         [Tooltip("Fraction of a stride spent supporting weight. Below 0.5 creates flight; walking must stay at or above 0.5.")]
         public float WalkDutyFactor = .62f, RunDutyFactor = .36f;
@@ -42,6 +44,8 @@ namespace Kocp.ProceduralAnimation
         public Vector3 WeaponOffset = new Vector3(-.12f, .02f, .25f);
         public float ReadyPitch = 0, WeaponBlendResponse = 12;
         [Header("Recoil: visual motion only")]
+        [Tooltip("Applied once to weapon displacement, rotation, torso response and their accumulation limits. Does not alter fire rate or ballistic recoil.")]
+        public float VisualRecoilMultiplier = 1.5f;
         public float RecoilFrequency = 22, RecoilImpulse = 1.25f, RecoilPitch = 105;
         public float MaximumRecoil = .075f, MaximumRecoilAngle = 9;
         public DetailSettings Details = new DetailSettings();
@@ -61,7 +65,7 @@ namespace Kocp.ProceduralAnimation
                 CrouchDrop < 0 || CrouchDrop > .65f || Mathf.Min(WalkLift, RunLift, CrouchLift) < 0 ||
                 MaximumYaw < 0 || MaximumYaw > 89 || MaximumPitch < 0 || MaximumPitch > 89 ||
                 Mathf.Min(MaximumRecoil, MaximumRecoilAngle, RecoilImpulse, RecoilPitch, StandingDrop, StandingLean, RunFlightLift, RunCompression) < 0 ||
-                StandingDrop > .3f || MaximumStepsPerSecond <= 0 || WalkDutyFactor < .5f || WalkDutyFactor > .8f || RunDutyFactor < .25f || RunDutyFactor >= .5f ||
+                StandingDrop > .3f || GaitSpeedMultiplier <= 0 || VisualRecoilMultiplier < 0 || MaximumStepsPerSecond <= 0 || WalkDutyFactor < .5f || WalkDutyFactor > .8f || RunDutyFactor < .25f || RunDutyFactor >= .5f ||
                 MinimumKneeBend < 5 || MinimumKneeBend > 60 || MaximumFootTrail < .1f || MaximumFootTrail > .8f || FootReleaseLookAhead < 0 || FootReleaseLookAhead > .3f ||
                 MaximumPlantedTurn < 10 || MaximumPlantedTurn > 90 || LandingRetargetSpeed <= 0 ||
                 Mathf.Min(WalkStepWidth, RunStepWidth, CrouchStepWidth, IdleStepWidth, IdleStepStagger) <= 0)

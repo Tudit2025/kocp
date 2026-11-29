@@ -127,6 +127,7 @@ namespace Kocp.Weapons.Editor
             AssetDatabase.Refresh();AssetDatabase.SaveAssets();
             if(!materialBaseline.SequenceEqual(MaterialHashes()))throw new InvalidOperationException("Shared material library changed during game integration");
             Debug.Log("WEAPON_GAME_BUILD_OK definitions="+definitions.Count+" scene="+ScenePath);
+            Kocp.Appearance.Editor.CharacterDemoBuilder.Build();
         }
         static string[] MaterialHashes()
         {

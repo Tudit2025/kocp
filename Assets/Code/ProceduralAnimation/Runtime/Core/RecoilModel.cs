@@ -23,14 +23,16 @@ namespace Kocp.ProceduralAnimation
         public void Fire(AnimationSettings settings, RecoilImpulse impulse)
         {
             if (impulse.Frequency <= 0) throw new System.ArgumentException("RecoilImpulse must be constructed with a positive frequency.");
-            frequency = impulse.Frequency; maximumDistance = impulse.MaximumDistance; maximumAngle = impulse.MaximumAngle;
+            float scale = settings.VisualRecoilMultiplier;
+            frequency = impulse.Frequency; maximumDistance = impulse.MaximumDistance * scale; maximumAngle = impulse.MaximumAngle * scale;
             // Authored displacement is the isolated shot's peak, converted to spring velocity.
-            Vector3 v = impulse.Position * frequency * Mathf.Exp(1), a = impulse.Euler * frequency * Mathf.Exp(1);
+            Vector3 v = impulse.Position * scale * frequency * Mathf.Exp(1), a = impulse.Euler * scale * frequency * Mathf.Exp(1);
             x.Velocity += v.x; y.Velocity += v.y; z.Velocity += v.z;
             pitch.Velocity += a.x; yaw.Velocity += a.y; roll.Velocity += a.z;
             Limit(ref x, ref y, ref z, maximumDistance); Limit(ref pitch, ref yaw, ref roll, maximumAngle);
-            body.Velocity = Mathf.Min(body.Velocity + settings.Details.BodyRecoilImpulse * impulse.ShoulderFraction,
-                settings.Details.BodyRecoilImpulse * 4);
+            // Shoulder/spine/chest consume this same scaled reaction, including during aimed fire.
+            body.Velocity = Mathf.Min(body.Velocity + settings.Details.BodyRecoilImpulse * impulse.ShoulderFraction * scale,
+                settings.Details.BodyRecoilImpulse * 4 * scale);
         }
         public void Tick(float dt, AnimationSettings settings)
         {

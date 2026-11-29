@@ -28,6 +28,10 @@ namespace Kocp.Weapons.Editor
             public float maximumLegReachRatio, maximumMovingFootTrailRatio;
             public float maximumFootBalanceDifferenceDegrees;
             public int footBalanceComparisonFrame;
+            public float gaitSpeedMultiplier, visualRecoilMultiplier;
+            public float peakWeaponRecoilMeters, peakWeaponRecoilDegrees, peakTorsoRecoilDegrees;
+            public float baselineWeaponRecoilMeters, baselineWeaponRecoilDegrees, baselineTorsoRecoilDegrees;
+            public int renderedCharacterTriangles;
         }
         public static void ExportBatch()
         {
@@ -49,19 +53,22 @@ namespace Kocp.Weapons.Editor
             float previousRunPhase = 0, runCycles = 0;
             var strafeRoll = new float[report.frames];
             Directory.CreateDirectory(output);
-            for (int review = 0; review <= report.clips.Length; review++)
+            for (int review = 0; review <= report.clips.Length + 1; review++)
             {
                 bool balanceBaseline = review == report.clips.Length;
-                int action = balanceBaseline ? 2 : review;
-                EditorSceneManager.OpenScene("Assets/Scenes/WeaponsGameplay.unity");
+                bool recoilBaseline = review == report.clips.Length + 1;
+                int action = balanceBaseline ? 2 : recoilBaseline ? 4 : review;
+                Quaternion fireRest = Quaternion.identity;
+                EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
                 var actor = GameObject.Find("Player");
                 foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) if (root != actor) root.SetActive(false);
                 var animation = actor.GetComponent<ProceduralAnimator>(); var weapons = actor.GetComponent<GameWeaponController>();
                 AnimationProfile comparisonProfile = null;
-                if (balanceBaseline)
+                if (balanceBaseline || recoilBaseline)
                 {
                     comparisonProfile = Object.Instantiate(animation.Profile);
-                    comparisonProfile.Settings.Details.FootBalanceWeight = 0;
+                    if (balanceBaseline) comparisonProfile.Settings.Details.FootBalanceWeight = 0;
+                    if (recoilBaseline) comparisonProfile.Settings.VisualRecoilMultiplier = 1;
                     animation.Profile = comparisonProfile;
                 }
                 animation.AutomaticEvaluation = false; animation.StateSource = null; animation.Initialize(new Ground()); weapons.Initialize();
@@ -70,6 +77,12 @@ namespace Kocp.Weapons.Editor
                 // Edit-mode Camera.Render can reuse skinning matrices from the first frame.
                 // Bake the actual runtime bones for every sample, then render that mesh.
                 var skin = actor.GetComponentInChildren<SkinnedMeshRenderer>();
+                if (action == 0)
+                {
+                    report.gaitSpeedMultiplier = animation.Profile.Settings.GaitSpeedMultiplier;
+                    report.visualRecoilMultiplier = animation.Profile.Settings.VisualRecoilMultiplier;
+                    report.renderedCharacterTriangles = skin.sharedMesh.triangles.Length / 3;
+                }
                 var baked = new Mesh();
                 var bakedObject = new GameObject("CurrentPoseMesh", typeof(MeshFilter), typeof(MeshRenderer));
                 bakedObject.transform.SetParent(skin.transform, false);
@@ -88,7 +101,7 @@ namespace Kocp.Weapons.Editor
                 camera.nearClipPlane = .1f; camera.farClipPlane = 50;
                 var render = new RenderTexture(360, 480, 24); render.Create(); camera.targetTexture = render;
                 var image = new Texture2D(360, 480, TextureFormat.RGB24, false);
-                string folder = Path.Combine(output, balanceBaseline ? "BalanceBefore" : report.clips[action]); Directory.CreateDirectory(folder);
+                string folder = Path.Combine(output, balanceBaseline ? "BalanceBefore" : recoilBaseline ? "RecoilBefore" : report.clips[action]); Directory.CreateDirectory(folder);
                 try
                 {
                     for (int step = -120; step < 240; step++)
@@ -101,6 +114,7 @@ namespace Kocp.Weapons.Editor
                             action == 10 ? actor.transform.forward * 2.8f : action == 11 ? Vector3.forward * .65f : Vector3.zero;
                         actor.transform.position += velocity / 60;
                         var input = new AnimationInput { Grounded = true, Weapon = 1, Velocity = velocity,
+                            SuppressDetails = action == 4,
                             Crouch = action == 6 || action == 11 ? 1 : 0, Sprint = (action == 3 || action == 9 || action == 10) && active ? 1 : 0,
                             AimPoint = actor.transform.position + actor.transform.forward * 10 + Vector3.up * 1.35f };
                         bool fire = (action == 4 && step >= 24 && step < 120 && step % 12 == 0) || (action == 7 && step == -30);
@@ -110,6 +124,23 @@ namespace Kocp.Weapons.Editor
                         if (action == 7 && step == 10) weapons.RequestReload();
                         var pose = animation.Evaluate(input, 1f / 60); weapons.ProcessFire();
                         if (!active) continue;
+                        if (action == 4)
+                        {
+                            if (step == 0) fireRest = PoseComposer.ChestRotation(pose);
+                            float torso = Quaternion.Angle(fireRest, PoseComposer.ChestRotation(pose));
+                            if (recoilBaseline)
+                            {
+                                report.baselineWeaponRecoilMeters = Mathf.Max(report.baselineWeaponRecoilMeters, pose.WeaponRecoilPosition.magnitude);
+                                report.baselineWeaponRecoilDegrees = Mathf.Max(report.baselineWeaponRecoilDegrees, pose.WeaponRecoilEuler.magnitude);
+                                report.baselineTorsoRecoilDegrees = Mathf.Max(report.baselineTorsoRecoilDegrees, torso);
+                            }
+                            else
+                            {
+                                report.peakWeaponRecoilMeters = Mathf.Max(report.peakWeaponRecoilMeters, pose.WeaponRecoilPosition.magnitude);
+                                report.peakWeaponRecoilDegrees = Mathf.Max(report.peakWeaponRecoilDegrees, pose.WeaponRecoilEuler.magnitude);
+                                report.peakTorsoRecoilDegrees = Mathf.Max(report.peakTorsoRecoilDegrees, torso);
+                            }
+                        }
                         var m = animation.Rig.CreateMetrics();
                         if (action == 0 && step == 0)
                         {

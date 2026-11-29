@@ -217,9 +217,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 153135946}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -276,6 +304,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 153135946}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 153135949}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 153135948}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &153135944 stripped
 GameObject:
@@ -291,7 +325,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &153135946
 MonoBehaviour:
@@ -303,11 +337,61 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 2
   Animation: {fileID: 153135945}
   Camera: {fileID: 1564527151}
+--- !u!137 &153135947 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 153135943}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &153135948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 153135944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 153135947}
+  outlineEnabled: 0
+--- !u!114 &153135949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 153135944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 153135947}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &243789138
 GameObject:
   m_ObjectHideFlags: 0
@@ -608,9 +692,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 509997633}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -667,6 +779,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 509997633}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 509997636}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 509997635}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &509997631 stripped
 GameObject:
@@ -682,7 +800,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &509997633
 MonoBehaviour:
@@ -694,11 +812,66 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 1
   Animation: {fileID: 509997632}
   Camera: {fileID: 1564527151}
+--- !u!137 &509997634 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 509997630}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &509997635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509997631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 509997634}
+  outlineEnabled: 0
+--- !u!114 &509997636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509997631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 509997634}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
+--- !u!137 &528276109 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 868943574}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &617931710
 GameObject:
   m_ObjectHideFlags: 0
@@ -728,7 +901,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab655e0c8997bbe4ab6ea3042904130b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.InteractionTarget
   Hand: 0
   Profile: {fileID: 11400000, guid: 117f1429d2e6a3e4e8434a3d1da2a9cd, type: 2}
@@ -930,9 +1103,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 851747530}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -989,6 +1190,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 851747530}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 851747533}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 851747532}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &851747528 stripped
 GameObject:
@@ -1004,7 +1211,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &851747530
 MonoBehaviour:
@@ -1016,11 +1223,61 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 5
   Animation: {fileID: 851747529}
   Camera: {fileID: 1564527151}
+--- !u!137 &851747531 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 851747527}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &851747532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851747528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 851747531}
+  outlineEnabled: 0
+--- !u!114 &851747533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851747528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 851747531}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &856616364
 GameObject:
   m_ObjectHideFlags: 0
@@ -1141,9 +1398,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 868943577}
     - target: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: m_Name
@@ -1202,6 +1487,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 868943577}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 868943581}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 868943580}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &868943575 stripped
 GameObject:
@@ -1217,7 +1508,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &868943577
 MonoBehaviour:
@@ -1229,7 +1520,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c9403fa936ba624b8da968123541dbf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.TacticalDemoInput
   Motor: {fileID: 868943578}
   Animation: {fileID: 868943576}
@@ -1246,7 +1537,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cb318fc1e5e70ef41b9eb9e0cdbf1d80, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.CharacterMotor
   WalkSpeed: 1.25
   RunSpeed: 2.8
@@ -1282,6 +1573,51 @@ CharacterController:
   m_SkinWidth: 0.015
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &868943580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 868943575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 528276109}
+  outlineEnabled: 0
+--- !u!114 &868943581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 868943575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 528276109}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &1061026171
 GameObject:
   m_ObjectHideFlags: 0
@@ -1567,9 +1903,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 1418748916}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -1626,6 +1990,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1418748916}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1418748919}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1418748918}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &1418748914 stripped
 GameObject:
@@ -1641,7 +2011,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &1418748916
 MonoBehaviour:
@@ -1653,11 +2023,61 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 3
   Animation: {fileID: 1418748915}
   Camera: {fileID: 1564527151}
+--- !u!137 &1418748917 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 1418748913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1418748918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1418748914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 1418748917}
+  outlineEnabled: 0
+--- !u!114 &1418748919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1418748914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 1418748917}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &1564527150
 GameObject:
   m_ObjectHideFlags: 0
@@ -1758,9 +2178,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 1678999121}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -1817,6 +2265,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1678999121}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1678999124}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1678999123}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &1678999119 stripped
 GameObject:
@@ -1832,7 +2286,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &1678999121
 MonoBehaviour:
@@ -1844,11 +2298,61 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 0
   Animation: {fileID: 1678999120}
   Camera: {fileID: 1564527151}
+--- !u!137 &1678999122 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 1678999118}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1678999123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1678999119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 1678999122}
+  outlineEnabled: 0
+--- !u!114 &1678999124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1678999119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 1678999122}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &1757698848
 GameObject:
   m_ObjectHideFlags: 0
@@ -2059,9 +2563,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: StateSource
-      value:
+      value: 
       objectReference: {fileID: 1968307138}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: VariationSeed
@@ -2118,6 +2650,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1968307138}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1968307141}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1968307140}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!1 &1968307136 stripped
 GameObject:
@@ -2133,7 +2671,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
 --- !u!114 &1968307138
 MonoBehaviour:
@@ -2145,11 +2683,61 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d7d199a9ab13594cb94d96886fbe41f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation.Samples::Kocp.ProceduralAnimation.Samples.ActionShowcase
   Action: 4
   Animation: {fileID: 1968307137}
   Camera: {fileID: 1564527151}
+--- !u!137 &1968307139 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 1968307135}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1968307140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968307136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 1968307139}
+  outlineEnabled: 0
+--- !u!114 &1968307141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968307136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 1968307139}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -32,8 +32,9 @@
   StandingLean 表示合成后的基准前倾，胸腔不再抵消其中一部分；瞄准、呼吸、受击仍可叠加。
   实际奔跑时降低武器，换弹按阶段释放握点；无需按住瞄准键才能抵肩。
   持枪时进一步减小胸髋扭转、骨盆横移和侧倾，头部保持观察目标。
-  一个步态相位统一决定支撑、摆动与腾空；步频由速度/步长决定，上限 3.2 步/秒。
-  当前 2.8 m/s 跑步约 3 步/秒，支撑占周期 36%，双脚离地约占 28%；不再通过提前抬脚反复重置计时。
+  一个步态相位统一决定支撑、摆动与腾空；基础步频由速度/步长决定，再乘 GaitSpeedMultiplier（当前 1.5）。
+  步行、跑步、蹲行和停步收脚均加快至原来的 1.5 倍；基础上限 3.2 步/秒对应当前实际上限 4.8 步/秒。
+  当前 2.8 m/s 跑步约 4.5 步/秒，支撑占周期 36%，双脚离地比例保持约 28%；脚道、骨长约束与移动速度不变。
   步行/跑步脚道分别为腿长的 14%/10%，沿运动方向定义，保留脚部净空；不复用肩宽或静息脚位。
   静息前后错步为腿长的 42%，横向距离为 20%；停步后逐脚恢复，保留 30° 前倾与低骨盆。
   跑步身体升降来自同一支撑/腾空相位；这是视觉腾空，不改变移动器的 Grounded 或重力。
@@ -147,6 +148,8 @@
 射击与互动
   procedural.Fire(); 只触发视觉后坐力和 Fired 事件；命中、弹药、音效由玩法层处理。
   武器系统通过 Fire(RecoilImpulse) 提供本枪的局部位移/角度峰值、恢复频率、累计上限及肩胸比例。
+  VisualRecoilMultiplier（当前 1.5）在 RecoilModel 中统一放大位移、角度、累计上限和肩胸反应。
+  脊柱/胸腔沿同一后坐冲量后仰与恢复，瞄准或关闭装饰细节时仍响应；不另加反应控制器，也不改变射速和弹道后坐力。
   GameWeaponController 每次接受射击只调用一次；WeaponPoseDriver 消费 CharacterPose 的后坐力结果，
   不再维护另一套视觉后坐力。WeaponState 中的准星偏移属于射击判定，不驱动骨骼弹簧。
   procedural.Hit(worldTravelDirection, strength, HitRegion.Torso / Head / LowerBody) 触发受击。
@@ -220,13 +223,15 @@
   Window / General / Test Runner 可运行 Kocp.ProceduralAnimation.Tests。
   Tools/TacticalAnimation/build_and_test.ps1 在隔离项目中构建并验证，保留主编辑器会话。
   Tools/TacticalAnimation/RegressionTestResults.xml 是本次动画与武器回归报告。
-  本次 146 项测试覆盖 12 种武器抵肩与握点、后坐力/受击、30/60/120 FPS 步频与腾空、腕部弯折、
+  本次 152 项测试覆盖 12 种武器抵肩与握点、后坐力/受击、30/60/120 FPS 步频与腾空、腕部弯折、
   运动中线脚道、停步错脚、握曲蒙皮、互动手型恢复、半跪、脚部锁定、弹药守恒、换弹和切枪；未做大量角色性能测试。
   LegReachRegressionTests 逐帧检查实际骨骼长度、目标可达性、后拖距离、脚锁和脚位连续性，包含横移、后退、突然反向、
   转弯、原地转身、鼠标转向、起停、蹲站切换、斜坡及 0.65/1/1.5 倍角色缩放；非后拖方向的超限也会提前抬脚。
   修复前后的测量见 Tools/TacticalAnimation/LegReachValidation.json。
   FootBalanceTests 检查反向倾斜、对称脚位下的稳定性、平滑回正、重置、瞄准/腾空衰减及旋转/缩放一致性。
   Tools/TacticalAnimation/FootBalanceComparison.png 对比同一横移动作关闭和开启脚位反馈的实际蒙皮结果。
+  AnimationIntensityTests 验证三种移动的实际落脚频率、连发累计上限以及瞄准时真实胸腔反应均按 1.5 倍变化。
+  Tools/TacticalAnimation/RecoilComparison.gif 对比当前角色在相同射击序列下的 1 倍 / 1.5 倍视觉后坐力。
   Tools/TacticalAnimation/TacticalFixesReview.gif / .png 是本次十二组实际动作预览，数据见 TacticalFixesValidation.json。
   Unity 菜单 Tools / KOCP / Animation / Review Tactical Fixes 使用游戏角色并逐帧 BakeMesh 渲染；
   再运行 python Tools/TacticalAnimation/render_tactical_fixes.py 合成 GIF 与对照图。

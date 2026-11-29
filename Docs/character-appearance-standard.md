@@ -1,6 +1,6 @@
-# 人物外观标准 v1 · 细节修订 3
+# 人物外观标准 v1 · 细节修订 4
 
-基于 Prototype02：1.80 m、7.2 头身、986 三角面、22 个骨架节点。只设上半身贴身、下半身、头饰、躯干追加内容四类。原素体、动画骨架、武器玩家 Prefab 和像素材质库作为只读来源。
+基于 Prototype02：1.80 m、7.2 头身、986 三角面、22 个骨架节点。只设上半身贴身、下半身、头饰、躯干追加内容四类。原素体、动画骨架和武器玩家 Prefab 作为只读来源；皮肤沿用原有三种共享材质的 GUID，改用纯色着色。
 
 ## 四类资源
 
@@ -29,7 +29,10 @@
 
 ## 材质与 UV
 
-- 所有表面直接引用 `Assets/Art/PixelMaterials/Materials` 既有 `.mat`，不克隆、不覆盖共享材质属性、不使用 MaterialPropertyBlock，也不增加 Shader 或表面贴图。
+- 所有身体和服装表面直接引用 `Assets/Art/PixelMaterials/Materials` 既有 `.mat`，换装不克隆或修改共享材质，不使用 MaterialPropertyBlock，不增加表面贴图。
+- 裸露皮肤使用 `KOCP/Character Flat Skin`，只输出原配置肤色的 `_BaseColor`；不采样纹理、法线、光照、阴影或雾。保留深度遮挡与轮廓几何。原漫射/法线引用作为库内来源保留，但不参与皮肤着色；材质库重建也会保持此规则。
+- `CharacterOutline` 提供每角色开关；默认关闭。启用时，URP 通过复用场景深度的 R8 遮罩及一次全屏边缘绘制生成 2 px 淡红外轮廓，不描绘衣物子网格接缝，不透过完全遮挡的墙体显示角色。全部关闭时不提交描边 Pass。
+- 描边复用一个库内效果材质 `Assets/Art/PixelMaterials/Effects/M_CharacterOutline.mat`，不为每个角色或每种服装建材质。该材质属于屏幕效果，不适用表面米制贴图规则。新增两个 Shader：纯色皮肤和轮廓效果；衣物继续使用原 URP Lit 材质。
 - 肤色、毛发、棉布、格纹、牛仔、战术尼龙、皮革和橡胶均复用现有库；同一件物品只暴露其允许的材质集合。首版上衣整体一种面料，下装主体与鞋袜分别一种面料，追加件各一种面料。
 - 静止姿态下生成米制 UV0，每个三角形的 UV 边长等于模型边长；维持材质 Tiling 0.3125、漫射 10 px/m、法线 20 px/m。袖子纹理按手臂方向投影。
 - 这是适用于低分辨率平铺材质的逐面米制投影。共面表面连续，转折面可能存在接缝；不承诺格纹跨所有曲面无缝。新图案需按实际镜头审阅。
@@ -70,15 +73,17 @@ bool restored = appearance.TryLoadJson(json, out string error);
 
 ## 使用与构建
 
-- 场景：`Assets/Scenes/AppearanceWardrobe.unity`，打开后 Play。
+- 统一场景：`Assets/Scenes/CharacterDemo.unity`，打开后 Play；默认自由试玩，F2 切换换装/动作预览，F3 切换全部着装角色的淡红描边。
 - 玩家变体：`Assets/Game/Appearance/Player_Appearance.prefab`，继承现有武器玩家并配置外观组件，可接入其他场景。
 - 注册表：`Assets/Game/Appearance/AppearanceCatalog.asset`。
-- Unity 菜单：`Tools > KOCP > Appearance > Build Standard and Wardrobe` / `Open Wardrobe`。
+- Unity 菜单：`Tools > KOCP > Character Demo > Build Unified Demo` / `Open Unified Demo`；原外观构建入口也生成同一个演示。
 - 隔离构建与测试：`powershell -NoProfile -ExecutionPolicy Bypass -File Tools/Appearance/build.ps1 -CopyBack`。
 
 衣柜可切换四类外观、配色、肤色和发色，保存/读取搭配，查看站立、行走、奔跑、半跪、前后视角和 75° 俯视，并进入原有持枪试玩。中文字体由本机系统字体提供，部署到缺少中文字库的平台时需接入项目字体资源。
 
-构建只回写本模块的派生美术资源、目录、玩家变体及衣柜场景；不修改现有游戏场景或 Build Settings。加入正式构建时将衣柜场景加入对应的场景配置。
+统一场景包含换装、动作预览、自由射击、四种自动换弹展示和交火对手，六个人物在编辑态与运行态均有完整上衣和下装。构建将它设为首个启用场景；三个旧演示文件（衣柜、武器试玩、枪械交互）保留作兼容入口，停用其 Build Settings 项，并在 Play 时进入统一演示。旧动作演示和草地演示中的人物也改为着装显示。模板 `SampleScene` 保持独立。
+
+`Tools/Appearance/build.ps1` 在隔离工程构建并验证，再按明确清单回写派生外观、演示场景、三种肤色材质、一个共享描边效果材质、PC/Mobile Renderer 的描边 Feature 和场景入口设置。原武器玩家与原始素体资产不被覆盖。
 
 ## 验收
 
@@ -91,3 +96,5 @@ bool restored = appearance.TryLoadJson(json, out string error);
 `Armor_LightMediumHeavy.png` 从左至右为轻型、中型、重型，上排正面、下排背面；`Armor_MotionReview.png` 按相同列顺序展示各护具与背包、头盔组合的持枪站姿和半跪姿势；`Headwear_125.png` 为放大后的帽子和头盔近景。`Appearance_BeforeArmorVariants.png` 保留修订 2 全景；`Tools/Appearance/HeadwearArmorBaseline.json` 记录缩放前尺寸与中型网格哈希。
 
 测试：`Assets/Code/Appearance/Tests/Editor`，结果 `Tools/Appearance/TestResults.xml`。覆盖头饰 1.25 倍尺寸、三种护具互斥与背包组合、米制 UV、骨权重和绑定空间、216 个组合、鞋部材质共享、共享网格释放、人物配色隔离、原素体握持形变帧保留及换装后角色形变权重隔离、重复选择不重建、无效数据原子拒绝、存档恢复、组件禁用恢复以及三种护具在站立/步行/奔跑/半跪时与现有武器状态兼容。
+
+渲染测试直接读取 GPU 图像，检查皮肤对曲面法线、强彩色灯光和雾的独立性，以及描边关闭/开启、墙体遮挡。`CharacterRender_OffOn.png` 左为关闭描边，右为开启。统一演示测试验证六个人物均着装，以及进入换装、保存搭配、返回试玩后的输入与动画归属；构建同时运行枪械模块回归测试。

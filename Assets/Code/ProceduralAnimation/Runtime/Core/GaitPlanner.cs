@@ -81,7 +81,7 @@ namespace Kocp.ProceduralAnimation
             }
             bool moving = Speed > .04f * metrics.Size;
             float step = Mathf.Lerp(Mathf.Lerp(settings.WalkStep, settings.RunStep, RunWeight), settings.CrouchStep, input.Crouch) * metrics.LegLength;
-            float targetRate = Mathf.Clamp(Speed / Mathf.Max(step, .01f), .8f, settings.MaximumStepsPerSecond) * .5f;
+            float targetRate = Mathf.Clamp(Speed / Mathf.Max(step, .01f), .8f, settings.MaximumStepsPerSecond) * .5f * settings.GaitSpeedMultiplier;
             float duty = Mathf.Lerp(settings.WalkDutyFactor, settings.RunDutyFactor, RunWeight);
             float width = Mathf.Lerp(Mathf.Lerp(settings.WalkStepWidth, settings.RunStepWidth, RunWeight), settings.CrouchStepWidth, input.Crouch);
             float lift = Mathf.Lerp(Mathf.Lerp(settings.WalkLift, settings.RunLift, RunWeight), settings.CrouchLift, input.Crouch) * metrics.LegLength * frame.Scale;
@@ -266,7 +266,7 @@ namespace Kocp.ProceduralAnimation
             foot.Start = foot.Position - frame.Position; foot.StartRotation = foot.Rotation;
             foot.End = IdleLanding(isLeft, frame, out foot.Normal) - frame.Position;
             foot.EndRotation = Quaternion.FromToRotation(frame.Up, foot.Normal) * frame.Rotation;
-            foot.Swing = foot.Settling = true; foot.SettleElapsed = foot.Progress = 0; foot.SettleDuration = duration;
+            foot.Swing = foot.Settling = true; foot.SettleElapsed = foot.Progress = 0; foot.SettleDuration = duration / settings.GaitSpeedMultiplier;
         }
         void AdvanceSettle(Foot foot, bool isLeft, LegReach reach, CharacterFrame frame, float lift, float dt)
         {

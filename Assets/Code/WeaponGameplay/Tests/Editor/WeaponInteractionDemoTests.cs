@@ -12,7 +12,7 @@ namespace Kocp.WeaponGameplay.Tests
 {
     public sealed class WeaponInteractionDemoTests
     {
-        const string Scene="Assets/Scenes/WeaponInteractionDemo.unity";
+        const string Scene="Assets/Scenes/CharacterDemo.unity";
         [Test]
         public void SceneHasFourAutomaticStationsTwelveWeaponsAndSharedAssets()
         {

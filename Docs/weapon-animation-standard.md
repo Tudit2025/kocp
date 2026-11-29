@@ -40,6 +40,9 @@
 
 ## 4. 换弹流程
 
+视觉后坐力由角色 `AnimationSettings.VisualRecoilMultiplier` 统一缩放，当前为 **1.5**。
+位移、角度、累计上限和肩胸响应在 `RecoilModel` 同时缩放一次；各枪配置保持基础值，避免在武器和躯干层重复乘倍率。
+
 整体手型使用独立于握点旋转的 `0..1` 握曲量。`WeaponAssetProfile.primaryHandCurl` / `supportHandCurl`
 分别控制强弱手（默认 0.85 / 0.55），`ReloadStageSetting.handCurl` 控制阶段操作手（默认 0.7）。
 握点仍表示手腕位置，握曲不会移动握点或改变手臂长度。互动由 `InteractionRequest.Curl` 覆盖相应手型。

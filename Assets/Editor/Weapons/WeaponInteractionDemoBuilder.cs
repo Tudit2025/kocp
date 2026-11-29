@@ -13,22 +13,24 @@ using Kocp.ProceduralAnimation;
 using Kocp.ProceduralAnimation.Samples;
 using Kocp.WeaponGameplay;
 using Kocp.WeaponGameplay.Samples;
+using Kocp.Appearance.Editor;
 
 namespace Kocp.Weapons.Editor
 {
     public static class WeaponInteractionDemoBuilder
     {
         public const string Output="Assets/Game/WeaponInteractionDemo";
-        public const string ScenePath="Assets/Scenes/WeaponInteractionDemo.unity";
+        public const string ScenePath=CharacterDemoBuilder.ScenePath;
         public static void BuildBatch()
         {try{Build();EditorApplication.Exit(0);}catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}}
         [MenuItem("Tools/KOCP/Weapons/Build Interaction Demo")]
         public static void Build()
+        {CharacterDemoBuilder.Build();}
+        public static void BuildLayout()
         {
             var baseline=Hashes("Assets/Art/PixelMaterials");
-            WeaponAudioBuilder.Build();WeaponAudioBuilder.UpgradeGameplayScene();
             var catalog=AssetDatabase.LoadAssetAtPath<WeaponGameCatalog>(WeaponGameBuilder.CatalogPath);
-            var playerPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(WeaponGameBuilder.PlayerPath);
+            var playerPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(AppearanceBuilder.PlayerPath);
             if(!catalog||!playerPrefab)throw new InvalidOperationException("Build game integration first.");
             foreach(var d in catalog.weapons)WeaponGunplaySetup.Upgrade(d);catalog.Validate();
             if(!playerPrefab.GetComponent<DamageableTarget>())
@@ -129,6 +131,7 @@ namespace Kocp.Weapons.Editor
             Light sun=new GameObject("Courtyard Sun",typeof(Light)).GetComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.5f;sun.color=new Color(1,.93f,.82f);sun.transform.rotation=Quaternion.Euler(46,-35,0);sun.shadows=LightShadows.Soft;
             RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.58f,.65f,.73f);RenderSettings.ambientEquatorColor=new Color(.42f,.46f,.46f);RenderSettings.ambientGroundColor=new Color(.24f,.27f,.24f);
             RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.customReflectionTexture=AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Art/PixelMaterials/Preview/StudioReflection.asset");
+            CharacterDemoBuilder.ConfigureScene(director);
             director.SetView(5);AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
             var scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath).ToList();scenes.Add(new EditorBuildSettingsScene(ScenePath,true));EditorBuildSettings.scenes=scenes.ToArray();
             Capture(director);

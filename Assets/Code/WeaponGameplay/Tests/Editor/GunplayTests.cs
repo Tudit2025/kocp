@@ -129,7 +129,7 @@ namespace Kocp.WeaponGameplay.Tests
         [UnityTest]
         public IEnumerator DemoHasWorkingIncomingFireAndActualPlayerGunplay()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponInteractionDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var overlay=Object.FindFirstObjectByType<GunplayDemoOverlay>();var demo=overlay.Demo;demo.KeyboardControls=false;demo.Player.ControlsEnabled=false;
             var player=demo.Player.Weapons;var target=demo.PracticeTargets[1];
             foreach(var station in demo.Stations)station.Automatic=false;

@@ -1800,6 +1800,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     - target: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
       propertyPath: AutomaticEvaluation
       value: 0
@@ -1851,19 +1879,80 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 901073358}
+    - targetCorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 901073357}
   m_SourcePrefab: {fileID: 100100000, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
 --- !u!114 &901073354 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3400818181301228341, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
   m_PrefabInstance: {fileID: 901073353}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 901073356}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: af937981e32a58e4d8e260d9bd834e87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.ProceduralAnimator
+--- !u!137 &901073355 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2949077684113651960, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 901073353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &901073356 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4742191295476407510, guid: 82d30ebdd4a04b44cac6f622d2bb00f8, type: 3}
+  m_PrefabInstance: {fileID: 901073353}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &901073357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901073356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 901073355}
+  outlineEnabled: 0
+--- !u!114 &901073358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901073356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 901073355}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &928538243
 GameObject:
   m_ObjectHideFlags: 0

@@ -56,4 +56,6 @@ foreach ($relative in @('Assets\Code.meta','Assets\Code\ProceduralAnimation.meta
         Copy-Item -LiteralPath $sourceMeta -Destination $destinationMeta
     }
 }
-Write-Output "PASS: $($report.'test-run'.passed) tests; tactical prefab and demo copied to Assets/ProceduralAnimation."
+# Reapply dressed demo presentation after the isolated rig authoring stage.
+& (Join-Path $workspacePath 'Tools/Appearance/build.ps1') -Unity $UnityExecutable -CopyBack
+Write-Output "PASS: $($report.'test-run'.passed) animation tests; unified dressed character demo rebuilt."

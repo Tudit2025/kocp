@@ -1449,16 +1449,105 @@ PrefabInstance:
       propertyPath: 'Pickups.Array.data[11]'
       value: 
       objectReference: {fileID: 397669419}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2c8c51af50dcb664f95ba422e5788ca0, type: 2}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - target: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1552540134070317490, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 537569941}
+    - targetCorrespondingSourceObject: {fileID: 1552540134070317490, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 537569940}
   m_SourcePrefab: {fileID: 100100000, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
 --- !u!4 &537569937 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4822308684104811128, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
   m_PrefabInstance: {fileID: 537569936}
   m_PrefabAsset: {fileID: 0}
+--- !u!137 &537569938 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+  m_PrefabInstance: {fileID: 537569936}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &537569939 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1552540134070317490, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+  m_PrefabInstance: {fileID: 537569936}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &537569940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537569939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 537569938}
+  outlineEnabled: 0
+--- !u!114 &537569941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537569939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
+  Catalog: {fileID: 11400000, guid: afd7cd7c690f3994d9a0649f44c98b78, type: 2}
+  Target: {fileID: 537569938}
+  selection:
+    version: 1
+    skin: 0
+    hair: 0
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
 --- !u!1 &549122703
 GameObject:
   m_ObjectHideFlags: 0
@@ -3758,6 +3847,50 @@ Transform:
   - {fileID: 1653771661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1976183665
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1976183667}
+  - component: {fileID: 1976183666}
+  m_Layer: 0
+  m_Name: Open Unified Character Demo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1976183666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976183665}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60ac23fb6a9b88a45a754af0bcc88d42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance.Samples::Kocp.Appearance.Samples.LegacyDemoRedirect
+--- !u!4 &1976183667
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976183665}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2018743625
 GameObject:
   m_ObjectHideFlags: 0
@@ -4156,3 +4289,4 @@ SceneRoots:
   - {fileID: 863227403}
   - {fileID: 533390186}
   - {fileID: 2080949118}
+  - {fileID: 1976183667}

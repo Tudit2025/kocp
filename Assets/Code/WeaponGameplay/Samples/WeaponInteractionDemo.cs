@@ -101,8 +101,8 @@ namespace Kocp.WeaponGameplay.Samples
             Styles();float scale=Mathf.Max(.1f,UIScale),w=Screen.width/scale,h=Screen.height/scale;
             Matrix4x4 matrix=GUI.matrix;GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
             GUI.Box(new Rect(20,20,w-40,118),GUIContent.none,panel);
-            GUI.Label(new Rect(38,30,340,35),"枪械互动 · Gunplay v0.2",title);
-            GUI.Label(new Rect(38,68,350,54),"AA 命中、护甲、压制与真实换弹。\n0 自由试玩 · 1–4 近景 · 5 总览",small);
+            GUI.Label(new Rect(38,30,340,35),"KOCP · 人物与枪械演示",title);
+            GUI.Label(new Rect(38,68,350,24),"0 自由试玩 · 1–4 换弹近景 · 5 总览",small);
             float x=400,tab=(w-440)/6;
             for(int i=0;i<ViewNames.Length;i++)
                 if(GUI.Button(new Rect(x+i*tab,34,tab-6,38),(View==i?"● ":"")+i+" "+ViewNames[i],button))SetView(i);

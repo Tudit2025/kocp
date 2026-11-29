@@ -36,7 +36,7 @@ for p in (ROOT / 'Assets').rglob('*.meta'):
     match = re.search(r'^guid: ([a-f0-9]{32})$', p.read_text(encoding='utf-8-sig'), re.M)
     if match:
         guids[match[1]] = p
-scene = ROOT / 'Assets/Scenes/WeaponInteractionDemo.unity'
+scene = ROOT / 'Assets/Scenes/CharacterDemo.unity'
 assets = [scene, ROOT / 'Assets/Game/Weapons/Player_Weapons.prefab', *out.rglob('*.asset'), *out.rglob('*.prefab'), *(ROOT / 'Assets/Game/Weapons/Definitions').glob('*.asset')]
 for p in assets:
     for ref in set(re.findall(r'guid: ([a-f0-9]{32})', p.read_text(encoding='utf-8-sig'))):

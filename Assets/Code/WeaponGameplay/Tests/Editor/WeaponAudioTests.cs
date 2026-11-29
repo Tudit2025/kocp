@@ -45,7 +45,7 @@ namespace Kocp.WeaponGameplay.Tests
         [UnityTest]
         public IEnumerator AcceptedShotsProduceOneSoundIncludingShotgunsAndRejectedShotsStaySilent()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponInteractionDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var demo=Object.FindFirstObjectByType<WeaponInteractionDemo>();demo.KeyboardControls=false;demo.Player.enabled=false;
             foreach(var station in demo.Stations)station.Automatic=false;
             var weapons=demo.Player.Weapons;var effects=weapons.GetComponent<WeaponEffects>();
@@ -75,7 +75,7 @@ namespace Kocp.WeaponGameplay.Tests
         [UnityTest]
         public IEnumerator ActualMixedAudioIsAudibleAndHasHeadroom()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponInteractionDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var demo=Object.FindFirstObjectByType<WeaponInteractionDemo>();demo.KeyboardControls=false;demo.Player.enabled=false;demo.SetView(0);
             var weapons=demo.Player.Weapons;weapons.RequestEquip(0);
             WeaponAudioWorld.Volume=1;var samples=new List<float>();float peak=0;double energy=0;

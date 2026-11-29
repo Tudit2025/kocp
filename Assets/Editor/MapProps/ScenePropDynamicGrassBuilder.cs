@@ -77,7 +77,7 @@ namespace Kocp.MapProps.Editor
                 instances = renderers.Count;
                 controller = new GameObject("Dynamic grass controller").AddComponent<DynamicGrassController>();
                 controller.Configure(material, renderers.ToArray()); controller.AutomaticUpdate = false;
-                GameObject actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab"));
+                GameObject actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"));
                 actor.name = "Walking actor - bus publisher"; actor.transform.position = new Vector3(-2.1f, 0, .02f);
                 var animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
                 var demo = new GameObject("Event bus demo").AddComponent<GrassInteractionDemo>();

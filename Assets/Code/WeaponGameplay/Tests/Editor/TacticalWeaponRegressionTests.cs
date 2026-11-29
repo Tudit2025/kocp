@@ -16,7 +16,7 @@ namespace Kocp.WeaponGameplay.Tests
         ProceduralAnimator animation;
         [SetUp] public void Setup()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/WeaponsGameplay.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
             weapons = GameObject.Find("Player").GetComponent<GameWeaponController>(); animation = weapons.Animation;
             animation.AutomaticEvaluation = false; animation.StateSource = null;
             animation.Initialize(new Ground()); weapons.Initialize();

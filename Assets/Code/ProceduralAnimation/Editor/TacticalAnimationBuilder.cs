@@ -103,6 +103,8 @@ namespace Kocp.ProceduralAnimation.Editor
             }
             EditorSceneManager.SaveScene(scene, DemoPath); AssetDatabase.SaveAssets();
             Debug.Log("Tactical animation prefab and six-action demo built: " + DemoPath);
+            if(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"))
+                EditorApplication.ExecuteMenuItem("Tools/KOCP/Character Demo/Build Unified Demo");
         }
         static Material Material(string name, Color color)
         {

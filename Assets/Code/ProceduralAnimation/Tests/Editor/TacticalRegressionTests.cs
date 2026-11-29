@@ -135,7 +135,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TestCase(30)] [TestCase(60)] [TestCase(120)]
         public void RunningHasSustainedFlightWithoutRapidStepResets(int fps)
         {
-            var m = animation.Rig.CreateMetrics(); var gait = new GaitPlanner(m, new AnimationSettings(), new Ground());
+            var m = animation.Rig.CreateMetrics(); var settings = new AnimationSettings(); var gait = new GaitPlanner(m, settings, new Ground());
             var input = Input; input.Sprint = 1; input.Velocity = Vector3.forward * 2.8f;
             int landings = 0, flight = 0; float longest = 0, current = 0;
             for (int i = 0; i < fps * 6; i++)
@@ -147,9 +147,9 @@ namespace Kocp.ProceduralAnimation.Tests
                 { flight++; current += 1f / fps; longest = Mathf.Max(current, longest); }
                 else current = 0;
             }
-            Assert.That(landings / 5f, Is.InRange(2.6f, 3.2f), "Foot contacts per second");
+            Assert.That(landings / 5f, Is.InRange(2.6f * settings.GaitSpeedMultiplier, 3.2f * settings.GaitSpeedMultiplier), "Foot contacts per second");
             Assert.That(flight / (fps * 5f), Is.InRange(.2f, .35f), "Actual double-swing fraction");
-            Assert.That(longest, Is.InRange(.05f, .14f), "Flight must be visible, not a one-frame flag");
+            Assert.That(longest, Is.InRange(.05f / settings.GaitSpeedMultiplier, .14f / settings.GaitSpeedMultiplier), "Flight scales with cadence while retaining a double-swing interval");
         }
         [TestCase(0, false)] [TestCase(45, false)] [TestCase(90, false)] [TestCase(180, false)]
         [TestCase(0, true)] [TestCase(90, true)] [TestCase(180, true)]

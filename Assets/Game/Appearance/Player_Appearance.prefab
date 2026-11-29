@@ -103,6 +103,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1552540134070317490, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 243274033556354080}
+    - targetCorrespondingSourceObject: {fileID: 1552540134070317490, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4473370110682436229}
   m_SourcePrefab: {fileID: 100100000, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}
 --- !u!1 &1440669490466724746 stripped
 GameObject:
@@ -140,6 +143,20 @@ MonoBehaviour:
       color: 0
       footwearColor: 0
     additions: []
+--- !u!114 &4473370110682436229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440669490466724746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe738970b68dd24b89759531091806e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterOutline
+  Target: {fileID: 6326239887374014930}
+  outlineEnabled: 0
 --- !u!137 &6326239887374014930 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 5890325590583194602, guid: 3125e77f2b5fbcc40bb2d84b3e6c060f, type: 3}

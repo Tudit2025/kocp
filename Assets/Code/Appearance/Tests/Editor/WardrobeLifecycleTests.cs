@@ -12,11 +12,14 @@ namespace Kocp.Appearance.Tests
         [UnityTest]
         public IEnumerator WardrobeRunsAndRestoresItsAppearanceInPlayMode()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/AppearanceWardrobe.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
             yield return new EnterPlayMode();
             Time.captureDeltaTime = 1f / 60;
             for (int i = 0; i < 10; i++) yield return null;
-            var wardrobe = Object.FindFirstObjectByType<AppearanceWardrobe>();
+            var demo=Object.FindFirstObjectByType<CharacterDemoControls>();
+            Assert.That(demo,Is.Not.Null);demo.OpenWardrobe();
+            for(int i=0;i<3;i++)yield return null;
+            var wardrobe = demo.Wardrobe;
             Assert.That(wardrobe, Is.Not.Null);
             Assert.That(wardrobe.Font, Is.Not.Null, "Wardrobe must have a usable system font.");
             var appearance = wardrobe.Appearance;
@@ -32,11 +35,17 @@ namespace Kocp.Appearance.Tests
             int rounds = wardrobe.Weapons.State.Rounds;
             appearance.enabled = false;
             yield return null;
-            Assert.That(AppearanceMeshCache.Count, Is.Zero);
+            Assert.That(appearance.Target.sharedMesh,Is.Not.Null,"Disabling appearance must retain the serialized dressed outfit.");
             appearance.enabled = true;
             yield return null;
             Assert.That(appearance.SaveJson(), Is.EqualTo(json));
             Assert.That(wardrobe.Weapons.State.Rounds, Is.EqualTo(rounds));
+            demo.SetOutlines(true);foreach(var character in demo.Characters)Assert.That(character.OutlineEnabled,Is.True);
+            demo.CloseWardrobe();yield return null;
+            Assert.That(demo.Demo.Player.ControlsEnabled,Is.True);Assert.That(wardrobe.Motor.enabled,Is.True);
+            Assert.That(wardrobe.Animation.StateSource,Is.SameAs(wardrobe.Input));
+            demo.OpenWardrobe();yield return null;Assert.That(appearance.SaveJson(),Is.EqualTo(json));
+            demo.CloseWardrobe();demo.SetOutlines(false);
             LogAssert.NoUnexpectedReceived();
             Time.captureDeltaTime = 0;
             yield return new ExitPlayMode();

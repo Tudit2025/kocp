@@ -1,6 +1,6 @@
 # 枪声音频制作与接入规范
 
-本规范适用于当前 12 件枪械的射击声音。运行入口为 `Assets/Scenes/WeaponInteractionDemo.unity` 与 `Assets/Scenes/WeaponsGameplay.unity`。本批只接入枪声，换弹机构、弹壳、命中、脚步及环境音应分别制作，不能拿射击录音代替其他事件。
+本规范适用于当前 12 件枪械的射击声音。运行入口统一为 `Assets/Scenes/CharacterDemo.unity`；原枪械交互和武器试玩场景作为兼容入口跳转至该场景。本批只接入枪声，换弹机构、弹壳、命中、脚步及环境音应分别制作，不能拿射击录音代替其他事件。
 
 ## 1. 来源和授权
 

@@ -19,6 +19,8 @@ namespace Kocp.Appearance.Samples
         public CharacterMotor Motor;
         public Camera Camera;
         public Font Font;
+        public bool Embedded;
+        public event Action ExitRequested;
         const string SaveKey = "KOCP.Appearance.Demo.v1";
         AppearanceSelection choice;
         bool playing, topDown;
@@ -28,6 +30,18 @@ namespace Kocp.Appearance.Samples
         readonly Dictionary<AppearanceCategory, AppearanceItem[]> lists = new Dictionary<AppearanceCategory, AppearanceItem[]>();
         GUIStyle titleStyle, labelStyle, buttonStyle;
         bool ownsFont;
+        bool initialized;
+
+        void OnEnable()
+        {
+            if(!initialized)return;
+            choice=Appearance.Selection;pose=0;SetPlaying(false);Animation.StateSource=this;
+        }
+        void OnDisable()
+        {
+            if(!initialized)return;
+            Animation.StateSource=Input;Motor.enabled=true;Input.SetControlsEnabled(true);
+        }
 
         void Start()
         {
@@ -41,6 +55,7 @@ namespace Kocp.Appearance.Samples
             }
             Input.ShowHUD = false; Input.SetControlsEnabled(false); Motor.enabled = false;
             Animation.StateSource = this;
+            initialized=true;
         }
 
         void Update()
@@ -148,7 +163,8 @@ namespace Kocp.Appearance.Samples
             if (GUILayout.Button("转右", buttonStyle)) azimuth += 45;
             if (GUILayout.Button(topDown ? "近景" : "75°俯视", buttonStyle)) topDown = !topDown;
             GUILayout.EndHorizontal();
-            if (GUILayout.Button(playing ? "返回动作预览" : "进入持枪试玩", buttonStyle)) SetPlaying(!playing);
+            if (GUILayout.Button(Embedded ? "返回演示场景" : playing ? "返回动作预览" : "进入持枪试玩", buttonStyle))
+            {if(Embedded)ExitRequested?.Invoke();else SetPlaying(!playing);}
             GUILayout.Label(message, labelStyle);
             if (playing) GUILayout.Label("WASD 移动 / Shift 跑 / Ctrl 半跪\n鼠标瞄准射击 / R 换弹 / Tab 收枪", labelStyle);
             GUILayout.EndArea();

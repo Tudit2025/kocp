@@ -118,6 +118,7 @@ namespace Kocp.PixelMaterials.Editor
                     if (def.emission > 0) material.EnableKeyword("_EMISSION");
                     material.globalIlluminationFlags = def.emission > 0 ? MaterialGlobalIlluminationFlags.BakedEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
                     material.enableInstancing = true;
+                    if (def.family == "Skin") Kocp.Appearance.Editor.CharacterRenderingBuilder.ApplySkin(material, def.color);
                     EditorUtility.SetDirty(material);
                     materials.Add(material);
                 }

@@ -54,6 +54,8 @@ namespace Kocp.ProceduralAnimation.Tests
         {
             float slope = mode == "slope" ? .18f : 0; Create(scale, slope);
             float worstReach = 0, worstTrail = 0, worstPlantSlip = 0, worstJump = 0;
+            float worstRecoverySpeed = 0;
+            Vector3 previousRoot = actor.transform.position;
             string jumpDetail = "";
             Vector3 lastLeft = default, lastRight = default; bool plantedLeft = false, plantedRight = false;
             for (int i = 0; i < fps * 8; i++)
@@ -90,6 +92,9 @@ namespace Kocp.ProceduralAnimation.Tests
                     {
                         Vector3 previous = left ? lastLeft : lastRight;
                         float displacement = Vector3.Distance(previous, target.Position) / scale;
+                        Vector3 rootTravel = actor.transform.position - previousRoot;
+                        if (!target.Planted || !(left ? plantedLeft : plantedRight))
+                            worstRecoverySpeed = Mathf.Max(worstRecoverySpeed, (target.Position - previous - rootTravel).magnitude / scale * fps);
                         if (displacement > worstJump)
                         {
                             worstJump = displacement;
@@ -99,6 +104,7 @@ namespace Kocp.ProceduralAnimation.Tests
                     }
                 }
                 lastLeft = pose.LeftFoot.Position; lastRight = pose.RightFoot.Position;
+                previousRoot = actor.transform.position;
                 plantedLeft = pose.LeftFoot.Planted; plantedRight = pose.RightFoot.Planted;
             }
             TestContext.WriteLine($"{mode}/{fps}/{scale}: reach={worstReach:F4}, trail={worstTrail:F4}, plantedSlip={worstPlantSlip:F4}, frameJump={worstJump:F4}");
@@ -106,7 +112,8 @@ namespace Kocp.ProceduralAnimation.Tests
             Assert.That(worstReach, Is.LessThan(.995f), "Requested ankles must be reachable with knee bend remaining");
             Assert.That(worstTrail, Is.LessThan(.48f), "Neither stance nor swing may keep trailing behind the hip");
             Assert.That(worstPlantSlip, Is.LessThan(.001f), "A planted foot must be released before it is repositioned");
-            Assert.That(worstJump, Is.LessThan(.23f), "Recovery must not teleport a foot");
+            Assert.That(worstRecoverySpeed, Is.LessThan(4.1f * profile.Settings.GaitSpeedMultiplier),
+                "Root-relative recovery velocity must stay bounded at the configured animation speed");
         }
     }
 }

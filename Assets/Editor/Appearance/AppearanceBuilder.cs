@@ -22,19 +22,21 @@ namespace Kocp.Appearance.Editor
         public const string Game = "Assets/Game/Appearance";
         public const string CatalogPath = Game + "/AppearanceCatalog.asset";
         public const string PlayerPath = Game + "/Player_Appearance.prefab";
-        public const string ScenePath = "Assets/Scenes/AppearanceWardrobe.unity";
+        public const string ScenePath = "Assets/Scenes/CharacterDemo.unity";
         const string Source = "Assets/Game/Weapons/Player_Weapons.prefab";
         const string MaterialRoot = "Assets/Art/PixelMaterials";
 
         [Serializable] sealed class Report
         {
             public string status = "PASS", bodySource = "Prototype02", materialPolicy = "Existing PixelMaterials shared assets only";
-            public int detailRevision = 3, baselineMaximumTriangles = 1152, triangleBudget = 2304;
+            public int detailRevision = 4, baselineMaximumTriangles = 1152, triangleBudget = 2304;
             public float headwearScale = 1.25f;
             public int armorStyles = 3;
             public float triangleRatioToBaseline;
             public int bodyTriangles, boneCount, categories = 4, items, combinations, paletteChecks, maximumTriangles, maximumMaterialGroups;
-            public int characterRenderers = 1, newMaterials = 0, newSurfaceTextures = 0, newShaders = 0;
+            public int characterRenderers = 1, newMaterials = 1, newSurfaceMaterials=0, newSurfaceTextures = 0, newShaders = 2;
+            public int sharedOutlineEffectMaterials=1;
+            public string skinShading="KOCP/Character Flat Skin",outline="Optional 2 px pale-red visible silhouette; no pass when all characters disable it";
             public bool metricUVs, sharedMaterialHashesUnchanged, originalBodyUnchanged, originalPlayerUnchanged;
             public string prefab = PlayerPath, scene = ScenePath;
             public string[] previews;
@@ -53,7 +55,7 @@ namespace Kocp.Appearance.Editor
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var setup = EditorSceneManager.GetSceneManagerSetup();
-            try { BuildInternal(); }
+            try { CharacterDemoBuilder.Build(); }
             finally { if (!Application.isBatchMode) EditorSceneManager.RestoreSceneManagerSetup(setup); }
         }
 
@@ -61,7 +63,7 @@ namespace Kocp.Appearance.Editor
         public static void OpenWardrobe()
         { if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath); }
 
-        static void BuildInternal()
+        public static void BuildAssets()
         {
             var before = HashMaterials();
             string originalBodyPath = "Assets/Art/Characters/Prototype02/Prototype02_Mesh.asset";
@@ -118,7 +120,6 @@ namespace Kocp.Appearance.Editor
             if(report.maximumTriangles>report.triangleBudget||report.maximumMaterialGroups>7)
                 throw new InvalidOperationException("Appearance detail exceeded the two-times geometry budget or existing material groups.");
             CreatePlayer(prefab,catalog);
-            CreateScene(catalog);
             AssetDatabase.SaveAssets();
             ExportPreviews(catalog,report);
             ExportArmorHeadwearPreviews(catalog);
@@ -166,6 +167,7 @@ namespace Kocp.Appearance.Editor
             {
                 actor.name="Player_Appearance";
                 var appearance=actor.AddComponent<CharacterAppearance>();appearance.Catalog=catalog;appearance.Target=actor.GetComponentInChildren<SkinnedMeshRenderer>();
+                var outline=actor.AddComponent<CharacterOutline>();outline.Target=appearance.Target;
                 appearance.SetInitialSelection(catalog.defaults);appearance.Apply(catalog.defaults);
                 var baked=Object.Instantiate(appearance.Target.sharedMesh);baked.name="DefaultOutfit";baked.hideFlags=HideFlags.None;
                 var materials=appearance.Target.sharedMaterials;appearance.Restore();
@@ -346,7 +348,7 @@ namespace Kocp.Appearance.Editor
             }
         }
 
-        static Mesh SaveMesh(Mesh mesh)
+        public static Mesh SaveMesh(Mesh mesh)
         {
             string path=Art+"/Meshes/"+mesh.name+".asset";var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if(existing)

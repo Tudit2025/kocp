@@ -54,6 +54,22 @@ if "footBalanceComparisonFrame" in report:
     draw.text((18, 43), f"同一横移动作 / 躯干侧倾变化 {report['maximumFootBalanceDifferenceDegrees']:.1f}°", font=small, fill="#afc1b6")
     comparison.save(ROOT / "FootBalanceComparison.png")
 
+if "peakWeaponRecoilMeters" in report:
+    recoil_frames = []
+    for index in range(report["frames"]):
+        comparison = Image.new("RGB", (720, 550), "#152028")
+        draw = ImageDraw.Draw(comparison)
+        for x, clip, label in [(0, "RecoilBefore", "后坐力 ×1"), (360, "Fire", "后坐力 ×1.5")]:
+            with Image.open(sources / clip / f"{index:03}.png") as sample:
+                comparison.paste(sample, (x, 70))
+            draw.text((x + 18, 12), label, font=font, fill="#e6eee8")
+        draw.text((18, 43), "同一射击序列：武器位移、枪口抬升与躯干反应同步增强", font=small, fill="#afc1b6")
+        if index == 6:
+            comparison.save(ROOT / "RecoilComparison.png")
+        recoil_frames.append(comparison.quantize(colors=192))
+    recoil_frames[0].save(ROOT / "RecoilComparison.gif", save_all=True, append_images=recoil_frames[1:],
+                          duration=round(1000 / report["fps"]), loop=0, optimize=False, disposal=2)
+
 before = ROOT / ".review-work" / "ReadyBeforeLean.png"
 if before.exists():
     comparison = Image.new("RGB", (720, 540), "#152028")
