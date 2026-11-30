@@ -408,6 +408,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6235211874551769966}
   - component: {fileID: 9083781719999141482}
+  - component: {fileID: 2040300001017557416}
   m_Layer: 0
   m_Name: Target
   m_TagString: Untagged
@@ -451,7 +452,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 0
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 1
   Zones:
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.77, z: 0}
@@ -477,6 +477,20 @@ MonoBehaviour:
     InnerRadius: 0.04
     OuterRadius: 0.2
     DamageMultiplier: 1
+--- !u!114 &2040300001017557416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6685164536574840149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 523cdb43d7104b9298652e2055dd8852, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Combat.Presentation::Kocp.Combat.Presentation.TargetFallPresentation
+  Target: {fileID: 9083781719999141482}
+  FallEuler: {x: 65, y: 0, z: 0}
 --- !u!1 &7259428921910853478
 GameObject:
   m_ObjectHideFlags: 0

@@ -2419,6 +2419,7 @@ GameObject:
   - component: {fileID: 1325244363}
   - component: {fileID: 1325244362}
   - component: {fileID: 1325244361}
+  - component: {fileID: 1325244366}
   m_Layer: 0
   m_Name: Interaction Demo
   m_TagString: Untagged
@@ -2523,6 +2524,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1325244366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325244360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd2cea8ae8b341a98063916d7e42a764, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay.Samples::Kocp.WeaponGameplay.Samples.RagdollDemoControls
+  Demo: {fileID: 1325244364}
 --- !u!1001 &1327107871
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6478,7 +6492,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 250
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 0
   Zones:
   - Anchor: {fileID: 2991003598421735950}
     LocalCenter: {x: 0, y: 0, z: 0}
@@ -7399,6 +7412,8 @@ GameObject:
   - component: {fileID: 4589141499023977496}
   - component: {fileID: 205817559934798525}
   - component: {fileID: 8671142186478612601}
+  - component: {fileID: 8671142186478612603}
+  - component: {fileID: 8671142186478612602}
   m_Layer: 0
   m_Name: Showcase_m500
   m_TagString: Untagged
@@ -8426,7 +8441,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 250
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 0
   Zones:
   - Anchor: {fileID: 5482389354449991314}
     LocalCenter: {x: 0, y: 0, z: 0}
@@ -8878,6 +8892,8 @@ GameObject:
   - component: {fileID: 6501111125702844548}
   - component: {fileID: 7443399068677293601}
   - component: {fileID: 8652146673065010004}
+  - component: {fileID: 8652146673065010006}
+  - component: {fileID: 8652146673065010005}
   m_Layer: 0
   m_Name: Showcase_300ss
   m_TagString: Untagged
@@ -9202,6 +9218,8 @@ GameObject:
   - component: {fileID: 4950668225032868862}
   - component: {fileID: 8773184279300912475}
   - component: {fileID: 8773184279300912476}
+  - component: {fileID: 8773184279300912478}
+  - component: {fileID: 8773184279300912477}
   m_Layer: 0
   m_Name: Showcase_rambo
   m_TagString: Untagged
@@ -9245,7 +9263,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 250
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 0
   Zones:
   - Anchor: {fileID: 6694926334619711641}
     LocalCenter: {x: 0, y: 0, z: 0}
@@ -9884,6 +9901,8 @@ GameObject:
   - component: {fileID: 5387679587908857487}
   - component: {fileID: 8624446139171489834}
   - component: {fileID: 9094850021610253941}
+  - component: {fileID: 9094850021610253943}
+  - component: {fileID: 9094850021610253942}
   m_Layer: 0
   m_Name: Showcase_sscm
   m_TagString: Untagged
@@ -9943,7 +9962,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 250
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 0
   Zones:
   - Anchor: {fileID: 5951934105106089448}
     LocalCenter: {x: 0, y: 0, z: 0}
@@ -10339,6 +10357,8 @@ GameObject:
   - component: {fileID: 8446999966395357220}
   - component: {fileID: 5209846375257947777}
   - component: {fileID: 8446999966395357221}
+  - component: {fileID: 8446999966395357223}
+  - component: {fileID: 8446999966395357222}
   m_Layer: 0
   m_Name: Gunplay Opponent
   m_TagString: Untagged
@@ -10823,7 +10843,6 @@ MonoBehaviour:
   MaximumTorsoArmor: 250
   HitMultiplier: 1
   SuppressionRecovery: 0.2
-  FallWhenKilled: 0
   Zones:
   - Anchor: {fileID: 7139348604757413426}
     LocalCenter: {x: 0, y: 0, z: 0}
@@ -11288,6 +11307,40 @@ MonoBehaviour:
   Weapons: {fileID: 6274580971001928691}
   Target: {fileID: 1599891224}
   Firing: 0
+--- !u!114 &8446999966395357222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7325039381793453966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a905727b31e4986b5889a0ffe1bc70e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.RagdollDamageAdapter
+  Target: {fileID: 7728084175551933856}
+  Ragdoll: {fileID: 8446999966395357223}
+  ImpactImpulse: 28
+--- !u!114 &8446999966395357223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7325039381793453966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80511983249749a79bd25007849f810c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.HumanoidRagdoll
+  Animation: {fileID: 4740674491302877407}
+  TotalMass: 72
+  MaximumImpulse: 120
+  MaximumInheritedSpeed: 10
+  PhysicsLayer: 0
+  SuspendBehaviours:
+  - {fileID: 3294574226135758050}
 --- !u!4 &8458658598239031205
 Transform:
   m_ObjectHideFlags: 0
@@ -11472,6 +11525,40 @@ MonoBehaviour:
   ShotsPerCycle: 4
   DemonstrateInterruption: 1
   Automatic: 1
+--- !u!114 &8652146673065010005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5379153015073361710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a905727b31e4986b5889a0ffe1bc70e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.RagdollDamageAdapter
+  Target: {fileID: 4917640745566328064}
+  Ragdoll: {fileID: 8652146673065010006}
+  ImpactImpulse: 28
+--- !u!114 &8652146673065010006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5379153015073361710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80511983249749a79bd25007849f810c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.HumanoidRagdoll
+  Animation: {fileID: 7983494546723823743}
+  TotalMass: 72
+  MaximumImpulse: 120
+  MaximumInheritedSpeed: 10
+  PhysicsLayer: 0
+  SuspendBehaviours:
+  - {fileID: 196467770133204034}
 --- !u!4 &8657509938922457584
 Transform:
   m_ObjectHideFlags: 0
@@ -11525,6 +11612,40 @@ MonoBehaviour:
   ShotsPerCycle: 2
   DemonstrateInterruption: 0
   Automatic: 1
+--- !u!114 &8671142186478612602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400752992291586994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a905727b31e4986b5889a0ffe1bc70e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.RagdollDamageAdapter
+  Target: {fileID: 2425621378649528732}
+  Ragdoll: {fileID: 8671142186478612603}
+  ImpactImpulse: 28
+--- !u!114 &8671142186478612603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3400752992291586994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80511983249749a79bd25007849f810c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.HumanoidRagdoll
+  Animation: {fileID: 818634799319461091}
+  TotalMass: 72
+  MaximumImpulse: 120
+  MaximumInheritedSpeed: 10
+  PhysicsLayer: 0
+  SuspendBehaviours:
+  - {fileID: 7435037933755826398}
 --- !u!4 &8677890776762761664
 Transform:
   m_ObjectHideFlags: 0
@@ -11622,6 +11743,40 @@ MonoBehaviour:
   ShotsPerCycle: 4
   DemonstrateInterruption: 0
   Automatic: 1
+--- !u!114 &8773184279300912477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6064747466796121172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a905727b31e4986b5889a0ffe1bc70e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.RagdollDamageAdapter
+  Target: {fileID: 6535321943267714682}
+  Ragdoll: {fileID: 8773184279300912478}
+  ImpactImpulse: 28
+--- !u!114 &8773184279300912478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6064747466796121172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80511983249749a79bd25007849f810c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.HumanoidRagdoll
+  Animation: {fileID: 8090656701667316485}
+  TotalMass: 72
+  MaximumImpulse: 120
+  MaximumInheritedSpeed: 10
+  PhysicsLayer: 0
+  SuspendBehaviours:
+  - {fileID: 2032573687338909496}
 --- !u!1 &8816370754952296018
 GameObject:
   m_ObjectHideFlags: 0
@@ -11803,6 +11958,40 @@ MonoBehaviour:
   ShotsPerCycle: 2
   DemonstrateInterruption: 0
   Automatic: 1
+--- !u!114 &9094850021610253942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6510766072447025445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a905727b31e4986b5889a0ffe1bc70e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.RagdollDamageAdapter
+  Target: {fileID: 6107598120449891083}
+  Ragdoll: {fileID: 9094850021610253943}
+  ImpactImpulse: 28
+--- !u!114 &9094850021610253943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6510766072447025445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80511983249749a79bd25007849f810c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.HumanoidRagdoll
+  Animation: {fileID: 9094850021610253940}
+  TotalMass: 72
+  MaximumImpulse: 120
+  MaximumInheritedSpeed: 10
+  PhysicsLayer: 0
+  SuspendBehaviours:
+  - {fileID: 1316610683956085321}
 --- !u!4 &9122676278210628703
 Transform:
   m_ObjectHideFlags: 0

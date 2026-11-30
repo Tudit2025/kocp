@@ -1,3 +1,4 @@
+using Kocp.Combat;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -75,6 +76,44 @@ namespace Kocp.WeaponGameplay.Tests
             pose = animation.Evaluate(input, .06f);
             Assert.That(Quaternion.Angle(before, PoseComposer.ChestRotation(pose)), Is.GreaterThan(2));
             Step(input); Assert.That(Quaternion.Angle(before, PoseComposer.ChestRotation(animation.CurrentPose)), Is.LessThan(.03f));
+        }
+        [Test] public void ManualCycleUsesAuthoredHandAfterWeaponIdentityChanges()
+        {
+            int index = System.Array.FindIndex(weapons.Catalog.weapons, definition => definition.id == "sscm");
+            weapons.RequestEquip(index);
+            var original = weapons.Equipped.profile;
+            var profile = Object.Instantiate(original);
+            weapons.Equipped.profile = profile;
+            try
+            {
+                profile.id = "another-bolt-action";
+                var action = System.Array.Find(profile.reloadStages, stage => stage.eventName == "CycleAction");
+                action.hand = "Primary";
+                var input = Input; Step(input);
+                weapons.SetCommand(true, true, false, input.AimPoint); weapons.Tick(.02f);
+                Assert.That(weapons.ProcessFire(), Is.True);
+                weapons.SetCommand(false, false, false, input.AimPoint);
+                weapons.Tick(weapons.State.Definition.cycleSeconds * .5f);
+                var pose = animation.Evaluate(input, 1f / 60);
+                var handle = System.Array.Find(weapons.Equipped.ActionHandles, marker => marker.name == action.targetMarker);
+                Assert.That(Vector3.Distance(pose.RightHand.Position, handle.position), Is.LessThan(.001f));
+            }
+            finally { weapons.Equipped.profile = original; Object.DestroyImmediate(profile); }
+        }
+        [Test] public void AuthoredAimRotationIsConsumedWithoutChangingSharedProfile()
+        {
+            var original = weapons.Equipped.profile;
+            var profile = Object.Instantiate(original);
+            weapons.Equipped.profile = profile;
+            try
+            {
+                var input = Input; Step(input);
+                var before = animation.CurrentPose.WeaponPose.rotation;
+                System.Array.Find(profile.poses, value => value.name == "Aim").euler = new Vector3(0, 12, 0);
+                Step(input);
+                Assert.That(Quaternion.Angle(before, animation.CurrentPose.WeaponPose.rotation), Is.GreaterThan(10));
+            }
+            finally { weapons.Equipped.profile = original; Object.DestroyImmediate(profile); }
         }
     }
 }

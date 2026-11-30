@@ -72,11 +72,12 @@ namespace Kocp.Vegetation
             // TODO(GRASS_BLOCK_INTERACTION): 后续在上传前按草地区块筛选影响体，
             // 输出每区块的紧凑列表与有效数量，Shader 只遍历该区块的列表。
             // 使用影响半径与高度容差判交；跨边界影响体应同时覆盖相邻区块，保留离区淡出。
-            // 当前 targets 只是渲染器分组，尚无空间区块过滤；本次仅将接收容量提高到 64。
-            model.WriteGpuData(positions, motions);
+            // 当前只跳过末尾空槽，仍支持 64 个实体；targets 尚无空间区块过滤。
+            int actorCount = model.WriteGpuData(positions, motions);
             Vector2 direction = wind.Direction.sqrMagnitude > 1e-8f ? wind.Direction.normalized : Vector2.right;
             runtimeMaterial.SetVectorArray(ActorsId, positions);
             runtimeMaterial.SetVectorArray(MotionsId, motions);
+            runtimeMaterial.SetInt("_GrassActorCount", actorCount);
             runtimeMaterial.SetVector(WindId, new Vector4(direction.x, direction.y, wind.Amplitude, wind.Frequency));
             runtimeMaterial.SetFloat(GustId, wind.Gust);
             runtimeMaterial.SetFloat(ClockId, clock);

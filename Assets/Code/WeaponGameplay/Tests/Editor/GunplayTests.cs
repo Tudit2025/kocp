@@ -1,3 +1,4 @@
+using Kocp.Combat;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -21,7 +22,7 @@ namespace Kocp.WeaponGameplay.Tests
         DamageableTarget Target(int id=1)
         {
             var obj=new GameObject("Target "+id);cleanup.Add(obj);obj.transform.position=Vector3.forward*5;
-            var t=obj.AddComponent<DamageableTarget>();t.StableId=id;t.MaximumHealth=10000;t.FallWhenKilled=false;
+            var t=obj.AddComponent<DamageableTarget>();t.StableId=id;t.MaximumHealth=10000;
             foreach(var z in t.Zones){z.LocalCenter=Vector3.zero;z.InnerRadius=0;z.OuterRadius=1;z.DamageMultiplier=1;}
             t.ResetTarget();return t;
         }
@@ -107,7 +108,7 @@ namespace Kocp.WeaponGameplay.Tests
         }
         [TestCase(2,2,100,50,50)][TestCase(2,2,20,80,20)][TestCase(0,3,80,20,80)][TestCase(0,0,0,100,0)][TestCase(5,5,100,50,50)]
         public void ArmorConservation(int p,int g,float durability,float health,float armor)
-        {var d=GunplayMath.SplitDamage(100,p,g,durability);Assert.That(d.Health,Is.EqualTo(health));Assert.That(d.Armor,Is.EqualTo(armor));Assert.That(d.Health+d.Armor,Is.EqualTo(100));}
+        {var d=CombatMath.SplitDamage(100,p,g,durability);Assert.That(d.Health,Is.EqualTo(health));Assert.That(d.Armor,Is.EqualTo(armor));Assert.That(d.Health+d.Armor,Is.EqualTo(100));}
         [Test]
         public void HeadIsSeparateWhileAllThreeTorsoZonesShareDurability()
         {

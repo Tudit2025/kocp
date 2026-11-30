@@ -6,27 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskStage = [IO.Path]::GetFullPath((Join-Path $taskRoot $Stage))
-if (-not $taskStage.StartsWith(($taskRoot + [IO.Path]::DirectorySeparatorChar), [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'Staging must remain inside this workspace.'
-}
-if ($taskStage -eq $taskRoot) { throw 'Staging cannot be the live Unity project.' }
-New-Item -ItemType Directory -Force -Path $taskStage, "$taskStage/Assets/Art", "$taskStage/Assets/Editor", "$taskStage/Assets/Code/ProceduralAnimation" | Out-Null
-foreach ($folder in @('Packages','ProjectSettings')) {
-    Copy-Item -LiteralPath "$taskRoot/$folder" -Destination $taskStage -Recurse -Force
-}
-foreach ($folder in @('PixelMaterials','Weapons')) {
-    Copy-Item -LiteralPath "$taskRoot/Assets/Art/$folder" -Destination "$taskStage/Assets/Art" -Recurse -Force
-    if (Test-Path "$taskRoot/Assets/Art/$folder.meta") { Copy-Item -LiteralPath "$taskRoot/Assets/Art/$folder.meta" -Destination "$taskStage/Assets/Art" -Force }
-}
-foreach ($folder in @('MapProps','PixelMaterials','Weapons')) {
-    Copy-Item -LiteralPath "$taskRoot/Assets/Editor/$folder" -Destination "$taskStage/Assets/Editor" -Recurse -Force
-    if (Test-Path "$taskRoot/Assets/Editor/$folder.meta") { Copy-Item -LiteralPath "$taskRoot/Assets/Editor/$folder.meta" -Destination "$taskStage/Assets/Editor" -Force }
-}
-Copy-Item -LiteralPath "$taskRoot/Assets/Settings" -Destination "$taskStage/Assets" -Recurse -Force
-Copy-Item -LiteralPath "$taskRoot/Assets/Code/WeaponAssets" -Destination "$taskStage/Assets/Code" -Recurse -Force
-Copy-Item -LiteralPath "$taskRoot/Assets/Code/WeaponGameplay" -Destination "$taskStage/Assets/Code" -Recurse -Force
-Copy-Item -LiteralPath "$taskRoot/Assets/Code/ProceduralAnimation/Runtime" -Destination "$taskStage/Assets/Code/ProceduralAnimation" -Recurse -Force
-Copy-Item -LiteralPath "$taskRoot/Assets/Code/ProceduralAnimation/Samples" -Destination "$taskStage/Assets/Code/ProceduralAnimation" -Recurse -Force
+. (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')
+Sync-UnityProjectStage -WorkspaceRoot $taskRoot -StageRoot $taskStage
 New-Item -ItemType Directory -Force -Path "$taskRoot/Logs" | Out-Null
 $taskLog = "$taskRoot/Logs/WeaponAssetBake.log"
 $taskArgs = @('-batchmode','-force-d3d11','-projectPath',('"'+$taskStage+'"'),'-executeMethod','Kocp.Weapons.Editor.WeaponLibraryBuilder.BuildBatch','-weaponSourceRoot',('"'+$taskRoot+'/Tools/Weapons"'),'-logFile',('"'+$taskLog+'"'))

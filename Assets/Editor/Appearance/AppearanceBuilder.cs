@@ -1,3 +1,5 @@
+using Kocp.PlayerControl;
+using Kocp.CharacterMotion;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,9 +11,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Kocp.Appearance.Samples;
 using Kocp.ProceduralAnimation;
-using Kocp.ProceduralAnimation.Samples;
 using Kocp.WeaponGameplay;
-using Kocp.WeaponGameplay.Samples;
 using Object = UnityEngine.Object;
 
 namespace Kocp.Appearance.Editor

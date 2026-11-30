@@ -1,0 +1,98 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Kocp.AI
+{
+    public enum AiNavigationStatus { Idle, Pending, Moving, Arrived, Partial, Unreachable, Stuck, OffNavMesh }
+
+    [DisallowMultipleComponent]
+    public sealed class AiNavigation : MonoBehaviour
+    {
+        public int AgentTypeId;
+        public float RepathInterval = .4f, StuckSeconds = 1.5f;
+        public AiNavigationStatus Status { get; private set; }
+        public Vector3 Destination { get; private set; }
+        public NavMeshAgent Agent { get; private set; }
+        IAiActor actor;
+        Vector3 progressPosition;
+        float nextRequest, lastProgress;
+        int retries;
+        bool requested;
+        public void Bind(IAiActor value)
+        {
+            actor = value;
+            Agent = actor.Root.GetComponent<NavMeshAgent>();
+            if (!Agent) Agent = actor.Root.gameObject.AddComponent<NavMeshAgent>();
+            Agent.updatePosition = Agent.updateRotation = Agent.updateUpAxis = false;
+            Agent.autoTraverseOffMeshLink = false;
+            Agent.agentTypeID = AgentTypeId;
+            Agent.radius = actor.Radius + .04f; Agent.height = actor.Height;
+            Agent.acceleration = 12; Agent.autoBraking = true; Agent.stoppingDistance = .35f;
+            Agent.avoidancePriority = 35 + Mathf.Abs(GetInstanceID() % 30);
+            Status = AiNavigationStatus.Idle; requested = false;
+        }
+        public bool MoveTo(Vector3 destination, float now, float stopDistance = .35f)
+        {
+            if (!Ready()) { Status = AiNavigationStatus.OffNavMesh; return false; }
+            if (requested && (destination - Destination).sqrMagnitude < .25f &&
+                (Status == AiNavigationStatus.Moving || Status == AiNavigationStatus.Pending || Status == AiNavigationStatus.Arrived)) return true;
+            if (requested && now < nextRequest) return true;
+            var filter = new NavMeshQueryFilter { agentTypeID = AgentTypeId, areaMask = Agent.areaMask };
+            if (!NavMesh.SamplePosition(destination, out var hit, Mathf.Max(1, actor.Height), filter) ||
+                Mathf.Abs(hit.position.y - destination.y) > actor.Height)
+            { Stop(); Status = AiNavigationStatus.Unreachable; return false; }
+            Destination = hit.position; Agent.stoppingDistance = stopDistance; Agent.isStopped = false;
+            if (!Agent.SetDestination(Destination)) { Stop(); Status = AiNavigationStatus.Unreachable; return false; }
+            requested = true; nextRequest = now + RepathInterval; lastProgress = now;
+            progressPosition = actor.Position; retries = 0; Status = AiNavigationStatus.Pending; return true;
+        }
+        bool Ready()
+        {
+            if (actor == null || !actor.Available || !actor.Alive || !Agent) return false;
+            if (!Agent.enabled) Agent.enabled = true;
+            return Agent.isOnNavMesh;
+        }
+        public Vector3 Steering(float now, bool run, bool crouch)
+        {
+            if (!requested) return Vector3.zero;
+            if (!Ready()) { Status = AiNavigationStatus.OffNavMesh; return Vector3.zero; }
+            Agent.radius = actor.Radius + .04f; Agent.height = actor.Height;
+            Agent.speed = Mathf.Max(.05f, actor.Speed(run, crouch));
+            if (Agent.pathPending) { Status = AiNavigationStatus.Pending; return Vector3.zero; }
+            if (!Agent.hasPath || Agent.pathStatus != NavMeshPathStatus.PathComplete)
+            { var status = Agent.hasPath ? AiNavigationStatus.Partial : AiNavigationStatus.Unreachable; Stop(); Status = status; return Vector3.zero; }
+            // The prototype has continuous walkable surfaces; unsupported links fail explicitly.
+            if (Agent.isOnOffMeshLink) { Stop(); Status = AiNavigationStatus.Unreachable; return Vector3.zero; }
+            float distance = Vector3.ProjectOnPlane(Destination - actor.Position, Vector3.up).magnitude;
+            if (Agent.remainingDistance <= Agent.stoppingDistance + .08f && distance <= Agent.stoppingDistance + .15f && Mathf.Abs(Destination.y - actor.Position.y) < .5f)
+            { Agent.isStopped = true; Status = AiNavigationStatus.Arrived; return Vector3.zero; }
+            if (Vector3.ProjectOnPlane(actor.Position - progressPosition, Vector3.up).sqrMagnitude > .0225f)
+            { progressPosition = actor.Position; lastProgress = now; retries = 0; }
+            else if (now - lastProgress > StuckSeconds)
+            {
+                lastProgress = now;
+                if (++retries > 2) { Stop(); Status = AiNavigationStatus.Stuck; return Vector3.zero; }
+                Agent.SetDestination(Destination); Status = AiNavigationStatus.Pending; return Vector3.zero;
+            }
+            Status = AiNavigationStatus.Moving;
+            return Vector3.ClampMagnitude(Vector3.ProjectOnPlane(Agent.desiredVelocity, Vector3.up) / Agent.speed, 1);
+        }
+        public void Stop()
+        {
+            requested = false; Status = AiNavigationStatus.Idle;
+            if (Agent && Agent.enabled && Agent.isOnNavMesh) { Agent.isStopped = true; Agent.ResetPath(); }
+        }
+        public void Suspend() { Stop(); if (Agent) Agent.enabled = false; }
+        void LateUpdate()
+        {
+            if (actor != null && actor.Available && Agent && Agent.enabled && Agent.isOnNavMesh) Agent.nextPosition = actor.Position;
+        }
+        void OnDisable() { Suspend(); }
+        public bool CanReach(Vector3 position)
+        {
+            if (!Ready()) return false;
+            var path = new NavMeshPath();
+            return Agent.CalculatePath(position, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
+    }
+}

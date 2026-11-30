@@ -16,7 +16,7 @@ namespace Kocp.ProceduralAnimation.Tests
         ProceduralAnimator animation;
         [SetUp] public void Setup()
         {
-            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab"));
+            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
             animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
             animation.Initialize(new Ground());
         }

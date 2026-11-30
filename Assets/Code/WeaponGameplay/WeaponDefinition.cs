@@ -39,9 +39,9 @@ namespace Kocp.WeaponGameplay
                !float.IsFinite(pelletSpacingDegrees)||pelletSpacingDegrees<0||(pellets-1)*pelletSpacingDegrees>180||
                !float.IsFinite(suppressionEfficiency)||suppressionEfficiency<0||suppressionEfficiency>1)
                 throw new InvalidOperationException("Invalid gunplay values: "+id);
-            if(!binding||binding.profile!=animationProfile||!binding.AimFrame||!binding.Muzzle||!binding.PrimaryGrip||!binding.SupportGrip||!binding.StockContact||!visualPrefab.GetComponent<Kocp.ProceduralAnimation.WeaponRig>())throw new InvalidOperationException("Missing weapon bindings: "+id);
+            if(!binding||binding.profile!=animationProfile||!binding.AimFrame||!binding.Muzzle||!binding.PrimaryGrip||!binding.SupportGrip||!binding.StockContact)throw new InvalidOperationException("Missing weapon bindings: "+id);
             if(visualPrefab.transform.localScale!=Vector3.one)throw new InvalidOperationException("Weapon must use metre scale: "+id);
-            if(animationProfile.poses==null||new[]{"LowReady","Aim","Sprint","Reload"}.Any(n=>animationProfile.poses.Count(p=>p!=null&&p.name==n)!=1))throw new InvalidOperationException("Four unique weapon poses required: "+id);
+            if(animationProfile.poses==null||animationProfile.poses.Length!=3||new[]{"Aim","Sprint","Reload"}.Any(n=>animationProfile.poses.Count(p=>p!=null&&p.name==n)!=1))throw new InvalidOperationException("Aim, Sprint and Reload poses are required: "+id);
             if(animationProfile.reloadStages==null||animationProfile.reloadStages.Length==0||animationProfile.reloadStages.Any(s=>s==null||!float.IsFinite(s.seconds)||s.seconds<.01f||!float.IsFinite(s.eventTimeNormalized)||s.eventTimeNormalized<0||s.eventTimeNormalized>1||(s.hand!="Primary"&&s.hand!="Support")))throw new InvalidOperationException("Invalid reload stages: "+id);
             switch(animationProfile.feedStyle)
             {

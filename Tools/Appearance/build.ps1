@@ -11,26 +11,10 @@ $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskStage = [IO.Path]::GetFullPath((Join-Path $taskRoot $Stage))
 if (-not $taskStage.StartsWith($taskRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Stage must be inside the workspace.' }
 New-Item -ItemType Directory -Force -Path $taskStage,"$taskRoot/Logs" | Out-Null
-foreach ($folder in @('Assets','Packages','ProjectSettings')) {
-    & robocopy "$taskRoot/$folder" "$taskStage/$folder" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "Could not stage $folder." }
-}
+. (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')
+Sync-UnityProjectStage -WorkspaceRoot $taskRoot -StageRoot $taskStage
 New-Item -ItemType Directory -Force -Path "$taskStage/Tools/PixelMaterials" | Out-Null
 Copy-Item -LiteralPath "$taskRoot/Tools/PixelMaterials/materials.json" -Destination "$taskStage/Tools/PixelMaterials/materials.json" -Force
-# Local file dependencies are relative to Packages/manifest.json. The isolated
-# project must refer to the same package, not a different path under Temp.
-$taskManifestPath = Join-Path $taskStage 'Packages/manifest.json'
-$taskManifest = Get-Content -LiteralPath $taskManifestPath -Raw | ConvertFrom-Json
-foreach ($dependency in $taskManifest.dependencies.PSObject.Properties) {
-    $value = [string]$dependency.Value
-    if (-not $value.StartsWith('file:')) { continue }
-    $localPath = $value.Substring(5)
-    if ([IO.Path]::IsPathRooted($localPath)) { continue }
-    $resolved = [IO.Path]::GetFullPath((Join-Path "$taskRoot/Packages" $localPath))
-    if (-not (Test-Path -LiteralPath $resolved)) { throw "Local package dependency is missing: $($dependency.Name)" }
-    $dependency.Value = 'file:' + $resolved.Replace('\','/')
-}
-[IO.File]::WriteAllText($taskManifestPath, ($taskManifest | ConvertTo-Json -Depth 50) + [Environment]::NewLine)
 $taskLog = "$taskRoot/Logs/AppearanceBuild.log"
 $taskMethod = if ($RebuildWeapons) { 'Kocp.Weapons.Editor.WeaponGameBuilder.BuildBatch' } else { 'Kocp.Appearance.Editor.AppearanceBuilder.BuildBatch' }
 $taskMarker = if ($RebuildWeapons) { 'WEAPON_INTERACTION_DEMO_OK' } else { 'APPEARANCE_BUILD_OK' }
@@ -54,7 +38,7 @@ if ($CaptureRuntimePreview) {
 if ($CopyBack) {
     $taskPublish = @('Assets/Art/Characters/Appearance','Assets/Game/Appearance','Assets/Game/WeaponInteractionDemo',
         'Assets/Scenes/CharacterDemo.unity','Assets/Scenes/AppearanceWardrobe.unity','Assets/Scenes/WeaponsGameplay.unity','Assets/Scenes/WeaponInteractionDemo.unity',
-        'Assets/ProceduralAnimation/TacticalAnimation_Demo.unity','Assets/Art/PixelMaterials/Shaders','Assets/Art/PixelMaterials/Effects',
+        'Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity','Assets/Art/PixelMaterials/Shaders','Assets/Art/PixelMaterials/Effects',
         'Assets/Art/PixelMaterials/Materials/Character/M_Skin_Light.mat','Assets/Art/PixelMaterials/Materials/Character/M_Skin_Medium.mat','Assets/Art/PixelMaterials/Materials/Character/M_Skin_Dark.mat',
         'Assets/Settings/PC_Renderer.asset','Assets/Settings/Mobile_Renderer.asset','Assets/Art/PixelMaterials/BuildReport.json')
     if (Test-Path -LiteralPath "$taskStage/Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity") { $taskPublish += 'Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity' }

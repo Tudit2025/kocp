@@ -31,7 +31,7 @@ namespace Kocp.WeaponAssets
         public string id,displayName,dimensionSource,dimensionNote;
         public FeedStyle feedStyle;public float referenceLength;
         public WeaponPoseSetting[] poses;
-        public float aimingTorsoYaw=-30,maximumStockDistance=.25f;
+        public float aimingTorsoYaw=-30;
         [Range(0,1)] public float primaryHandCurl=.85f,supportHandCurl=.55f;
         public VisualRecoilSetting recoil=new VisualRecoilSetting();
         public ReloadStageSetting[] reloadStages;

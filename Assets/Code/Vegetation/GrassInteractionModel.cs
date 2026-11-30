@@ -58,16 +58,19 @@ namespace Kocp.Vegetation
                 if (!slot.Requested && slot.Weight < .001f) slot = default;
             }
         }
-        public void WriteGpuData(Vector4[] positions, Vector4[] motions)
+        public int WriteGpuData(Vector4[] positions, Vector4[] motions)
         {
             if (positions == null || motions == null || positions.Length < Capacity || motions.Length < Capacity)
                 throw new ArgumentException($"Provide at least {Capacity} output entries.");
+            int lastUsed = 0;
             for (int i = 0; i < Capacity; i++)
             {
                 Slot slot = slots[i];
+                if (slot.Used) lastUsed = i + 1;
                 positions[i] = slot.Used ? new Vector4(slot.State.Position.x, slot.State.Position.y, slot.State.Position.z, slot.State.Radius) : Vector4.zero;
                 motions[i] = slot.Used ? new Vector4(slot.State.Velocity.x, slot.State.Velocity.z, slot.Weight, slot.State.HeightTolerance) : Vector4.zero;
             }
+            return lastUsed;
         }
         public void Clear() => Array.Clear(slots, 0, slots.Length);
     }

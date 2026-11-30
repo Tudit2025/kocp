@@ -1,7 +1,20 @@
 {
   "name": "Kocp.Appearance.Tests",
-  "references": ["Kocp.Appearance", "Kocp.Appearance.Samples", "Kocp.ProceduralAnimation", "Kocp.ProceduralAnimation.Samples", "Kocp.WeaponGameplay", "Kocp.WeaponGameplay.Samples"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "Kocp.Appearance",
+    "Kocp.Appearance.Samples",
+    "Kocp.ProceduralAnimation",
+    "Kocp.WeaponGameplay",
+    "Kocp.WeaponGameplay.Samples",
+    "Kocp.WeaponGameplay.Characters",
+    "Kocp.PlayerControl",
+    "Kocp.CharacterMotion"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false
 }

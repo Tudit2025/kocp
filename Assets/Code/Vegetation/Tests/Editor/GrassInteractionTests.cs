@@ -103,6 +103,9 @@ namespace Kocp.Vegetation.Tests
                 Assert.AreSame(ra.sharedMaterial, rb.sharedMaterial);
                 Vector4[] uploaded = controller.RuntimeMaterial.GetVectorArray("_GrassActors");
                 Assert.AreEqual(64, uploaded.Length); Assert.AreEqual(.63f, uploaded[63].x, 1e-5f);
+                Assert.AreEqual(64, controller.RuntimeMaterial.GetInt("_GrassActorCount"));
+                controller.RemoveInteractor(63); controller.Tick(2);
+                Assert.AreEqual(0,controller.RuntimeMaterial.GetInt("_GrassActorCount"), "Expired actors must stop shader interaction scans");
                 Assert.IsTrue(controller.RuntimeMaterial.SetPass(0), "Dynamic grass forward shader must compile with 64 slots.");
                 Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader));
                 Assert.IsFalse(controller.SetWind(new GrassWindState { Amplitude = float.NaN }));

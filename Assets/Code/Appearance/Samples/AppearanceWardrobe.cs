@@ -1,11 +1,11 @@
+using Kocp.PlayerControl;
+using Kocp.CharacterMotion;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Kocp.ProceduralAnimation;
-using Kocp.ProceduralAnimation.Samples;
 using Kocp.WeaponGameplay;
-using Kocp.WeaponGameplay.Samples;
 
 namespace Kocp.Appearance.Samples
 {

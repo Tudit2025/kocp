@@ -69,7 +69,7 @@ Prototype02 提供整体手指弯曲与拇指内收，不提供逐指控制；�
 
 ## 6. 当前项目的实现与验收
 
-上述三组配置统一序列化于 `WeaponAssetProfile`，标记和活动件由 `WeaponAssetBinding` 引用。`WeaponPoseDriver` 消费抵肩、奔跑、换弹姿态、肘方向、阶段手角色、路径、权重和机构行程。原 `LowReady` 数据保留供其他姿态策略使用，当前战术控制器的默认准备姿态为抵肩。`WeaponReloadSession` 消费事件并保证每阶段至多提交一次；`GameWeaponController` 持有弹药、开火权限及切枪状态。
+上述三组配置统一序列化于 `WeaponAssetProfile`，标记和活动件由 `WeaponAssetBinding` 引用。`WeaponPoseDriver` 消费抵肩、奔跑、换弹姿态、肘方向、阶段手角色、路径、权重和机构行程。当前战术控制器的默认准备姿态为抵肩，未使用的 `LowReady` 配置已移除。手动循环读取 `CycleAction` 阶段的手角色和目标，不按武器 ID 特判。`WeaponReloadSession` 消费事件并保证每阶段至多提交一次；每个角色的 `WeaponState` 持有弹药，`GameWeaponController` 负责开火权限及切枪装配。
 
 `IWeaponPoseModifier` 明确外部武器所有权，接入后跳过内置武器求解。控制器先调用 `PrepareBody` 准备持枪转体，再求解头颈和手臂，调用 `ModifyPose` 生成武器目标，最后应用互动手覆盖并执行一次 IK/骨骼输出。更换武器使用 `SetWeapon` 更新握点，不重置步态。米制武器设置 `WeaponRig.MatchCharacterSize=false`，保留原始尺寸。
 

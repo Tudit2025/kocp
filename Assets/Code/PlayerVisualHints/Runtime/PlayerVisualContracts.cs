@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace Kocp.PlayerVisualHints
+{
+    /// <summary>Presentation data only. Never writes back to gameplay health or armor.</summary>
+    public readonly struct PlayerVitals
+    {
+        public readonly float Health, MaximumHealth, HeadArmor, TorsoArmor;
+        public float HealthFraction => MaximumHealth > 0 ? Health / MaximumHealth : 0;
+
+        public PlayerVitals(float health, float maximumHealth, float headArmor = 0, float torsoArmor = 0)
+        {
+            MaximumHealth = NonNegative(maximumHealth);
+            Health = Mathf.Min(NonNegative(health), MaximumHealth);
+            HeadArmor = NonNegative(headArmor);
+            TorsoArmor = NonNegative(torsoArmor);
+        }
+
+        static float NonNegative(float value) => float.IsFinite(value) ? Mathf.Max(0, value) : 0;
+    }
+
+    /// <summary>Feet position is world space; vitals are optional (a marker needs no combat system).</summary>
+    public readonly struct PlayerVisualState
+    {
+        public readonly Vector3 FeetPosition;
+        public readonly Vector3 Forward;
+        public readonly bool IsSelected;
+        public readonly PlayerVitals? Vitals;
+        public readonly PlayerThrowPreviewState? ThrowPreview;
+
+        public PlayerVisualState(Vector3 feetPosition, bool isSelected = true, PlayerVitals? vitals = null,
+            Vector3? forward = null, PlayerThrowPreviewState? throwPreview = null)
+        { FeetPosition = feetPosition; Forward = forward ?? Vector3.forward; IsSelected = isSelected; Vitals = vitals; ThrowPreview = throwPreview; }
+
+        public bool IsValid => Finite(FeetPosition) && Finite(Forward);
+        static bool Finite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
+    }
+
+    public interface IPlayerVisualStateSource
+    {
+        // False means no current actor. Death is still valid data (health = 0).
+        bool TryGetVisualState(out PlayerVisualState state);
+    }
+
+    public interface IPlayerVisualHint
+    {
+        void Present(PlayerVisualState state);
+        void Hide();
+    }
+}

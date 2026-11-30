@@ -191,10 +191,12 @@ namespace Kocp.Weapons.Editor
             if(i.id=="hkt")moving.Add(new WeaponMovingPart{role="Foregrip",part=Part("Foregrip"),handle=binding.SupportGrip,localAxis=Vector3.right,visualTravel=85,angular=true});
             binding.ActionHandles=handles.ToArray();binding.movingParts=moving.ToArray();
             WeaponAssetProfile profile=AssetDatabase.LoadAssetAtPath<WeaponAssetProfile>(path);
-            if(!profile){profile=ScriptableObject.CreateInstance<WeaponAssetProfile>();AssetDatabase.CreateAsset(profile,path);}
+            bool newProfile=!profile;
+            if(newProfile){profile=ScriptableObject.CreateInstance<WeaponAssetProfile>();AssetDatabase.CreateAsset(profile,path);}
             profile.id=i.id;profile.displayName=i.name;profile.referenceLength=i.length;profile.dimensionSource=i.source;profile.dimensionNote=i.dimensionNote;profile.feedStyle=(FeedStyle)Enum.Parse(typeof(FeedStyle),i.feed);
+            if(newProfile)
+            {
             profile.poses=new[]{
-                new WeaponPoseSetting{name="LowReady",offset=new Vector3(-.12f,-.04f,.25f),euler=new Vector3(23,0,0)},
                 new WeaponPoseSetting{name="Aim",offset=new Vector3(-.12f,.02f,.25f),euler=Vector3.zero,transitionSeconds=.16f},
                 new WeaponPoseSetting{name="Sprint",offset=new Vector3(-.10f,-.07f,.15f),euler=new Vector3(55,-15,-15),supportWeight=.85f,transitionSeconds=.28f},
                 new WeaponPoseSetting{name="Reload",offset=new Vector3(-.06f,.10f,.23f),euler=new Vector3(-15,10,-25),supportWeight=0,transitionSeconds=.20f}};
@@ -212,6 +214,7 @@ namespace Kocp.Weapons.Editor
             {Stage("OpenCover","CoverHandle",.35f,"OpenCover");Stage("FetchBeltFromEquipment","Character.Equipment.AmmunitionSource",.55f,"RequestBelt");Stage("SeatBelt","FeedTray",.65f,"SeatBelt");Stage("CloseCover","CoverHandle",.35f,"CloseCover");Stage("OperateAction","ActionHandle",.30f,"CycleAction");}
             Stage("Regrip","SupportGrip",.25f,"",1);Stage("Recover","SupportGrip",.20f,"ReloadVisualComplete",1);profile.reloadStages=stages.ToArray();
             if(i.id=="sscm")foreach(var stage in profile.reloadStages)if(stage.eventName=="CycleAction"){stage.hand="Primary";stage.supportWeight=1;}
+            }
             EditorUtility.SetDirty(profile);binding.profile=profile;
             var legacy=root.AddComponent<WeaponRig>();legacy.MatchCharacterSize=false;legacy.RightGrip=binding.PrimaryGrip;legacy.LeftGrip=binding.SupportGrip;legacy.Muzzle=binding.Muzzle;legacy.Visual=visual;
         }
@@ -251,7 +254,7 @@ namespace Kocp.Weapons.Editor
             if(e.lengthError>.003f)throw new Exception(item.id+" overall length error "+e.lengthError);
             e.meshCount=filters.Length;e.colliders=root.GetComponentsInChildren<Collider>().Length;e.markers=root.GetComponentsInChildren<Transform>().Count(t=>t.name.EndsWith("Grip")||t.name.EndsWith("Handle")||t.name.EndsWith("Socket")||t.name=="AimFrame"||t.name=="Muzzle"||t.name=="StockContact"||t.name=="FeedTray"||t.name=="LoadingPort");
             e.parts=Enumerable.Range(0,root.transform.Find("Visual").childCount).Select(j=>root.transform.Find("Visual").GetChild(j).name).Where(n=>n!="Body").ToArray();
-            if(binding.profile.poses.Length!=4||binding.profile.reloadStages.Length<7)throw new Exception("Incomplete animation profile");
+            if(binding.profile.poses.Length!=3||binding.profile.reloadStages.Length<7)throw new Exception("Incomplete animation profile");
         }
         static Camera Studio()
         {

@@ -1,3 +1,4 @@
+using Kocp.Combat;
 using UnityEngine;
 using Kocp.ProceduralAnimation;
 

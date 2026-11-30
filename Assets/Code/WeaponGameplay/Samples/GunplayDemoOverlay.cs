@@ -1,5 +1,9 @@
+using Kocp.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Kocp.PlayerVisualHints;
+using Kocp.PlayerVisualHints.Combat;
+using Kocp.PlayerVisualHints.Vision;
 
 namespace Kocp.WeaponGameplay.Samples
 {
@@ -11,6 +15,32 @@ namespace Kocp.WeaponGameplay.Samples
         public bool ShowZones=true;
         GUIStyle label,small,panel,button;
         Font font;
+        public PlayerVisualHintSystem VisualHints { get; private set; }
+        CombatPlayerVisualSource visualSource;
+        PlayerHealthHint healthHint;
+        ScreenSpaceVisionHint visionHint;
+        void Start()
+        {
+            var root=new GameObject("Player Visual Hints");root.transform.SetParent(transform,false);
+            visualSource=root.AddComponent<CombatPlayerVisualSource>();
+            VisualHints=root.AddComponent<PlayerVisualHintSystem>();VisualHints.Bind(visualSource);
+            healthHint=root.AddComponent<PlayerHealthHint>();healthHint.AutomaticDraw=false;
+            VisualHints.Register(healthHint);
+            visionHint=root.AddComponent<ScreenSpaceVisionHint>();VisualHints.Register(visionHint);
+        }
+        void LateUpdate()
+        {
+            if(!VisualHints)return;
+            var weapon=Demo&&Demo.Player?Demo.Observed:null;
+            visualSource.Actor=weapon?weapon.transform:null;
+            visualSource.Combatant=weapon?weapon.Combatant:null;
+            visualSource.IsSelected=Demo&&Demo.View==0;
+            visionHint.ViewCamera=Demo?Demo.Camera:null;
+            visionHint.IgnoreRoot=weapon?weapon.transform:null;
+            VisualHints.Visible=Demo&&Demo.isActiveAndEnabled&&Demo.ShowInterface&&weapon&&weapon.State!=null;
+        }
+        void OnEnable(){if(VisualHints)VisualHints.enabled=true;}
+        void OnDisable(){if(VisualHints)VisualHints.enabled=false;}
         static readonly string[] zoneNames={"头","胸","腹","下身"};
         public void ResetCombat()
         {
@@ -41,8 +71,7 @@ namespace Kocp.WeaponGameplay.Samples
             GUI.Box(new Rect(side,454,334,235),GUIContent.none,panel);
             GUI.Label(new Rect(side+14,464,306,24),"AA 概率命中 · 原型参数 v0.2",label);
             GUI.Label(new Rect(side+14,494,306,58),$"准确度 {weapon.CurrentAccuracy:F2}  /  基础 {state.Definition.baseAccuracy:F2}\n扩散损失 {state.Bloom:F2}   后坐偏移 {state.RecoilOffset.magnitude:F2} m\n自身压制系数 {weapon.ShooterSuppression:F2}（最低 0.30）",small);
-            var self=weapon.Combatant;
-            if(self)GUI.Label(new Rect(side+14,556,306,38),$"生命 {self.Health:F0}   头甲 {self.HeadArmor:F0}   躯干甲 {self.TorsoArmor:F0}",small);
+            if(healthHint)healthHint.Draw(new Rect(side+14,556,306,38),small);
             string result=shot==null?"等待射击":shot.Blocked?"枪口被掩体阻挡":$"本发 {shot.Hits}/{shot.Pellets.Length} 命中 · 候选 {shot.Threats.Count}\n生命伤害 {shot.HealthDamage:F1} · 护甲损失 {shot.ArmorDamage:F1}";
             if(shot!=null&&shot.Hits>0)
             {
@@ -109,6 +138,6 @@ namespace Kocp.WeaponGameplay.Samples
             Vector3 right=Vector3.Cross(normal,Vector3.up).normalized;if(right.sqrMagnitude<.1f)right=Vector3.right;
             for(int i=0;i<16;i++)Mark(centre+Quaternion.AngleAxis(i*22.5f,normal)*right*radius,"·",new Color(1,.8f,.3f,.55f),scale,height);
         }
-        void OnDestroy(){if(font)Destroy(font);}
+        void OnDestroy(){if(font)Destroy(font);if(VisualHints)Destroy(VisualHints.gameObject);}
     }
 }

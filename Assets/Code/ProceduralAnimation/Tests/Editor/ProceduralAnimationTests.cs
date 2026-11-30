@@ -110,7 +110,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [Test]
         public void CurrentRigBakesFiniteMeshAndSettlesIntoKneelingCrouch()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab");
             Assert.That(prefab, Is.Not.Null, "Build the tactical demo first.");
             GameObject actor = Object.Instantiate(prefab); Mesh mesh = new Mesh();
             try
@@ -135,7 +135,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [Test]
         public void BindingWorksAfterRenamingAndUniformScalingWithoutPoseAccumulation()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab");
             var actor = Object.Instantiate(prefab);
             try
             {
@@ -157,7 +157,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TestCase(1.25f, 0f, 0f)] [TestCase(2.8f, 1f, 0f)] [TestCase(.65f, 0f, 1f)]
         public void LocomotionFootTargetsRemainReachableAcrossFullCycles(float speed, float sprint, float crouch)
         {
-            GameObject actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab"));
+            GameObject actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
             try
             {
                 var animation = actor.GetComponent<ProceduralAnimator>(); animation.Initialize(new Ground());

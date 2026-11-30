@@ -65,11 +65,7 @@ namespace Kocp.ProceduralAnimation
         {
             BoundBone hand = rig[handId], lower = rig[midId];
             Transform wrist = hand.Transform, forearm = lower.Transform;
-            Vector3 bindDirection = (hand.ModelPosition - lower.ModelPosition).normalized;
-            Vector3 bindNormal = Vector3.ProjectOnPlane(Vector3.up, bindDirection);
-            if (bindNormal.sqrMagnitude < .001f) bindNormal = Vector3.ProjectOnPlane(Vector3.forward, bindDirection);
-            Quaternion bindFrame = Quaternion.LookRotation(bindDirection, bindNormal);
-            Quaternion calibration = Quaternion.Inverse(bindFrame) * hand.ModelRotation;
+            Quaternion calibration = rig.HandCalibration(handId == BoneId.LeftHand ? HandSide.Left : HandSide.Right);
             Quaternion natural = forearm.rotation * hand.LocalRotation * Quaternion.Inverse(calibration);
             Vector3 axis = (wrist.position - forearm.position).normalized;
             Vector3 forward = Vector3.RotateTowards(axis, grip * Vector3.forward, 65 * Mathf.Deg2Rad, 0);

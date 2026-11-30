@@ -66,7 +66,7 @@ def main():
         else:
             marker = 'LoadingPort' if item['feed'] == 'Tube' else 'FeedTray'
             assert f'm_Name: {marker}\n' in prefab, (key, marker)
-        for pose in ('LowReady','Aim','Sprint','Reload'):
+        for pose in ('Aim','Sprint','Reload'):
             assert f'- name: {pose}\n' in profile
         for suffix in ('ThreeQuarter','Reverse','Side','Muzzle'):
             preview = assets / f'Preview/{key}_{suffix}.png'

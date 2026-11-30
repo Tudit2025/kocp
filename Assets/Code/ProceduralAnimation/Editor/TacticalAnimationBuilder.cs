@@ -1,3 +1,4 @@
+using Kocp.CharacterMotion;
 using System;
 using System.IO;
 using Kocp.ProceduralAnimation.Samples;
@@ -10,9 +11,11 @@ namespace Kocp.ProceduralAnimation.Editor
 {
     public static class TacticalAnimationBuilder
     {
-        public const string Output = "Assets/ProceduralAnimation";
-        public const string CharacterPath = Output + "/Prototype02_Tactical.prefab";
-        public const string DemoPath = Output + "/TacticalAnimation_Demo.unity";
+        public const string Output = "Assets/Game/ProceduralAnimation";
+        public const string CharacterPath = Output + "/Prefabs/Prototype02_Tactical.prefab";
+        public const string DemoPath = Output + "/Preview/TacticalAnimation_Demo.unity";
+        const string Profiles = Output + "/Profiles";
+        const string Materials = Output + "/Materials";
         const string Source = "Assets/Art/Characters/Prototype02/Prototype02.prefab";
 
         public static void BuildBatch()
@@ -23,12 +26,14 @@ namespace Kocp.ProceduralAnimation.Editor
         [MenuItem("Tools/KOCP/Animation/Build Tactical Animation Demo")]
         public static void Build()
         {
-            Directory.CreateDirectory(Output); AssetDatabase.Refresh();
+            foreach (string folder in new[] { Profiles, Materials, Output + "/Prefabs", Output + "/Preview" })
+                Directory.CreateDirectory(folder);
+            AssetDatabase.Refresh();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,
                 Application.isBatchMode ? NewSceneMode.Single : NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
-            var profile = AssetDatabase.LoadAssetAtPath<AnimationProfile>(Output + "/TacticalProfile.asset");
-            if (!profile) { profile = ScriptableObject.CreateInstance<AnimationProfile>(); AssetDatabase.CreateAsset(profile, Output + "/TacticalProfile.asset"); }
+            var profile = AssetDatabase.LoadAssetAtPath<AnimationProfile>(Profiles + "/TacticalProfile.asset");
+            if (!profile) { profile = ScriptableObject.CreateInstance<AnimationProfile>(); AssetDatabase.CreateAsset(profile, Profiles + "/TacticalProfile.asset"); }
             if (profile.Settings.Details == null) profile.Settings.Details = new DetailSettings();
             EditorUtility.SetDirty(profile);
             InteractionProfile press = Interaction("Press", new Vector3(0, .04f, -.04f), new Vector3(0, 0, .025f));
@@ -108,14 +113,14 @@ namespace Kocp.ProceduralAnimation.Editor
         }
         static Material Material(string name, Color color)
         {
-            string path = Output + "/M_" + name + ".mat";
+            string path = Materials + "/M_" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, path); }
             material.SetColor("_BaseColor", color); material.SetFloat("_Smoothness", .25f); EditorUtility.SetDirty(material); return material;
         }
         static InteractionProfile Interaction(string name, Vector3 approach, Vector3 contact)
         {
-            string path = Output + "/Interaction_" + name + ".asset";
+            string path = Profiles + "/Interaction_" + name + ".asset";
             var profile = AssetDatabase.LoadAssetAtPath<InteractionProfile>(path);
             if (!profile)
             {

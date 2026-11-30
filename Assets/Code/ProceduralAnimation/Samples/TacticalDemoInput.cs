@@ -1,3 +1,4 @@
+using Kocp.CharacterMotion;
 using UnityEngine;
 using UnityEngine.InputSystem;
 

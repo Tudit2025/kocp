@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace Kocp.ProceduralAnimation
 {
+    public readonly struct ThrowRelease
+    {
+        public readonly HandSide Hand;
+        public readonly Pose Pose;
+        public readonly Vector3 Direction, Velocity;
+        public ThrowRelease(HandSide hand, Pose pose, Vector3 direction, Vector3 velocity)
+        { Hand = hand; Pose = pose; Direction = direction; Velocity = velocity; }
+    }
     /// <summary>Unity lifecycle adapter. Feed it from a source component or SetInput; it never moves the actor.</summary>
     [DefaultExecutionOrder(1000)]
     public sealed class ProceduralAnimator : MonoBehaviour
@@ -21,9 +29,15 @@ namespace Kocp.ProceduralAnimation
         ProceduralAnimationController controller;
         ICharacterPoseSink sink;
         AnimationInput input;
-        bool animatorWasEnabled, ownsPose;
+        bool animatorWasEnabled, ownsPose, hasPose;
         public ProceduralAnimationController Controller { get { Initialize(); return controller; } }
         public CharacterPose CurrentPose => controller?.CurrentPose;
+        public AnimationInput LastInput { get; private set; }
+        public bool PhysicsOwnsPose { get; private set; }
+        public bool ThrowActive => controller != null && controller.ThrowActive;
+        public ThrowPhase ThrowPhase => controller != null ? controller.ThrowPhase : ThrowPhase.None;
+        public event Action<ThrowRelease> ThrowReleased;
+        public event Action<bool> ThrowFinished;
         public event Action InteractionContact;
         public event Action InteractionCompleted;
         public event Action Fired;
@@ -69,31 +83,70 @@ namespace Kocp.ProceduralAnimation
         }
         public CharacterPose Evaluate(AnimationInput value, float dt)
         {
+            if (PhysicsOwnsPose) return CurrentPose;
             Initialize();
+            LastInput = value;
             var modifier = PoseModifier && PoseModifier.isActiveAndEnabled ? PoseModifier as ICharacterPoseModifier : null;
             CharacterPose pose = controller.Evaluate(Rig.Frame, value, dt, modifier);
             sink.ApplyPose(Rig.Frame, pose);
+            hasPose = true;
+            if (controller.ConsumeThrowRelease(out var action))
+                ThrowReleased?.Invoke(new ThrowRelease(action.Hand, ReadThrowPose(action.Hand), action.Direction, value.Velocity));
+            DispatchThrowFinished();
             return pose;
         }
         void LateUpdate()
         {
-            if (!AutomaticEvaluation) return;
+            if (!AutomaticEvaluation || PhysicsOwnsPose) return;
             Evaluate(StateSource is IAnimationStateSource source ? source.ReadAnimationState() : input, Time.deltaTime);
         }
-        public void Fire(float strength = 1) { Controller.Fire(strength); Fired?.Invoke(); }
-        public void Fire(RecoilImpulse impulse) { Controller.Fire(impulse); Fired?.Invoke(); }
-        public void Hit(Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) => Controller.Hit(Rig.Frame, direction, strength, region);
-        public bool BeginInteraction(InteractionRequest request) => Controller.BeginInteraction(request, Rig.Frame);
+        public void Fire(float strength = 1) { if (PhysicsOwnsPose) return; Controller.Fire(strength); Fired?.Invoke(); }
+        public void Fire(RecoilImpulse impulse) { if (PhysicsOwnsPose) return; Controller.Fire(impulse); Fired?.Invoke(); }
+        public void Hit(Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) { if (!PhysicsOwnsPose) Controller.Hit(Rig.Frame, direction, strength, region); }
+        public bool BeginInteraction(InteractionRequest request) => !PhysicsOwnsPose && Controller.BeginInteraction(request, Rig.Frame);
         public void UpdateInteractionTarget(Pose target) => Controller.UpdateInteractionTarget(target);
         public void CancelInteraction() => Controller.CancelInteraction();
-        public void ResetSimulation() { Controller.Reset(); sink.RestorePose(); }
+        public bool BeginThrow(ThrowRequest request)
+        {
+            if (!isActiveAndEnabled || PhysicsOwnsPose || ThrowActive) return false;
+            if (PoseModifier && PoseModifier.isActiveAndEnabled && PoseModifier is IUpperBodyActionGate gate && !gate.CanBeginUpperBodyAction) return false;
+            Initialize();
+            if (!hasPose) Evaluate(input,0);
+            return controller.BeginThrow(request);
+        }
+        public Pose ReadThrowPose(HandSide hand)
+        {
+            Pose value = Rig.ReadHandPose(hand);
+            value.position += value.rotation * (Controller.ThrowPalmOffset * Rig.Frame.Scale);
+            return value;
+        }
+        public void CancelThrow(bool immediate = false)
+        {
+            if (controller == null) return;
+            controller.CancelThrow(immediate); if (immediate) DispatchThrowFinished();
+        }
+        void DispatchThrowFinished() { if (controller != null && controller.ConsumeThrowFinished(out bool cancelled)) ThrowFinished?.Invoke(cancelled); }
+        public void ResetSimulation() { if (PhysicsOwnsPose) return; CancelThrow(true); Controller.Reset(); sink.RestorePose(); hasPose = false; }
+        // Physics takes the current pose as-is; disabling this component normally restores the bind pose.
+        public void SetPhysicsOwnership(bool value)
+        {
+            if (PhysicsOwnsPose == value) return;
+            if (value) { Initialize(); PhysicsOwnsPose = true; CancelThrow(true); controller.CancelInteraction(); }
+            else
+            {
+                PhysicsOwnsPose = false;
+                ResetSimulation();
+                if (!isActiveAndEnabled) OnDisable();
+            }
+        }
         void OnDisable()
         {
-            if (!ownsPose) return;
+            if (!ownsPose || PhysicsOwnsPose) return;
+            CancelThrow(true);
             sink.RestorePose();
             if (Rig.Animator) Rig.Animator.enabled = animatorWasEnabled;
             if (Weapon && Weapon.Visual) Weapon.Visual.SetActive(false);
-            controller = null; sink = null; ownsPose = false;
+            controller = null; sink = null; ownsPose = hasPose = false;
         }
     }
 }

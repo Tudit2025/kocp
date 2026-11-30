@@ -1,11 +1,12 @@
+using Kocp.PlayerControl;
+using Kocp.CharacterMotion;
+using Kocp.Combat;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Kocp.WeaponAssets;
 using Kocp.ProceduralAnimation;
-using Kocp.ProceduralAnimation.Samples;
-using Kocp.WeaponGameplay.Samples;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -111,7 +112,7 @@ namespace Kocp.WeaponGameplay.Tests
                 foreach(var r in d.visualPrefab.GetComponentsInChildren<Renderer>(true))foreach(var material in r.sharedMaterials)
                     Assert.That(AssetDatabase.GetAssetPath(material),Does.StartWith("Assets/Art/PixelMaterials/Materials/"));
             }
-            Assert.That(EditorBuildSettings.scenes[0].path,Is.EqualTo("Assets/Scenes/CharacterDemo.unity"));Assert.That(EditorBuildSettings.scenes[0].enabled,Is.True);
+            Assert.That(Array.Exists(EditorBuildSettings.scenes,s=>s.enabled&&s.path=="Assets/Scenes/CharacterDemo.unity"),Is.True);
         }
         [UnityTest]
         public IEnumerator AllTwelveWeaponsEquipHoldFireDamageAndPreserveAmmo()

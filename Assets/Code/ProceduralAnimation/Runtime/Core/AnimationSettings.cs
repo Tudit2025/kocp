@@ -50,12 +50,14 @@ namespace Kocp.ProceduralAnimation
         public float MaximumRecoil = .075f, MaximumRecoilAngle = 9;
         public DetailSettings Details = new DetailSettings();
         public KneelingSettings Kneeling = new KneelingSettings();
+        public ThrowAnimationSettings Throwing = new ThrowAnimationSettings();
 
         public AnimationSettings CopyValidated()
         {
             var copy = (AnimationSettings)MemberwiseClone();
             copy.Details = (Details ?? new DetailSettings()).CopyValidated();
             copy.Kneeling = (Kneeling ?? new KneelingSettings()).CopyValidated();
+            copy.Throwing = (Throwing ?? new ThrowAnimationSettings()).CopyValidated();
             foreach (var field in typeof(AnimationSettings).GetFields())
                 if (field.FieldType == typeof(float) && !float.IsFinite((float)field.GetValue(copy)))
                     throw new ArgumentException("Animation setting is not finite: " + field.Name);

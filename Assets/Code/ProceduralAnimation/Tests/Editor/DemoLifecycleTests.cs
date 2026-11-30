@@ -1,3 +1,4 @@
+using Kocp.CharacterMotion;
 using System.Collections;
 using Kocp.ProceduralAnimation.Samples;
 using NUnit.Framework;
@@ -12,7 +13,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [UnityTest]
         public IEnumerator DemoRunsAllActionsAndMotorUsesActualDisplacement()
         {
-            EditorSceneManager.OpenScene("Assets/ProceduralAnimation/TacticalAnimation_Demo.unity");
+            EditorSceneManager.OpenScene("Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity");
             yield return new EnterPlayMode();
             Time.captureDeltaTime = 1f / 60;
             yield return null;

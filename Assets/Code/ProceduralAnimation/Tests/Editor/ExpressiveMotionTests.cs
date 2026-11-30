@@ -8,7 +8,7 @@ namespace Kocp.ProceduralAnimation.Tests
 {
     public sealed class ExpressiveMotionTests
     {
-        const string Prefab = "Assets/ProceduralAnimation/Prototype02_Tactical.prefab";
+        const string Prefab = "Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab";
         sealed class Ground : IGroundProbe
         {
             public bool Sample(Vector3 p, Vector3 up, float above, float below, out GroundContact contact)

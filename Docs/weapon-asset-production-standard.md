@@ -43,7 +43,7 @@
 
 `SupportGrip` 在 M500 上跟随泵柄，在 MP7 上跟随前握把。操作点跟随所属活动件，`movingParts` 指定轴、视觉行程和角运动类型。这里的行程用于游戏动画，不是实物内部结构参数。
 
-姿态使用 LowReady / Aim / Sprint / Reload。换弹阶段含手角色、目标、靠近路径、双手权重、武器倾转、持续时间、事件时刻和中断标志。新弹匣、单发弹药或供弹带来源通过 `Character.Equipment.AmmunitionSource` 交给角色装备系统提供。
+姿态使用 Aim / Sprint / Reload，Aim 同时表示默认抵肩准备姿态。换弹阶段含手角色、目标、靠近路径、双手权重、武器倾转、持续时间、事件时刻和中断标志。新弹匣、单发弹药或供弹带来源通过 `Character.Equipment.AmmunitionSource` 交给角色装备系统提供。资产生成器只为新 Profile 写入动作默认值，重建保留已调参数；玩法生成器只读取握点与动作资产。
 
 运行时已由 `GameWeaponController`、`WeaponReloadSession` 和 `WeaponPoseDriver` 接入弹匣普通/空仓分支、管式逐发循环、弹链盖、事件去重与中断恢复。静态美术 Prefab 本身仍只提供资产数据；必须配套 `WeaponDefinition` 和角色装备节点使用。场景入口、持枪校准、玩法参数与验收见[武器进入游戏规范](weapon-game-integration-standard.md)。
 

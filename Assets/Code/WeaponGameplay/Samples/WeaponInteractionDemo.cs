@@ -1,6 +1,7 @@
+using Kocp.PlayerControl;
+using Kocp.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Kocp.ProceduralAnimation.Samples;
 
 namespace Kocp.WeaponGameplay.Samples
 {

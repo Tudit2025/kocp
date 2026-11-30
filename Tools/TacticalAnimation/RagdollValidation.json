@@ -1,0 +1,29 @@
+{
+  "unity": "6000.3.29f1",
+  "totalTests": 194,
+  "passed": 194,
+  "failed": 0,
+  "ragdollTests": 10,
+  "ragdollPassed": 10,
+  "rigidbodies": 15,
+  "joints": 14,
+  "physicsCases": [
+    {
+      "test": "FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(0,1.0f)",
+      "measurements": "mode=0, scale=1, startChest=1.190, endChest=0.124, maxJointGap=0.0351, maxSpeed=7.841"
+    },
+    {
+      "test": "FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.0f)",
+      "measurements": "mode=1, scale=1, startChest=0.862, endChest=0.110, maxJointGap=0.0351, maxSpeed=8.236"
+    },
+    {
+      "test": "FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(2,1.0f)",
+      "measurements": "mode=2, scale=1, startChest=1.163, endChest=0.116, maxJointGap=0.0351, maxSpeed=7.718"
+    },
+    {
+      "test": "FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.35f)",
+      "measurements": "mode=1, scale=1.35, startChest=1.163, endChest=0.137, maxJointGap=0.0473, maxSpeed=11.031"
+    }
+  ],
+  "preview": "RagdollReview.gif"
+}

@@ -22,11 +22,16 @@ namespace Kocp.ProceduralAnimation
         readonly LookPoseModel look = new LookPoseModel();
         readonly SecondaryMotionModel secondary;
         readonly KneelingPoseModel kneeling;
+        readonly ThrowMotionModel throwing;
         readonly CharacterPose pose = new CharacterPose();
         float crouch, aim, sprint;
         public CharacterPose CurrentPose => pose;
         public void SetWeaponGrips(WeaponGripData value) => grips = value;
         public InteractionPhase InteractionPhase => interaction.Phase;
+        public ThrowPhase ThrowPhase => throwing.Phase;
+        public bool ThrowActive => throwing.Active;
+        public ThrowRequest CurrentThrow => throwing.Request;
+        public Vector3 ThrowPalmOffset => settings.Throwing.PalmOffset * metrics.Size;
         public event Action InteractionContact { add => interaction.Contact += value; remove => interaction.Contact -= value; }
         public event Action InteractionCompleted { add => interaction.Completed += value; remove => interaction.Completed -= value; }
 
@@ -38,6 +43,7 @@ namespace Kocp.ProceduralAnimation
             secondary = new SecondaryMotionModel(variationSeed);
             gait = new GaitPlanner(metrics, this.settings, ground ?? throw new ArgumentNullException(nameof(ground)));
             kneeling = new KneelingPoseModel(metrics, this.settings, ground);
+            throwing = new ThrowMotionModel(this.settings.Throwing);
         }
         public CharacterPose Evaluate(CharacterFrame frame, AnimationInput input, float deltaTime, ICharacterPoseModifier modifier = null)
         {
@@ -47,6 +53,7 @@ namespace Kocp.ProceduralAnimation
                 throw new ArgumentException("Animation input must be finite and time cannot go backwards.");
             // Prevent a large suspended-frame delta from advancing multiple gait cycles in one pose.
             float dt = Mathf.Min(deltaTime, .1f);
+            throwing.Tick(dt); throwing.ApplyAttention(frame, ref input);
             crouch = AnimationMath.Damp(crouch, Mathf.Clamp01(input.Crouch), settings.StanceResponse, dt);
             aim = AnimationMath.Damp(aim, Mathf.Clamp01(input.Aim), settings.AimResponse, dt);
             sprint = AnimationMath.Damp(sprint, Mathf.Clamp01(input.Sprint), settings.StanceResponse, dt);
@@ -67,10 +74,12 @@ namespace Kocp.ProceduralAnimation
             hit.ApplyBody(pose);
             var weaponOwner = modifier as IWeaponPoseModifier;
             weaponOwner?.PrepareBody(frame, input, dt, pose);
+            throwing.ApplyBody(metrics, pose);
             look.Apply(metrics, motion, settings.Details, pose);
             hit.ApplyHead(pose);
             upper.Evaluate(frame, input, metrics, settings, grips, motion, gait, recoil, interaction, dt, pose, weaponOwner != null);
             modifier?.ModifyPose(frame, input, dt, pose);
+            throwing.ApplyHands(frame, metrics, pose);
             upper.FinalizeHands(interaction, motion.DetailWeight, dt, pose);
             return pose;
         }
@@ -81,6 +90,7 @@ namespace Kocp.ProceduralAnimation
         }
         public bool BeginInteraction(InteractionRequest request, CharacterFrame frame)
         {
+            if (throwing.Active) return false;
             float length = request.Hand == HandSide.Left ? metrics.LeftArmLength : metrics.RightArmLength;
             Vector3 origin = frame.Point(PoseComposer.ArmOrigin(request.Hand, metrics, pose));
             if (Vector3.Distance(origin, request.Target.position) > length * frame.Scale * .98f) return false;
@@ -90,10 +100,15 @@ namespace Kocp.ProceduralAnimation
         public void Hit(CharacterFrame frame, Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) => hit.Hit(frame, direction, strength, region);
         public void UpdateInteractionTarget(Pose target) => interaction.SetTarget(target);
         public void CancelInteraction() => interaction.Cancel();
+        public bool BeginThrow(ThrowRequest request) => !interaction.Active && throwing.Begin(request);
+        public void CancelThrow(bool immediate = false) => throwing.Cancel(immediate);
+        public bool ConsumeThrowRelease(out ThrowRequest request) => throwing.ConsumeRelease(out request);
+        public bool ConsumeThrowFinished(out bool cancelled) => throwing.ConsumeFinished(out cancelled);
         public void Reset()
         {
             gait.Reset(); body.Reset(); upper.Reset(); recoil.Reset(); hit.Reset(); interaction.Reset(); motion.Reset(); look.Reset(); secondary.Reset(); crouch = aim = sprint = 0;
             kneeling.Reset(); pose.KneelWeight = pose.KneeContactWeight = 0;
+            throwing.Reset();
             pose.HipsOffset = Vector3.zero;
             pose.WeaponRecoilPosition = pose.WeaponRecoilEuler = Vector3.zero;
             pose.HipsRotation = pose.SpineRotation = pose.ChestRotation = pose.HeadRotation = Quaternion.identity;

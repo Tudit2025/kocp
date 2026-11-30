@@ -1,3 +1,7 @@
+using Kocp.PlayerControl;
+using Kocp.CharacterMotion;
+using Kocp.Combat;
+using Kocp.Combat.Presentation;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -43,15 +47,7 @@ namespace Kocp.Weapons.Editor
                 var d=AssetDatabase.LoadAssetAtPath<WeaponDefinition>(path);bool newDefinition=!d;if(newDefinition){d=ScriptableObject.CreateInstance<WeaponDefinition>();AssetDatabase.CreateAsset(d,path);}
                 d.id=item.id;d.displayName=item.name.Replace(" style","");d.visualPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Weapons/Prefabs/W_"+item.id+".prefab");
                 var binding=d.visualPrefab.GetComponent<WeaponAssetBinding>();d.animationProfile=binding.profile;
-                d.animationProfile.aimingTorsoYaw=-30;d.animationProfile.maximumStockDistance=.25f;
-                // Reapply catalog wrist coordinates so visual-only and gameplay builds agree.
-                float metric=item.length/(item.muzzle-item.butt);
-                binding.SupportGrip.position=d.visualPrefab.transform.TransformPoint(new Vector3(-.013f,(item.axisY-item.supportY)*metric-.027f,(item.supportX-item.gripX)*metric-.025f));
-                if(item.id=="m500")binding.ActionHandles[0].SetPositionAndRotation(binding.SupportGrip.position,binding.SupportGrip.rotation);
-                foreach(var pose in d.animationProfile.poses)if(pose.name=="Reload")pose.offset.y=.10f;
-                if(item.id=="sscm")foreach(var stage in d.animationProfile.reloadStages)if(stage.eventName=="CycleAction"){stage.hand="Primary";stage.supportWeight=1;}
-                d.animationProfile.integrationStatus="Consumed by GameWeaponController and WeaponPoseDriver; gameplay state is per player, definitions and visual profiles are shared read-only data.";EditorUtility.SetDirty(d.animationProfile);
-                d.visualPrefab.GetComponent<WeaponRig>().MatchCharacterSize=false;EditorUtility.SetDirty(d.visualPrefab.GetComponent<WeaponRig>());PrefabUtility.SavePrefabAsset(d.visualPrefab);
+                // The asset builder owns grip geometry and authored motion. Gameplay builds only read them.
                 if(newDefinition)
                 {
                 d.capacity=30;d.secondsPerShot=.12f;d.damage=25;d.pellets=1;d.spreadDegrees=.4f;d.range=80;d.manualCycle=false;d.cycleSeconds=.55f;d.fireMode=WeaponFireMode.Automatic;
@@ -74,7 +70,7 @@ namespace Kocp.Weapons.Editor
             }
             catalog.weapons=definitions.ToArray();catalog.traceMaterial=Shared("Emissive_WarmWhite");catalog.Validate();EditorUtility.SetDirty(catalog);
             WeaponAudioBuilder.Build();
-            GameObject actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab"));
+            GameObject actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
             PrefabUtility.UnpackPrefabInstance(actor,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);actor.name="Player_Weapons";
             var animation=actor.GetComponent<ProceduralAnimator>();
             foreach(var effect in actor.GetComponents<MuzzleFlash>())UnityEngine.Object.DestroyImmediate(effect);
@@ -111,7 +107,7 @@ namespace Kocp.Weapons.Editor
             for(int i=0;i<5;i++)
             {
                 var shape=new ScenePropGeometry(mats);shape.Box(new Vector3(0,.95f,0),new Vector3(.8f,1.9f,.2f),"PaintedMetal_Red");shape.Box(new Vector3(0,.08f,0),new Vector3(.9f,.16f,.6f),"Concrete_Dark");
-                GameObject target=shape.Save("Target_"+(i+1),Output+"/Target_"+i+".asset",out _);target.transform.position=new Vector3((i-2)*2.8f,0,8+(i%2));targets.Add(target.AddComponent<DamageableTarget>());
+                GameObject target=shape.Save("Target_"+(i+1),Output+"/Target_"+i+".asset",out _);target.transform.position=new Vector3((i-2)*2.8f,0,8+(i%2));targets.Add(target.AddComponent<DamageableTarget>());target.AddComponent<TargetFallPresentation>();
             }
             Camera camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener),typeof(WeaponFollowCamera)).GetComponent<Camera>();camera.tag="MainCamera";camera.orthographic=true;camera.orthographicSize=9.8f;camera.nearClipPlane=.05f;camera.farClipPlane=80;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.15f,.17f);
             var follow=camera.GetComponent<WeaponFollowCamera>();follow.Target=actor.transform;camera.transform.rotation=Quaternion.Euler(75,0,0);camera.transform.position=actor.transform.position+Vector3.up*.6f-camera.transform.forward*16;
@@ -160,7 +156,7 @@ namespace Kocp.Weapons.Editor
                 camera.transform.position=actor.transform.position+new Vector3(2.3f,1.9f,2.1f);camera.transform.LookAt(actor.transform.position+Vector3.up*1.12f);camera.orthographicSize=1.18f;
                 Render(camera,Output+"/Preview/"+definition.id+"_Held.png");
                 var errors=new List<PoseError>();
-                foreach(string poseName in new[]{"LowReady","Aim","Sprint","CrouchAim","CrouchLow"})
+                foreach(string poseName in new[]{"Ready","Aim","Sprint","CrouchAim","CrouchReady"})
                 {
                     input.Aim=poseName=="Aim"||poseName=="CrouchAim"?1:0;input.Crouch=poseName.StartsWith("Crouch")?1:0;input.Sprint=poseName=="Sprint"?1:0;
                     for(int f=0;f<80;f++){weapons.Tick(1f/60);animation.Evaluate(input,1f/60);}

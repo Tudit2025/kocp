@@ -20,7 +20,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TearDown] public void Cleanup() { Object.DestroyImmediate(actor); Object.DestroyImmediate(profile); }
         void Create(float scale = 1, float slope = 0)
         {
-            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ProceduralAnimation/Prototype02_Tactical.prefab"));
+            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
             actor.transform.localScale = Vector3.one * scale;
             animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
             profile = Object.Instantiate(animation.Profile); animation.Profile = profile;

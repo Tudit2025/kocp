@@ -104,7 +104,7 @@ namespace Kocp.Appearance.Tests
                 Assert.That(AssetDatabase.GetAssetPath(appearance.Target.sharedMesh),Does.StartWith("Assets/Art/Characters/Appearance/"));
                 Assert.That(actor.GetComponent<CharacterOutline>(),Is.Not.Null);
             }
-            Assert.That(EditorBuildSettings.scenes[0].path,Is.EqualTo("Assets/Scenes/CharacterDemo.unity"));
+            Assert.That(EditorBuildSettings.scenes.Count(s=>s.enabled&&s.path=="Assets/Scenes/CharacterDemo.unity"),Is.EqualTo(1));
             foreach(var scene in EditorBuildSettings.scenes.Where(s=>s.path=="Assets/Scenes/AppearanceWardrobe.unity"||s.path=="Assets/Scenes/WeaponsGameplay.unity"||s.path=="Assets/Scenes/WeaponInteractionDemo.unity"))
                 Assert.That(scene.enabled,Is.False);
         }

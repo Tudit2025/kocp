@@ -25,7 +25,7 @@ namespace Kocp.Appearance.Samples
         {OutlinesEnabled=enabled;foreach(var character in Characters)if(character)character.OutlineEnabled=enabled;}
         public void OpenWardrobe()
         {
-            if(WardrobeOpen)return;
+            if(WardrobeOpen||Demo.Player.Weapons.Animation.PhysicsOwnsPose)return;
             previousView=Demo.View;previousPosition=Demo.Player.transform.position;previousRotation=Demo.Player.transform.rotation;
             Demo.SetSlowMotion(false);Demo.ShowInterface=false;Demo.KeyboardControls=false;Demo.enabled=false;
             var overlay=Demo.GetComponent<GunplayDemoOverlay>();if(overlay&&overlay.Opponent)overlay.Opponent.Firing=false;

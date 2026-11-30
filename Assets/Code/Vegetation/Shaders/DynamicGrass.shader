@@ -27,6 +27,7 @@ Shader "KOCP/Vegetation/DynamicGrass"
             half _BumpScale, _Smoothness, _Metallic;
             float4 _GrassWind;
             float _GrassClock, _GrassGust;
+            int _GrassActorCount;
             float4 _GrassActors[GRASS_INTERACTOR_CAPACITY];
             float4 _GrassActorMotion[GRASS_INTERACTOR_CAPACITY];
         CBUFFER_END
@@ -70,9 +71,9 @@ Shader "KOCP/Vegetation/DynamicGrass"
             float gust = 1 + _GrassGust * sin(_GrassClock * .57 - spatial * .62);
             float2 displacement = _GrassWind.xy * _GrassWind.z * gust * (.78 * slow + .22 * detail) * input.blade.y;
             // TODO(GRASS_BLOCK_INTERACTION): Consume the controller's future per-block compact
-            // list and valid count here. This still scans all 64 slots; block filtering is NOT implemented.
+            // list here. The current upper bound skips trailing empty slots; this is not block filtering.
             // Keep a loop instead of forcing 64 copies of the interaction math into each shader variant.
-            [loop] for (int i = 0; i < GRASS_INTERACTOR_CAPACITY; i++)
+            [loop] for (int i = 0; i < min(_GrassActorCount, GRASS_INTERACTOR_CAPACITY); i++)
             {
                 float4 actor = _GrassActors[i], motion = _GrassActorMotion[i];
                 float2 away = rootWS.xz - actor.xz;

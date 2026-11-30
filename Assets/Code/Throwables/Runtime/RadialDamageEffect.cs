@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kocp.Throwables
+{
+    public sealed class RadialDamageEffect : MonoBehaviour, IThrowableEffect
+    {
+        [Min(.01f)] public float Radius = 4;
+        [Min(0)] public float MaximumDamage = 100;
+        public bool DamageOwner;
+        public bool RequireLineOfSight = true;
+        public LayerMask TargetMask = ~0;
+        public LayerMask ObstructionMask = ~0;
+
+        public void Execute(ThrowableDetonation detonation)
+        {
+            if (!float.IsFinite(Radius) || Radius <= 0 || !float.IsFinite(MaximumDamage) || MaximumDamage < 0 ||
+                !ThrowTrajectory.IsFinite(detonation.Position)) return;
+            // Query per blast: no global registry and no fixed-size buffer that can silently drop targets.
+            var hits = new Dictionary<IThrowableHitReceiver, ThrowableHit>();
+            foreach (var collider in Physics.OverlapSphere(detonation.Position, Radius, TargetMask, QueryTriggerInteraction.Collide))
+            {
+                if (!DamageOwner && detonation.Owner && collider.transform.IsChildOf(detonation.Owner.transform)) continue;
+                var receiver = Receiver(collider);
+                if (receiver == null) continue;
+                Vector3 point = collider.ClosestPoint(detonation.Position);
+                float distance = Vector3.Distance(detonation.Position, point);
+                if (distance >= Radius || (RequireLineOfSight && !Visible(detonation.Position, point, receiver))) continue;
+                float damage = MaximumDamage * (1 - distance / Radius);
+                if (damage <= 0 || (hits.TryGetValue(receiver, out var previous) && previous.Damage >= damage)) continue;
+                hits[receiver] = new ThrowableHit(detonation.Owner, detonation.Position, point, damage);
+            }
+            // Resolve after collecting, since applying damage may disable colliders or destroy entities.
+            foreach (var entry in hits)
+                if (entry.Key is MonoBehaviour component && component && component.isActiveAndEnabled)
+                    entry.Key.ReceiveHit(entry.Value);
+        }
+
+        bool Visible(Vector3 origin, Vector3 point, IThrowableHitReceiver receiver)
+        {
+            Vector3 delta = point - origin;
+            if (delta.sqrMagnitude < .000001f) return true;
+            foreach (var hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude, ObstructionMask, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.transform.IsChildOf(transform) || ReferenceEquals(Receiver(hit.collider), receiver)) continue;
+                return false;
+            }
+            return true;
+        }
+        static IThrowableHitReceiver Receiver(Collider collider)
+        {
+            for (var node = collider.transform; node; node = node.parent)
+                foreach (var component in node.GetComponents<MonoBehaviour>())
+                    if (component && component.isActiveAndEnabled && component is IThrowableHitReceiver receiver) return receiver;
+            return null;
+        }
+        void OnDrawGizmosSelected() { Gizmos.color = Color.yellow; Gizmos.DrawWireSphere(transform.position, Radius); }
+    }
+}

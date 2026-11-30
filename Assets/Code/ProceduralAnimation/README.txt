@@ -2,7 +2,7 @@
 ============================
 
 开始使用
-1. 打开 Assets/ProceduralAnimation/TacticalAnimation_Demo.unity，按 Play。
+1. 打开 Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity，按 Play。
 2. WASD 移动，Shift 奔跑，Ctrl 或 C 蹲伏；鼠标定位，右键瞄准，左键射击表现。
    Tab 收起/拿出武器，E 与橙色按钮互动，需要进入手臂可达范围。
 3. 后排六个角色自动展示行走、奔跑、射击、蹲伏、蹲伏移动和伸手互动。
@@ -60,9 +60,9 @@
   没有增加网格面数，Prototype02 仍是 986 三角面。
 
 可复用资产
-  Assets/ProceduralAnimation/Prototype02_Tactical.prefab
+  Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab
     仅骨架、程序化动画和示例武器，不绑定输入或移动方式。
-  Assets/ProceduralAnimation/TacticalProfile.asset
+  Assets/Game/ProceduralAnimation/Profiles/TacticalProfile.asset
     步幅、抬脚、蹲伏、瞄准、持枪位置和后坐力参数。
     设置在控制器初始化时复制，各角色的模拟状态互不共享。
     修改配置后重新启用 ProceduralAnimator，让新参数生效。
@@ -240,3 +240,11 @@
   重建脚本同时导出压缩的 MotionReview.json.gz；执行 python Tools/TacticalAnimation/render_motion.py 更新 GIF。
   动态预览菜单：Tools / KOCP / Animation / Export Dynamic Pose Review。
   Python 预览工具需要 numpy 和 Pillow；运行游戏本身不需要 Python。
+
+Ragdoll handoff
+---------------
+HumanoidRagdoll owns a single animation-to-physics handoff through ProceduralAnimator.PhysicsOwnsPose. It creates 15 rigidbodies once from semantic bind-pose data and suspends root movement/input/weapon writers during incapacitation. RagdollDamageAdapter bridges DamageableTarget events; game buses can call Activate and ResetToAnimation directly. CharacterDemo: F6 knock down observed actor, F7 reset actors. Setup and limitations: Docs/character-ragdoll.md.
+
+Procedural throwing
+-------------------
+ThrowMotionModel is the single owner of throw phases and skeletal trajectories. BeginThrow composes torso/arms with existing locomotion, kneeling and weapon poses; ThrowReleased is emitted after the single TransformPoseWriter applies IK. ProceduralThrowAdapter only forwards that event to the existing throwable spawn/stock transaction. No coroutines, duplicate animation clocks or secondary bone writers are used. Throwing blocks reload/fire/equip/interaction conflicts and is cancelled by ragdoll, disable or reset. Settings: AnimationProfile.Settings.Throwing. Full setup: Docs/procedural-throw-animation.md. Playable scene: Assets/Game/Throwables/Preview/ThrowableSample.unity.

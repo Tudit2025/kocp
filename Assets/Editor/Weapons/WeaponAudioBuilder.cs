@@ -1,3 +1,4 @@
+using Kocp.PlayerControl;
 using System;
 using System.IO;
 using System.Linq;
@@ -7,7 +8,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 using Kocp.WeaponGameplay;
-using Kocp.WeaponGameplay.Samples;
 
 namespace Kocp.Weapons.Editor
 {

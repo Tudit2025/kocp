@@ -32,6 +32,7 @@ namespace Kocp.Appearance.Editor
         public static void Open(){if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene(ScenePath);}
         public static void ConfigureScene(WeaponInteractionDemo demo)
         {
+            CharacterRagdollSetup.ConfigureControls(demo);
             var catalog=AssetDatabase.LoadAssetAtPath<AppearanceCatalog>(AppearanceBuilder.CatalogPath);
             var actors=UnityEngine.Object.FindObjectsByType<ProceduralAnimator>(FindObjectsSortMode.InstanceID);
             int index=0;
@@ -59,7 +60,7 @@ namespace Kocp.Appearance.Editor
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(AppearanceBuilder.PlayerPath);
             var dressed=prefab.GetComponent<CharacterAppearance>();
-            var paths=LegacyScenes.Concat(new[]{"Assets/ProceduralAnimation/TacticalAnimation_Demo.unity","Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity"});
+            var paths=LegacyScenes.Concat(new[]{"Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity","Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity"});
             foreach(string path in paths)
             {
                 if(!File.Exists(path))continue;

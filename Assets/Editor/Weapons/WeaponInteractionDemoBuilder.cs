@@ -1,3 +1,7 @@
+using Kocp.PlayerControl;
+using Kocp.CharacterMotion;
+using Kocp.Combat;
+using Kocp.Combat.Presentation;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +14,6 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Kocp.MapProps.Editor;
 using Kocp.ProceduralAnimation;
-using Kocp.ProceduralAnimation.Samples;
 using Kocp.WeaponGameplay;
 using Kocp.WeaponGameplay.Samples;
 using Kocp.Appearance.Editor;
@@ -164,7 +167,7 @@ namespace Kocp.Weapons.Editor
             geo.Box(new Vector3(0,1.36f,0),new Vector3(.76f,.30f,.14f),"PaintedMetal_Red");
             geo.Box(new Vector3(0,1.77f,0),new Vector3(.32f,.32f,.14f),"PaintedMetal_Yellow");
             geo.Box(new Vector3(0,1.25f,-.078f),new Vector3(.27f,.34f,.015f),"Court_LineWhite",false);
-            var target=geo.Save("Demo Target",Output+"/TargetMesh.asset",out _);target.AddComponent<DamageableTarget>();
+            var target=geo.Save("Demo Target",Output+"/TargetMesh.asset",out _);target.AddComponent<DamageableTarget>();target.AddComponent<TargetFallPresentation>();
             PrefabUtility.SaveAsPrefabAsset(target,Output+"/Target.prefab");UnityEngine.Object.DestroyImmediate(target);
         }
         static DamageableTarget Target(string name,Vector3 position,float health)

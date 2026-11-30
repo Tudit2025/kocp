@@ -34,6 +34,22 @@ namespace Kocp.ProceduralAnimation
         public bool HasBone(BoneId id) => Bones != null && (int)id < Bones.Length && Bones[(int)id] != null && Bones[(int)id].Transform;
         public CharacterFrame Frame => new CharacterFrame(transform.position, transform.rotation, transform.lossyScale.x);
 
+        // Shared canonical hand frame for IK, attachments and post-IK action events.
+        public Quaternion HandCalibration(HandSide side)
+        {
+            var hand = this[side == HandSide.Left ? BoneId.LeftHand : BoneId.RightHand];
+            var lower = this[side == HandSide.Left ? BoneId.LeftLowerArm : BoneId.RightLowerArm];
+            Vector3 direction = (hand.ModelPosition - lower.ModelPosition).normalized;
+            Vector3 normal = Vector3.ProjectOnPlane(Vector3.up,direction);
+            if (normal.sqrMagnitude < .001f) normal = Vector3.ProjectOnPlane(Vector3.forward,direction);
+            return Quaternion.Inverse(Quaternion.LookRotation(direction,normal)) * hand.ModelRotation;
+        }
+        public Pose ReadHandPose(HandSide side)
+        {
+            var hand = this[side == HandSide.Left ? BoneId.LeftHand : BoneId.RightHand].Transform;
+            return new Pose(hand.position,hand.rotation * Quaternion.Inverse(HandCalibration(side)));
+        }
+
         [ContextMenu("Map Humanoid and Capture Bind Pose (T Pose)")]
         public void MapAndCapture()
         {

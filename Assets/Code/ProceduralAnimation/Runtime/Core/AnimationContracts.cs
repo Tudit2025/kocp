@@ -78,6 +78,9 @@ namespace Kocp.ProceduralAnimation
         void PrepareBody(CharacterFrame frame, AnimationInput input, float deltaTime, CharacterPose pose);
     }
 
+    // Optional gameplay permission; the animation core never depends on weapon inventory/reload classes.
+    public interface IUpperBodyActionGate { bool CanBeginUpperBodyAction { get; } }
+
     public readonly struct RecoilImpulse
     {
         public readonly Vector3 Position, Euler;

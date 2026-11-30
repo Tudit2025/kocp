@@ -1,3 +1,4 @@
+using Kocp.PlayerControl;
 using System.Collections;
 using Kocp.WeaponGameplay.Samples;
 using Kocp.ProceduralAnimation;
