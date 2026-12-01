@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Kocp.Vision;
 
 namespace Kocp.AI
 {
@@ -16,6 +17,7 @@ namespace Kocp.AI
         Vector3 AimPoint { get; }
         Vector3 Muzzle { get; }
         Vector3 Velocity { get; }
+        float BrakingAcceleration { get; }
         float Radius { get; }
         float Height { get; }
         float HealthFraction { get; }
@@ -55,21 +57,12 @@ namespace Kocp.AI
 
     public static class AiVisibility
     {
-        // Main-thread queries only. A full buffer fails closed instead of missing an occluder.
-        static readonly RaycastHit[] hits = new RaycastHit[64];
+        // Main-thread queries only; shares the player's solid-interior and moving-occluder rules.
+        static readonly PhysicsVisionQuery query = new PhysicsVisionQuery();
         public static bool Clear(Vector3 from, Vector3 to, Transform ignore, Transform target, int mask = -1)
         {
-            Vector3 delta = to - from;
-            if (delta.sqrMagnitude < .0001f) return true;
-            int count = Physics.RaycastNonAlloc(from, delta.normalized, hits, delta.magnitude, mask, QueryTriggerInteraction.Ignore);
-            if (count == hits.Length) return false;
-            for (int i = 0; i < count; i++)
-            {
-                Transform t = hits[i].collider.transform;
-                if ((ignore && t.IsChildOf(ignore)) || (target && t.IsChildOf(target))) continue;
-                return false;
-            }
-            return true;
+            query.IgnoreRoot = ignore; query.TargetRoot = target; query.Layers = mask;
+            return query.Clear(from, to);
         }
     }
 }

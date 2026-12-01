@@ -10,6 +10,7 @@ namespace Kocp.Combat.ProceduralAnimation
     {
         public DamageableTarget Target;
         public HumanoidRagdoll Ragdoll;
+        [Tooltip("Fallback impulse (N*s) for legacy directional hits without attack impact data.")]
         [Min(0)] public float ImpactImpulse = 28;
         DamageableTarget observed;
         void OnEnable() { Bind(); }
@@ -25,8 +26,13 @@ namespace Kocp.Combat.ProceduralAnimation
         void OnIncapacitated(TargetHit hit)
         {
             if (!Ragdoll) return;
-            Vector3 direction = hit.Direction.sqrMagnitude > .001f ? hit.Direction.normalized : -transform.forward;
-            Ragdoll.Activate(Ragdoll.Animation.LastInput.Velocity, direction * ImpactImpulse, Target.ZoneCenter((int)hit.Zone));
+            // Attack data is authoritative, including an explicit zero. Unknown direction means natural collapse.
+            Vector3 impulse = hit.Impact.HasValue ? hit.Impact.Value.Impulse :
+                (float.IsFinite(hit.Direction.sqrMagnitude) && hit.Direction.sqrMagnitude > .001f && float.IsFinite(ImpactImpulse) ?
+                    hit.Direction.normalized * Mathf.Max(0,ImpactImpulse) : Vector3.zero);
+            Vector3 point = hit.Impact.HasValue ? hit.Impact.Value.Point : Target.ZoneCenter((int)hit.Zone);
+            Ragdoll.Initialize();
+            Ragdoll.Activate(Ragdoll.Animation.LastInput.Velocity, impulse, point);
         }
         void OnReset() { if (Ragdoll) Ragdoll.ResetToAnimation(); }
         void Unbind()

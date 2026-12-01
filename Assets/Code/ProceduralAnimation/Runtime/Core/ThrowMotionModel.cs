@@ -163,6 +163,17 @@ namespace Kocp.ProceduralAnimation
                 pose.WeaponPose = new Pose(old.position + frame.Rotation * new Vector3(-side*.035f,-.10f,-.04f) * (m.Size*frame.Scale*Weight), carry*old.rotation);
                 LimbTarget Carry(LimbTarget hand) => new LimbTarget(pose.WeaponPose.position + carry*(hand.Position-old.position),carry*hand.Rotation,hand.Hint,curl:hand.Curl);
                 pose.LeftHand = Carry(pose.LeftHand); pose.RightHand = Carry(pose.RightHand);
+                // Carry rotation happens after the two-handed hold was constrained. Keep the
+                // retained grip reachable for this body's proportions by moving the whole weapon.
+                HandSide retained = left ? HandSide.Right : HandSide.Left;
+                Vector3 shoulder = frame.Point(PoseComposer.ArmOrigin(retained,m,pose));
+                Vector3 grip = left ? pose.RightHand.Position : pose.LeftHand.Position;
+                float retainedReach = (left ? m.RightArmLength : m.LeftArmLength)*frame.Scale*.96f;
+                Vector3 reach = grip-shoulder;
+                Vector3 correction = Vector3.ClampMagnitude(reach,retainedReach)-reach;
+                pose.WeaponPose.position += correction;
+                LimbTarget Shift(LimbTarget hand) => new LimbTarget(hand.Position+correction,hand.Rotation,hand.Hint,curl:hand.Curl);
+                pose.LeftHand = Shift(pose.LeftHand); pose.RightHand = Shift(pose.RightHand);
             }
             else
             {

@@ -1,3 +1,4 @@
+using System.Linq;
 using Kocp.PlayerControl;
 using Kocp.CharacterMotion;
 using System;
@@ -21,14 +22,14 @@ namespace Kocp.Throwables.Editor
     public static class ThrowableSampleBuilder
     {
         public const string Output = "Assets/Game/Throwables";
-        public const string ScenePath = Output + "/Preview/ThrowableSample.unity";
+        public const string ScenePath = "Assets/Scenes/CharacterDemo.unity";
         [MenuItem("Tools/KOCP/Throwables/Build Playable Sample")]
-        public static void Build()
+        public static void Build() => Kocp.Appearance.Editor.CharacterDemoBuilder.Build();
+        static Scene CreateRange()
         {
-            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (string folder in new[] { Output, Output + "/Prefabs", Output + "/Definitions", Output + "/Preview" }) Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(scene);
             var ground = Material("Scene/M_Concrete_Light");
             var dark = Material("Scene/M_Concrete_Dark");
@@ -78,7 +79,7 @@ namespace Kocp.Throwables.Editor
                 extra.transform.SetParent(root.transform, true);
             }
 
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab");
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab");
             if (!source) throw new InvalidOperationException("Build the dressed character before the throwable sample.");
             var player = (GameObject)PrefabUtility.InstantiatePrefab(source); player.name = "Player_ThrowableSample"; player.transform.position = new Vector3(0, .04f, -4);
             PrefabUtility.UnpackPrefabInstance(player,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
@@ -110,8 +111,22 @@ namespace Kocp.Throwables.Editor
             var light = new GameObject("Sun").AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.5f;
             light.transform.rotation = Quaternion.Euler(50, -30, 0);
             RenderSettings.ambientLight = new Color(.6f, .65f, .7f);
-            EditorSceneManager.SaveScene(scene, ScenePath); AssetDatabase.SaveAssets();
-            Debug.Log("THROWABLE_SAMPLE_BUILD_OK");
+            AssetDatabase.SaveAssets();
+            return scene;
+        }
+        public static void AppendToTrainingScene(Scene training)
+        {
+            if (training.GetRootGameObjects().Any(root => root.GetComponent<Kocp.Appearance.Samples.CharacterTrainingModes>())) return;
+            var originalRoots = training.GetRootGameObjects();
+            var range = CreateRange();
+            var weaponRoot = new GameObject("Weapon training"); SceneManager.MoveGameObjectToScene(weaponRoot, training);
+            foreach (var root in originalRoots) root.transform.SetParent(weaponRoot.transform, true);
+            var throwRoot = new GameObject("Throw training"); SceneManager.MoveGameObjectToScene(throwRoot, training);
+            foreach (var root in range.GetRootGameObjects())
+            { SceneManager.MoveGameObjectToScene(root, training); root.transform.SetParent(throwRoot.transform, true); }
+            EditorSceneManager.CloseScene(range, true); SceneManager.SetActiveScene(training);
+            var modes = new GameObject("Training mode (F4)").AddComponent<Kocp.Appearance.Samples.CharacterTrainingModes>();
+            modes.WeaponRange = weaponRoot; modes.ThrowRange = throwRoot; modes.SetThrowMode(false);
         }
         public static void BuildBatch()
         { try { Build(); EditorApplication.Exit(0); } catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); } }

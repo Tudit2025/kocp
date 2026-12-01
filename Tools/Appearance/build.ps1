@@ -36,12 +36,10 @@ if ($CaptureRuntimePreview) {
     if ($taskPreviewProcess.ExitCode -ne 0 -or -not (Select-String -LiteralPath $taskPreviewLog -SimpleMatch 'GUNPLAY_RUNTIME_PREVIEW_OK' -Quiet)) { throw "Runtime preview failed: $taskPreviewLog" }
 }
 if ($CopyBack) {
-    $taskPublish = @('Assets/Art/Characters/Appearance','Assets/Game/Appearance','Assets/Game/WeaponInteractionDemo',
-        'Assets/Scenes/CharacterDemo.unity','Assets/Scenes/AppearanceWardrobe.unity','Assets/Scenes/WeaponsGameplay.unity','Assets/Scenes/WeaponInteractionDemo.unity',
-        'Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity','Assets/Art/PixelMaterials/Shaders','Assets/Art/PixelMaterials/Effects',
+    $taskPublish = @('Assets/Art/Characters/Appearance03','Assets/Game/Appearance03','Assets/Game/WeaponInteractionDemo','Assets/Game/Throwables',
+        'Assets/Scenes/CharacterDemo.unity','Assets/Scenes/AppearanceWardrobe.unity','Assets/Art/PixelMaterials/Shaders','Assets/Art/PixelMaterials/Effects',
         'Assets/Art/PixelMaterials/Materials/Character/M_Skin_Light.mat','Assets/Art/PixelMaterials/Materials/Character/M_Skin_Medium.mat','Assets/Art/PixelMaterials/Materials/Character/M_Skin_Dark.mat',
         'Assets/Settings/PC_Renderer.asset','Assets/Settings/Mobile_Renderer.asset','Assets/Art/PixelMaterials/BuildReport.json')
-    if (Test-Path -LiteralPath "$taskStage/Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity") { $taskPublish += 'Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity' }
     if ($RebuildWeapons) { $taskPublish += @('Assets/Game/Weapons','Assets/Art/Weapons/Prefabs','Assets/Art/Weapons/Profiles','Assets/Audio') }
     foreach ($relative in $taskPublish) {
         $source = Join-Path $taskStage $relative

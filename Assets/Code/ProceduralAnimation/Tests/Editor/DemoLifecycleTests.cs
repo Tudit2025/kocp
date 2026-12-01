@@ -13,12 +13,16 @@ namespace Kocp.ProceduralAnimation.Tests
         [UnityTest]
         public IEnumerator DemoRunsAllActionsAndMotorUsesActualDisplacement()
         {
-            EditorSceneManager.OpenScene("Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity");
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+            var fixture = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
+            fixture.name = "Player";
+            if (!fixture.GetComponent<CharacterMotor>()) fixture.AddComponent<CharacterMotor>();
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.position = Vector3.down * .1f; floor.transform.localScale = new Vector3(30, .2f, 30);
             yield return new EnterPlayMode();
             Time.captureDeltaTime = 1f / 60;
             yield return null;
             var player = GameObject.Find("Player");
-            var input = player.GetComponent<TacticalDemoInput>(); input.enabled = false;
+            var input = player.GetComponent<TacticalDemoInput>(); if (input) input.enabled = false;
             var animation = player.GetComponent<ProceduralAnimator>(); animation.StateSource = null;
             var motor = player.GetComponent<CharacterMotor>();
             Vector3 previous = player.transform.position;

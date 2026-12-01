@@ -47,7 +47,7 @@
 - [背面近景](../../Assets/Art/MapProps/Preview/Detail/broadcast_ModernTwin_Rear.png)
 - [地脚与检修盖](../../Assets/Art/MapProps/Preview/Detail/broadcast_ModernTwin_Base.png)
 
-预览场景为 `Assets/Art/MapProps/Preview/BroadcastModernTwin.unity`，物件同时加入 ParkGallery 和 ParkAssembly。独立预览中的底板与灯光不在 Prefab 内。
+预览图片为 `Assets/Art/MapProps/Preview/BroadcastModernTwin.png`，陈列场景按需生成，物件同时加入 ParkGallery 和 ParkAssembly。独立预览中的底板与灯光不在 Prefab 内。
 
 Unity 菜单 `Tools > KOCP > Map Props > Rebuild Modern Broadcast Pole` 可单独重建。建模代码为 `ScenePropBroadcast.cs`，生成与预览代码为 `ScenePropBroadcastBuilder.cs`；两者位于 `Assets/Editor/MapProps`。完整库重建也覆盖该物件。验证命令和通用要求见 [制作标准](../../Docs/map-prop-production-standard.md)。
 

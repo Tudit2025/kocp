@@ -1,4 +1,5 @@
 using Kocp.Combat;
+using Kocp.PlayerControl;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,7 +28,7 @@ namespace Kocp.WeaponGameplay.Tests
             t.ResetTarget();return t;
         }
         GunplayShot Fire(WeaponDefinition d,DamageableTarget[] targets,Func<float> rng,float offset=0,Func<DamageableTarget,int,bool> visible=null)
-            =>GunplayResolver.Resolve(d,Vector3.zero,new Vector3(offset,0,5),Vector3.up,0,1,targets,visible,42,random:rng);
+            =>GunplayResolver.Resolve(d,new Vector3(offset,0,0),new Vector3(offset,0,5),0,1,targets,visible,42,random:rng);
         [TearDown] public void Cleanup(){foreach(var o in cleanup)if(o)Object.DestroyImmediate(o);cleanup.Clear();}
         [TestCase(0,.8f)][TestCase(1,.6f)][TestCase(4,0)]
         public void NegativeInnerRadius(float d,float expected)=>Assert.That(GunplayMath.BaseWeight(d,-1,4),Is.EqualTo(expected).Within(.00001f));
@@ -89,21 +90,34 @@ namespace Kocp.WeaponGameplay.Tests
         public void ShellThreatUsesUnionIncludingDifferentTargets()
         {
             var d=Weapon(2);d.pelletSpacingDegrees=20;
-            var a=Target(1);var b=Target(2);a.transform.position=GunplayMath.Sample(Vector3.zero,Vector3.forward*5,Vector3.up,0,2,20);
-            b.transform.position=GunplayMath.Sample(Vector3.zero,Vector3.forward*5,Vector3.up,1,2,20);
+            var a=Target(1);var b=Target(2);a.transform.position=GunplayMath.Sample(Vector3.zero,Vector3.forward*5,0,2,20);
+            b.transform.position=GunplayMath.Sample(Vector3.zero,Vector3.forward*5,1,2,20);
             foreach(var z in a.Zones)z.OuterRadius=.2f;foreach(var z in b.Zones)z.OuterRadius=.2f;
             var shot=Fire(d,new[]{a,b},()=>0);Assert.That(shot.Hits,Is.EqualTo(2));Assert.That(shot.Threats.Count,Is.EqualTo(2));
             Assert.That(shot.Pellets[0].Target,Is.Not.SameAs(shot.Pellets[1].Target));
+        }
+        [TestCase(1,1f)] [TestCase(7,1.1f)] [TestCase(7,0f)]
+        public void LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(int pellets,float scale)
+        {
+            var target=Target();target.MaximumHealth=1;target.ResetTarget();
+            target.Zones[0].DamageMultiplier=2;
+            var weapon=Weapon(pellets);weapon.impactImpulsePerDamage=scale;
+            int deaths=0;TargetHit lethal=default;target.Incapacitated+=hit=>{deaths++;lethal=hit;};
+            var shot=Fire(weapon,new[]{target},()=>0);
+            Assert.That(shot.Hits,Is.EqualTo(pellets));Assert.That(deaths,Is.EqualTo(1));
+            Assert.That(lethal.Impact.Value.Point,Is.EqualTo(target.ZoneCenter(0)));
+            Assert.That(Vector3.Distance(lethal.Impact.Value.Impulse,Vector3.forward*(weapon.damage*pellets*scale)),Is.LessThan(.001f));
+            Assert.That(target.HitCount,Is.EqualTo(1),"Later pellets must not reapply death or consume health twice");
         }
         [Test]
         public void OddEvenFanKeepsRadiusAndDoesNotDependOnBloom()
         {
             float[] odd={-9,-6,-3,0,3,6,9},even={-10,-6,-2,2,6,10};
-            for(int i=0;i<7;i++){Assert.That(GunplayMath.FanAngle(i,7,3),Is.EqualTo(odd[i]));Assert.That(GunplayMath.Sample(Vector3.zero,Vector3.forward*5,Vector3.up,i,7,3).magnitude,Is.EqualTo(5).Within(.00001f));}
+            for(int i=0;i<7;i++){Assert.That(GunplayMath.FanAngle(i,7,3),Is.EqualTo(odd[i]));Assert.That(GunplayMath.Sample(Vector3.zero,Vector3.forward*5,i,7,3).magnitude,Is.EqualTo(5).Within(.00001f));}
             for(int i=0;i<6;i++)Assert.That(GunplayMath.FanAngle(i,6,4),Is.EqualTo(even[i]));
             var d=Weapon(7);d.pelletSpacingDegrees=3;var t=Target();
-            var a=GunplayResolver.Resolve(d,Vector3.zero,Vector3.forward*5,Vector3.up,0,1,new[]{t},null,1);
-            var b=GunplayResolver.Resolve(d,Vector3.zero,Vector3.forward*5,Vector3.up,.5f,.3f,new[]{t},null,1);
+            var a=GunplayResolver.Resolve(d,Vector3.zero,Vector3.forward*5,0,1,new[]{t},null,1);
+            var b=GunplayResolver.Resolve(d,Vector3.zero,Vector3.forward*5,.5f,.3f,new[]{t},null,1);
             for(int i=0;i<7;i++)Assert.That(a.Pellets[i].Sample,Is.EqualTo(b.Pellets[i].Sample));
         }
         [TestCase(2,2,100,50,50)][TestCase(2,2,20,80,20)][TestCase(0,3,80,20,80)][TestCase(0,0,0,100,0)][TestCase(5,5,100,50,50)]
@@ -138,7 +152,7 @@ namespace Kocp.WeaponGameplay.Tests
             for(int i=0;i<40;i++)yield return null;
             player.SetCommand(true,true,false,target.ZoneCenter(1));yield return null;player.SetCommand(false,false,false,target.ZoneCenter(1));yield return null;
             Assert.That(player.LastShot,Is.Not.Null);Assert.That(player.LastShot.Pellets.Length,Is.EqualTo(7));Assert.That(player.State.ShotCount,Is.EqualTo(1));
-            Assert.That(player.LastShot.Suppression,Is.EqualTo(1));Assert.That(player.State.Bloom,Is.GreaterThan(0).And.LessThanOrEqualTo(.10001f),"Seven pellets add bloom once");
+            Assert.That(player.LastShot.Suppression,Is.EqualTo(1));Assert.That(player.State.Bloom,Is.GreaterThan(0).And.LessThanOrEqualTo(player.State.Definition.bloomPerShot+.00001f),"Seven pellets add bloom once");
             Assert.That(player.State.RecoilOffset.magnitude,Is.LessThanOrEqualTo(.26001f),"Seven pellets add recoil once");
             overlay.Opponent.Firing=true;bool suppressed=false;
             for(int i=0;i<420;i++){suppressed|=player.ShooterSuppression<.99f;if(suppressed)break;yield return null;}
@@ -148,5 +162,36 @@ namespace Kocp.WeaponGameplay.Tests
             Time.captureDeltaTime=0;yield return new ExitPlayMode();
         }
         [UnityTearDown] public IEnumerator Exit(){Time.captureDeltaTime=0;Time.timeScale=1;if(Application.isPlaying)yield return new ExitPlayMode();}
+        [UnityTest]
+        public IEnumerator PlayerCameraAimAndRecoilResolveActualSurfacesBeforeFiring()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
+            var overlay=Object.FindFirstObjectByType<GunplayDemoOverlay>();var demo=overlay.Demo;
+            demo.KeyboardControls=false;demo.Player.SetControlsEnabled(false);
+            foreach(var station in demo.Stations)station.Automatic=false;
+            var player=demo.Player;var weapons=player.Weapons;
+            weapons.RequestEquip(Array.FindIndex(weapons.Catalog.weapons,d=>d.id=="300ss"));
+            for(int i=0;i<40;i++)yield return null;
+            var surface=GameObject.CreatePrimitive(PrimitiveType.Cube);cleanup.Add(surface);surface.layer=31;
+            surface.transform.position=player.transform.position+new Vector3(0,2,8);surface.transform.localScale=new Vector3(10,10,.3f);
+            var cameraObject=new GameObject("Aim integration camera");cleanup.Add(cameraObject);
+            var camera=cameraObject.AddComponent<Camera>();camera.pixelRect=new Rect(0,0,800,600);
+            camera.transform.position=surface.transform.position+new Vector3(2,5,-8);camera.transform.LookAt(surface.transform.position);
+            player.Camera=camera;weapons.HitMask=1<<31;weapons.TargetFilter=_=>false;Physics.SyncTransforms();
+            Vector3 screen=camera.WorldToScreenPoint(surface.transform.position);
+            var ray=camera.ScreenPointToRay(screen);
+            Assert.That(surface.GetComponent<Collider>().Raycast(ray,out var hit,camera.farClipPlane),Is.True);
+            player.UpdateAimPoint(screen);
+            Assert.That(Vector3.Distance(weapons.InputAimPoint,hit.point),Is.LessThan(.001f));
+            weapons.SetCommand(true,true,false,weapons.InputAimPoint);weapons.Tick(.01f);
+            Assert.That(weapons.ProcessFire(),Is.True);
+            Assert.That(Vector3.Distance(weapons.LastShot.Cursor,hit.point),Is.LessThan(.001f));
+            var pellet=weapons.LastShot.Pellets[0];
+            Assert.That(Vector3.Cross((pellet.End-weapons.LastShot.Origin).normalized,(hit.point-weapons.LastShot.Origin).normalized).magnitude,Is.LessThan(.001f));
+            Vector3 recoiled=weapons.EffectiveAimPoint;
+            Assert.That(Vector3.Distance(recoiled,surface.GetComponent<Collider>().ClosestPoint(recoiled)),Is.LessThan(.001f));
+            Assert.That(Vector3.Distance(recoiled,hit.point),Is.GreaterThan(.01f));
+            weapons.ClearCommand();Time.captureDeltaTime=0;yield return new ExitPlayMode();
+        }
     }
 }

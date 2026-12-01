@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskStage = Join-Path $taskRoot 'Temp/ParkAIValidation'
 $taskLogs = Join-Path $taskRoot 'Logs/ParkAI'
-$taskScene = 'Assets/Scenes/ParkVisualReview.unity'
+$taskScene = 'Assets/Scenes/ParkPrototype03.unity'
 $taskSceneHash = (Get-FileHash -LiteralPath "$taskRoot/$taskScene").Hash
 New-Item -ItemType Directory -Force -Path $taskStage,$taskLogs | Out-Null
 . (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')
@@ -37,7 +37,8 @@ if (Test-Path -LiteralPath "$taskStage/Logs/ParkAI/Encounter.png") {
 }
 if ($CopyBack) {
     if ((Get-FileHash -LiteralPath "$taskRoot/$taskScene").Hash -ne $taskSceneHash) { throw 'The park scene changed during validation. Re-run against the latest scene before publishing.' }
-    foreach ($relative in @('Assets/Code/AI','Assets/Game/ParkVisualReview/AI')) {
+    $taskPublish = @('Assets/Game/ParkVisualReview/AI','Assets/Game/ParkPrototype03','Assets/Art/Characters/Appearance03/Meshes')
+    foreach ($relative in @('Assets/Code/AI') + $taskPublish) {
         $source = Join-Path $taskStage $relative
         foreach ($file in Get-ChildItem -LiteralPath $source -Recurse -File -Filter '*.meta') {
             $destination = Join-Path $taskRoot $file.FullName.Substring($taskStage.Length + 1)
@@ -52,8 +53,10 @@ if ($CopyBack) {
     }
     $taskEditorMeta = 'Assets/Editor/SceneReview/ParkAiSceneBuilder.cs.meta'
     if (-not (Test-Path -LiteralPath "$taskRoot/$taskEditorMeta")) { Copy-Item -LiteralPath "$taskStage/$taskEditorMeta" -Destination "$taskRoot/$taskEditorMeta" }
-    & robocopy "$taskStage/Assets/Game/ParkVisualReview/AI" "$taskRoot/Assets/Game/ParkVisualReview/AI" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw 'Could not publish navigation data.' }
+    foreach ($relative in $taskPublish) {
+        & robocopy "$taskStage/$relative" "$taskRoot/$relative" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "Could not publish $relative" }
+    }
     Copy-Item -LiteralPath "$taskStage/$taskScene" -Destination "$taskRoot/$taskScene"
 }
 Write-Output "PASS: $($taskReport.'test-run'.passed) tests. Report: $taskResults; CopyBack=$CopyBack"

@@ -18,7 +18,7 @@
 
 `Assets/Art/MapProps/Prefabs/Park/P_broadcast_ModernTwin.prefab` 为约 4.8 米高的完整物件，参考用户选定的现代公园式广播杆。包括两只浅色内凹号角、深色杆身、支架、走线、检修盖、地脚连接和带护笼警示灯。朝前的号角指向本地 -Z，另一只背向并略低；两者略向下倾斜。
 
-使用现有材质，警示灯以已有黄色表面与暖白发光带表达，不含声音、闪烁和实际灯光。该物件的完整预览场景为 `Preview/BroadcastModernTwin.unity`；[整杆预览](../../Assets/Art/MapProps/Preview/BroadcastModernTwin.png)、[顶部近景](../../Assets/Art/MapProps/Preview/Detail/broadcast_ModernTwin_Head.png) 和 [物件参数与参考来源](broadcast-modern-twin.md) 可用于检查造型。
+使用现有材质，警示灯以已有黄色表面与暖白发光带表达，不含声音、闪烁和实际灯光。该物件的预览按需生成；[整杆预览](../../Assets/Art/MapProps/Preview/BroadcastModernTwin.png)、[顶部近景](../../Assets/Art/MapProps/Preview/Detail/broadcast_ModernTwin_Head.png) 和 [物件参数与参考来源](broadcast-modern-twin.md) 可用于检查造型。
 
 单独重建使用 Unity 菜单 `Tools > KOCP > Map Props > Rebuild Modern Broadcast Pole`，只更新该物件及相关索引、陈列和公园预览，不重建已有 465 个物件。
 
@@ -29,13 +29,13 @@
 ## 使用
 
 - 预制体：`Assets/Art/MapProps/Prefabs`，按原清单的 15 个场景分类。
-- 公园拼装示例：`Assets/Art/MapProps/Preview/ParkAssembly.unity`。
-- 分类陈列场景：`Assets/Art/MapProps/Preview/*Gallery.unity`，每个物件前的三位编号对应资产索引。
+- 公园拼装示例：`Assets/Scenes/ParkPrototype03.unity`。
+- 分类陈列图片：`Assets/Art/MapProps/Preview/*Gallery.png`，每个物件前的三位编号对应资产索引。
 - 中文条目、变体、预制体路径、尺寸、面数及材质对应：`Assets/Art/MapProps/AssetCatalog.csv`。
 - 检查报告：`Assets/Art/MapProps/BuildReport.json`。
 - 精细度对照：`Assets/Art/MapProps/DetailComparison.csv`；近景原图位于 `Preview/Detail`。
 - 图片预览：同一 `Preview` 目录中的 PNG；`ParkTopDown.png` 为 75° 俯视，`MaterialDetail.png` 用于检查像素密度。
-- Unity 菜单：`Tools > KOCP > Map Props > Open Park Assembly`，附加打开示例。
+- Unity 菜单：`Tools > KOCP > Map Props > Open Park Assembly`，打开当前公园；陈列由重建菜单临时生成，选中物件也可用 `Assets > KOCP > Preview Selected Prefab (Unsaved)`。
 
 直接将 Prefab 拖入场景。1 Unity 单位为 1 米；根缩放保持 `(1,1,1)`。地表模块的铺设面为 Y=0；组合体以落地位置为原点。屋顶、篮板、栏杆等单独组件保留装配时的高度，方便与同组组件按共同原点对齐。CSV 尺寸包含可见几何，不代表占地网格。
 

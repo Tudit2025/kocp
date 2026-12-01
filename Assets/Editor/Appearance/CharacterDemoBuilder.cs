@@ -14,7 +14,6 @@ namespace Kocp.Appearance.Editor
     public static class CharacterDemoBuilder
     {
         public const string ScenePath="Assets/Scenes/CharacterDemo.unity";
-        public static readonly string[] LegacyScenes={"Assets/Scenes/AppearanceWardrobe.unity","Assets/Scenes/WeaponsGameplay.unity","Assets/Scenes/WeaponInteractionDemo.unity"};
         [MenuItem("Tools/KOCP/Character Demo/Build Unified Demo")]
         public static void BuildFromMenu()=>AppearanceBuilder.Build();
         public static void Build()
@@ -22,10 +21,7 @@ namespace Kocp.Appearance.Editor
             CharacterRenderingBuilder.Configure();
             AppearanceBuilder.BuildAssets();
             WeaponInteractionDemoBuilder.BuildLayout();
-            UpgradeLegacyScenes();
-            var scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath).ToList();
-            foreach(var scene in scenes)if(LegacyScenes.Contains(scene.path))scene.enabled=false;
-            scenes.Insert(0,new EditorBuildSettingsScene(ScenePath,true));EditorBuildSettings.scenes=scenes.ToArray();
+            Kocp.SceneManagement.Editor.DemoSceneCatalog.ConfigureBuildSettings();
             EditorSceneManager.OpenScene(ScenePath);AssetDatabase.SaveAssets();AssetDatabase.Refresh();
         }
         [MenuItem("Tools/KOCP/Character Demo/Open Unified Demo")]
@@ -55,29 +51,6 @@ namespace Kocp.Appearance.Editor
             wardrobe.Weapons=demo.Player.Weapons;wardrobe.Input=demo.Player;wardrobe.Motor=demo.Player.Motor;wardrobe.Camera=demo.Camera;
             var controls=demo.gameObject.AddComponent<CharacterDemoControls>();controls.Demo=demo;controls.Wardrobe=wardrobe;
             controls.Characters=actors.Select(a=>a.GetComponent<CharacterOutline>()).ToArray();
-        }
-        static void UpgradeLegacyScenes()
-        {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(AppearanceBuilder.PlayerPath);
-            var dressed=prefab.GetComponent<CharacterAppearance>();
-            var paths=LegacyScenes.Concat(new[]{"Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity","Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity"});
-            foreach(string path in paths)
-            {
-                if(!File.Exists(path))continue;
-                var scene=EditorSceneManager.OpenScene(path);
-                foreach(var animation in UnityEngine.Object.FindObjectsByType<ProceduralAnimator>(FindObjectsSortMode.None))
-                {
-                    if(animation.GetComponent<CharacterAppearance>())continue;
-                    var appearance=animation.gameObject.AddComponent<CharacterAppearance>();appearance.Catalog=dressed.Catalog;
-                    appearance.Target=animation.GetComponentInChildren<SkinnedMeshRenderer>();appearance.SetInitialSelection(dressed.Catalog.defaults);
-                    appearance.Target.sharedMesh=dressed.Target.sharedMesh;appearance.Target.sharedMaterials=dressed.Target.sharedMaterials;
-                    var outline=animation.gameObject.AddComponent<CharacterOutline>();outline.Target=appearance.Target;
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(appearance.Target);
-                }
-                if(LegacyScenes.Contains(path)&&!UnityEngine.Object.FindFirstObjectByType<LegacyDemoRedirect>())
-                    new GameObject("Open Unified Character Demo").AddComponent<LegacyDemoRedirect>();
-                EditorSceneManager.SaveScene(scene);
-            }
         }
     }
 }

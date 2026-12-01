@@ -27,7 +27,8 @@ namespace Kocp.Throwables.Editor
                 for(int clip=0;clip<4;clip++)
                 {
                     bool armed=clip==3;
-                    EditorSceneManager.OpenScene(armed?"Assets/Scenes/CharacterDemo.unity":ThrowableSampleBuilder.ScenePath);
+                    EditorSceneManager.OpenScene(ThrowableSampleBuilder.ScenePath);
+                    Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(!armed);
                     GameObject actor=armed?GameObject.Find("Player"):Object.FindFirstObjectByType<ThrowableSampleInput>().gameObject;
                     var animation=actor.GetComponent<ProceduralAnimator>();animation.AutomaticEvaluation=false;animation.StateSource=null;animation.Initialize();
                     var appearance=actor.GetComponent<Kocp.Appearance.CharacterAppearance>();if(appearance)appearance.Apply(appearance.Selection);

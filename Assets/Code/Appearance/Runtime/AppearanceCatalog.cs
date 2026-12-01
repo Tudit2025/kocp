@@ -38,11 +38,12 @@ namespace Kocp.Appearance
     public sealed class AppearanceSelection
     {
         public int version = 1, skin, hair;
+        public string bodyId;
         public ItemSelection upper = new ItemSelection(), lower = new ItemSelection(), head = new ItemSelection();
         public ItemSelection[] additions = Array.Empty<ItemSelection>();
         public AppearanceSelection Copy()
         {
-            var copy = new AppearanceSelection { version = version, skin = skin, hair = hair,
+            var copy = new AppearanceSelection { version = version, bodyId = bodyId, skin = skin, hair = hair,
                 upper = upper?.Copy(), lower = lower?.Copy(), head = head?.Copy() };
             copy.additions = new ItemSelection[additions?.Length ?? 0];
             for (int i = 0; i < copy.additions.Length; i++) copy.additions[i] = additions[i]?.Copy();
@@ -54,6 +55,8 @@ namespace Kocp.Appearance
     public sealed class AppearanceCatalog : ScriptableObject
     {
         public const int SaveVersion = 1;
+        public AppearanceBodyProfile bodyProfile;
+        public int SelectionVersion => bodyProfile ? 2 : SaveVersion;
         public Mesh body;
         public string[] boneNames;
         public Material[] skinMaterials, hairMaterials;
@@ -71,9 +74,17 @@ namespace Kocp.Appearance
 
         public void Validate()
         {
-            if (!body || body.subMeshCount != Enum.GetValues(typeof(SurfaceRegion)).Length ||
+            if (bodyProfile) bodyProfile.Validate();
+            if (!body || body.subMeshCount != (bodyProfile ? bodyProfile.regionNames.Length : Enum.GetValues(typeof(SurfaceRegion)).Length) ||
                 boneNames == null || boneNames.Length != body.bindposes.Length)
                 throw new InvalidOperationException("Appearance body regions or skeleton are invalid.");
+            if (bodyProfile)
+            {
+                bodyProfile.CheckMesh(body);
+                if (boneNames.Length != bodyProfile.boneNames.Length) throw new InvalidOperationException("Body profile bone count mismatch.");
+                for (int i = 0; i < boneNames.Length; i++)
+                    if (boneNames[i] != bodyProfile.boneNames[i]) throw new InvalidOperationException("Body profile bone order mismatch.");
+            }
             Palette(skinMaterials); Palette(hairMaterials);
             var ids = new HashSet<string>(StringComparer.Ordinal);
             if (items == null) throw new InvalidOperationException("Appearance items are missing.");
@@ -88,6 +99,14 @@ namespace Kocp.Appearance
                 if (item.footwearMesh && (item.category != AppearanceCategory.LowerBody || item.footwearRegions == 0 ||
                     item.footwearMesh.bindposes.Length != boneNames.Length))
                     throw new InvalidOperationException("Footwear detail must use a lower-body palette and the body's bind space: " + item.id);
+                if (bodyProfile)
+                {
+                    if (item.mesh) bodyProfile.CheckMesh(item.mesh);
+                    if (item.footwearMesh) bodyProfile.CheckMesh(item.footwearMesh);
+                    int allowed = (1 << bodyProfile.regionNames.Length) - 1;
+                    if (((item.hiddenRegions | item.coloredRegions | item.footwearRegions) & ~allowed) != 0)
+                        throw new InvalidOperationException("Item uses an unknown body region: " + item.id);
+                }
             }
             CheckSelection(defaults);
         }
@@ -100,7 +119,8 @@ namespace Kocp.Appearance
 
         public void CheckSelection(AppearanceSelection value)
         {
-            if (value == null || value.version != SaveVersion) throw new ArgumentException("Unsupported appearance save version.");
+            if (value == null || value.version != SelectionVersion) throw new ArgumentException("Unsupported appearance save version.");
+            if (bodyProfile && value.bodyId != bodyProfile.bodyId) throw new ArgumentException("Outfit is for a different body.");
             if (value.skin < 0 || value.skin >= skinMaterials.Length || value.hair < 0 || value.hair >= hairMaterials.Length)
                 throw new ArgumentException("Skin or hair palette index is invalid.");
             CheckItem(value.upper, AppearanceCategory.UpperFitted);
@@ -116,6 +136,18 @@ namespace Kocp.Appearance
                     throw new ArgumentException("Torso additions occupy the same location.");
                 occupied |= item.occupies;
             }
+        }
+
+        public AppearanceSelection MigrateSelection(AppearanceSelection saved)
+        {
+            if (saved == null) throw new ArgumentException("Appearance save is empty.");
+            var result = saved.Copy();
+            // Item IDs and palette order have the same meaning in both catalogs.
+            // Unknown/unadapted items fail CheckSelection instead of silently replacing clothing.
+            if (bodyProfile && result.version == 1 && string.IsNullOrEmpty(result.bodyId))
+            { result.version = SelectionVersion; result.bodyId = bodyProfile.bodyId; }
+            CheckSelection(result);
+            return result;
         }
 
         AppearanceItem CheckItem(ItemSelection pick, AppearanceCategory category)

@@ -5,6 +5,17 @@ using UnityEngine;
 namespace Kocp.Combat
 {
     public enum HitZone { Head,UpperChest,Abdomen,LowerBody }
+    /// <summary>World-space attack impulse (N*s) and application point. Independent of health/armor damage.</summary>
+    public readonly struct HitImpact
+    {
+        public readonly Vector3 Impulse,Point;
+        public HitImpact(Vector3 impulse,Vector3 point)
+        {
+            if(!Finite(impulse)||!Finite(point))throw new ArgumentException("Attack impact must be finite.");
+            Impulse=impulse;Point=point;
+        }
+        static bool Finite(Vector3 value)=>float.IsFinite(value.x)&&float.IsFinite(value.y)&&float.IsFinite(value.z);
+    }
     [Serializable]
     public sealed class HitZoneSettings
     {
@@ -20,8 +31,10 @@ namespace Kocp.Combat
         public readonly float HealthDamage,ArmorDamage;
         public readonly bool ArmorBroken,Killed;
         public readonly Vector3 Direction;
-        public TargetHit(HitZone zone,float health,float armor,bool broken,bool killed,Vector3 direction=default)
-        {Zone=zone;HealthDamage=health;ArmorDamage=armor;ArmorBroken=broken;Killed=killed;Direction=direction;}
+        // Null preserves legacy directional hits; an explicit zero impulse requests a natural collapse.
+        public readonly HitImpact? Impact;
+        public TargetHit(HitZone zone,float health,float armor,bool broken,bool killed,Vector3 direction=default,HitImpact? impact=null)
+        {Zone=zone;HealthDamage=health;ArmorDamage=armor;ArmorBroken=broken;Killed=killed;Direction=direction;Impact=impact;}
     }
     [UnityEngine.Scripting.APIUpdating.MovedFrom(true, "Kocp.WeaponGameplay", "Kocp.WeaponGameplay", "DamageableTarget")]
     public sealed class DamageableTarget:MonoBehaviour
@@ -67,14 +80,14 @@ namespace Kocp.Combat
         public Vector3 ZoneCenter(int zone)=>Zones[zone].Center(transform);
         public void ApplyDamage(float amount){ApplyHit(HitZone.UpperChest,amount,0);}
         // Input damage already includes the zone multiplier. Torso zones and pellets share one live pool.
-        public TargetHit ApplyHit(HitZone zone,float damage,int penetration,Vector3 direction=default)
+        public TargetHit ApplyHit(HitZone zone,float damage,int penetration,Vector3 direction=default,HitImpact? impact=null)
         {
             if(!float.IsFinite(damage)||damage<=0||Health<=0)return default;
             bool head=zone==HitZone.Head;float old=head?HeadArmor:TorsoArmor;
             var split=CombatMath.SplitDamage(damage,Mathf.Clamp(penetration,0,5),head?HeadArmorGrade:TorsoArmorGrade,old);
             if(head)HeadArmor=old-split.Armor;else TorsoArmor=old-split.Armor;
             Health=Mathf.Max(0,Health-split.Health);HitCount++;
-            LastHit=new TargetHit(zone,split.Health,split.Armor,old>0&&old-split.Armor<=.0001f,Health==0,direction);
+            LastHit=new TargetHit(zone,split.Health,split.Armor,old>0&&old-split.Armor<=.0001f,Health==0,direction,impact);
             if(Health==0) Incapacitated?.Invoke(LastHit);
             Damaged?.Invoke(LastHit);return LastHit;
         }

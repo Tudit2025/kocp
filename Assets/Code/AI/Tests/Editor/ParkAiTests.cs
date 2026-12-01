@@ -10,6 +10,7 @@ using Kocp.Appearance;
 using Kocp.ProceduralAnimation;
 using Kocp.SceneReview;
 using Kocp.WeaponGameplay;
+using Kocp.PlayerVisualHints.Vision;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,9 +20,11 @@ using Object = UnityEngine.Object;
 
 namespace Kocp.AI.Tests
 {
+    [TestFixture("Assets/Scenes/ParkPrototype03.unity")]
     public sealed class ParkAiTests
     {
-        const string ScenePath = "Assets/Scenes/ParkVisualReview.unity";
+        readonly string ScenePath;
+        public ParkAiTests(string scenePath) { ScenePath = scenePath; }
         [Test]
         public void SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes()
         {
@@ -66,6 +69,7 @@ namespace Kocp.AI.Tests
                 walked += Vector3.ProjectOnPlane(adapter.Position - last, Vector3.up).magnitude; last = adapter.Position;
             }
             Assert.That(nav.Status, Is.EqualTo(AiNavigationStatus.Arrived), adapter.Position.ToString());
+            Assert.That(Vector3.ProjectOnPlane(adapter.Velocity, Vector3.up).magnitude, Is.LessThan(.15f), "Arrival must wait for actual braking");
             Assert.That(walked, Is.GreaterThan(6.5f), "Route must go around the wall instead of through it.");
             Assert.That(Vector3.ProjectOnPlane(adapter.Position - new Vector3(5.5f, 0, 6), Vector3.up).magnitude, Is.LessThan(.6f));
         }
@@ -110,7 +114,8 @@ namespace Kocp.AI.Tests
             var instance = Object.Instantiate(encounter.Review.PlayerPrefab, new Vector3(0, .05f, -2), Quaternion.identity);
             var input = instance.GetComponent<WeaponGameInput>(); var animator = instance.GetComponent<ProceduralAnimator>();
             var originalRig = animator.Rig; var oldSource = animator.StateSource;
-            var adapter = instance.AddComponent<CharacterAiAdapter>();
+            var adapter = instance.GetComponent<CharacterAiAdapter>();
+            if (!adapter) adapter = instance.AddComponent<CharacterAiAdapter>();
             var brain = instance.AddComponent<AiBrain>(); brain.Initialize();
             Assert.That(brain.Actor, Is.SameAs(adapter)); Assert.That(input.enabled, Is.False);
             Assert.That(animator.StateSource, Is.SameAs(adapter)); Assert.That(animator.Rig, Is.SameAs(originalRig));
@@ -126,6 +131,7 @@ namespace Kocp.AI.Tests
             EditorSceneManager.OpenScene(ScenePath); yield return new EnterPlayMode(); Time.captureDeltaTime = 1f / 60;
             yield return null;
             var encounter = Object.FindFirstObjectByType<ParkAiEncounter>();
+            Assert.That(encounter, Is.Not.Null, "The park encounter must be loaded before testing cover movement");
             AiBrain selected = null;
             for (int i = 0; i < 360 && !selected; i++)
             {
@@ -144,10 +150,14 @@ namespace Kocp.AI.Tests
             }
             Assert.That(sought, Is.True, "Suppression must result in a cover move.");
             Assert.That(held, Is.True, "The guard must reach cover rather than repeatedly choosing blocked points.");
-            bool ownsCover = false;
-            foreach (var point in AiCoverPoint.Active) if (point.Occupant == selected) ownsCover = true;
-            Assert.That(ownsCover, Is.True);
+            AiCoverPoint reservedCover = null;
+            foreach (var point in AiCoverPoint.Active) if (point.Occupant == selected) reservedCover = point;
+            Assert.That(reservedCover, Is.Not.Null);
             Assert.That(Vector3.ProjectOnPlane(actor.Velocity, Vector3.up).magnitude, Is.LessThan(.15f));
+            Vector3 heldPosition = actor.Position;
+            for (int i = 0; i < 30; i++) yield return null;
+            Assert.That(Vector3.ProjectOnPlane(actor.Position - reservedCover.transform.position, Vector3.up).magnitude, Is.LessThan(.6f));
+            Assert.That(Vector3.ProjectOnPlane(actor.Position - heldPosition, Vector3.up).magnitude, Is.LessThan(.1f), "A guard must not slide out of cover after arrival");
         }
         [UnityTest]
         public IEnumerator ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline()
@@ -163,6 +173,66 @@ namespace Kocp.AI.Tests
             shooter.Weapons.SetCommand(true, true, false, friend.AimPoint); shooter.Weapons.Tick(.01f);
             shooter.Weapons.ClearCommand(); Assert.That(shooter.Weapons.ProcessFire(), Is.False);
             yield return null; Assert.That(shooter.Weapons.State.ShotCount, Is.EqualTo(before));
+        }
+        [UnityTest]
+        public IEnumerator FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands()
+        {
+            EditorSceneManager.OpenScene(ScenePath); yield return new EnterPlayMode(); yield return null;
+            var encounter = Object.FindFirstObjectByType<ParkAiEncounter>();
+            var playerVision = encounter.Review.VisualHints.GetComponent<ScreenSpaceVisionHint>();
+            playerVision.ViewAngle = 100; playerVision.EyeHeight = 1.55f; playerVision.ViewDistance = 18;
+            encounter.SyncVisionSettings();
+            foreach (var guard in encounter.Guards)
+            {
+                Assert.That(guard.Perception.ViewAngle, Is.EqualTo(playerVision.ViewAngle));
+                Assert.That(guard.Perception.EyeHeight, Is.EqualTo(playerVision.EyeHeight));
+                Assert.That(guard.Perception.ViewDistance, Is.EqualTo(playerVision.ViewDistance));
+                Assert.That(guard.Perception.OcclusionMask.value, Is.EqualTo(playerVision.OccluderLayers.value));
+                guard.enabled = false;
+            }
+            var shooter = (CharacterAiAdapter)encounter.Guards[0].ActorSource;
+            var target = encounter.Review.Player.GetComponent<CharacterAiAdapter>();
+            target.Weapons.Combatant.ResetTarget();
+            shooter.Weapons.Combatant.ResetTarget();
+            shooter.Root.GetComponent<CharacterController>().enabled = false;
+            target.Root.GetComponent<CharacterController>().enabled = false;
+            shooter.Root.SetPositionAndRotation(new Vector3(200, 0, 200), Quaternion.identity);
+            target.Root.position = shooter.Position + Vector3.forward * 8;
+            shooter.Root.GetComponent<CharacterController>().enabled = true;
+            target.Root.GetComponent<CharacterController>().enabled = true;
+            shooter.TakeControl();
+            var sight = shooter.GetComponent<AiPerception>();
+            sight.Tick(Time.time, true);
+            Assert.That(sight.Target, Is.SameAs(target));
+            int shots = shooter.Weapons.State.ShotCount;
+            ArmShot(shooter, target.AimPoint);
+            shooter.Root.rotation = Quaternion.Euler(0, 180, 0);
+            Assert.That(sight.Visible, Is.True);
+            Assert.That(shooter.Weapons.ProcessFire(), Is.False, "Turning after Update must cancel the queued shot");
+            Assert.That(shooter.Weapons.TargetFilter(target.Weapons.Combatant), Is.False);
+            shooter.Root.rotation = Quaternion.identity;
+            ArmShot(shooter, target.AimPoint);
+            var blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            blocker.transform.localScale = new Vector3(4, 4, 1);
+            blocker.transform.position = shooter.Position + new Vector3(0, 2, 4);
+            Assert.That(shooter.Weapons.ProcessFire(), Is.False, "A new wall must block without a new perception scan");
+            Assert.That(shooter.Weapons.TargetPointFilter(target.Weapons.Combatant, target.AimPoint), Is.False);
+            blocker.transform.position += Vector3.right * 20;
+            ArmShot(shooter, target.AimPoint);
+            shooter.Weapons.SetCommand(true, true, false, shooter.Eye - Vector3.forward * 5);
+            Assert.That(shooter.Weapons.ProcessFire(), Is.False, "The final aim must also be inside the cone");
+            Assert.That(shooter.Weapons.State.ShotCount, Is.EqualTo(shots));
+            ArmShot(shooter, target.AimPoint);
+            Assert.That(shooter.Weapons.TargetPointFilter(target.Weapons.Combatant, target.AimPoint), Is.True);
+            Assert.That(shooter.Weapons.ProcessFire(), Is.True, "A visible, exposed target can still be shot");
+            Assert.That(shooter.Weapons.State.ShotCount, Is.EqualTo(shots + 1));
+            Object.Destroy(blocker);
+        }
+        static void ArmShot(CharacterAiAdapter shooter, Vector3 aim)
+        {
+            shooter.Weapons.Tick(1);
+            shooter.Command(Vector3.zero, shooter.Root.forward, false, false, aim, true, true);
+            shooter.Weapons.Tick(.01f);
         }
         static void Capture(ParkVisualReview review)
         {

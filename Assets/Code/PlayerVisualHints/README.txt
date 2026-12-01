@@ -6,6 +6,23 @@ PlayerVisualHintSystem 在 LateUpdate（顺序 1200，位于射击结算之后�
 将同一份 PlayerVisualState 分发给注册的 IPlayerVisualHint。
 快照中的 Forward 为玩家世界朝向；省略时默认为世界前方，已有调用保持兼容。
 
+PlayerCrosshairHint：唯一的武器十字准星绘制器，属于 Runtime，不依赖枪械或输入。
+PlayerVisualState.Crosshair 提供屏幕准星中心与 0～1 的实时扩散比例，缺失或非法时隐藏。
+四条白色短线带黑色描边，中央空隙及淡色范围环随扩散张开/收拢；默认半径 6～42 像素
+（1440×900 参考分辨率），线长 8、线宽 2。后坐改变中心，扩散改变范围，两者独立。
+范围表示当前准确度损失比例，不是概率命中模型中所有弹丸的几何落点边界。
+
+Weapons/Kocp.PlayerVisualHints.Weapons 是只读适配层，WeaponPlayerVisualSource 包装现有
+PlayerSource，保留生命、选中、朝向和投掷快照，再追加枪械状态。
+扩散比例为 clamp01(WeaponState.AccuracyLoss / WeaponDefinition.baseAccuracy)，包含状态损失和连射扩散。
+步行与未瞄准共用较宽的基准；站定右键瞄准后逐渐收拢，松开右键或开始移动立即张开。
+切枪即读取新武器，射击后增加、按实际恢复速度收拢；基础准确度为零时显示最大范围。
+ViewCamera 将 EffectiveAimPoint 转成屏幕位置，沿用相机射线实际落点与后坐重投射。
+收枪、换弹、死亡、布娃娃、投掷、无相机、离开视口时隐藏。宿主用 ShowCrosshair
+控制奔跑、鼠标悬停 UI、输入禁用和观察视角；不向玩法写回数据，不读取鼠标设备。
+接入：绑定 Weapons、ViewCamera、可选 PlayerSource，交给 PlayerVisualHintSystem.Bind，
+并 Register 一个 PlayerCrosshairHint。组合 ThrowablePlayerVisualSource 时保留 Crosshair 字段。
+
 PlayerSelectionRingHint：复用现有脚下圈对象及材质，以世界空间偏移跟随脚底位置。
 不继承玩家朝向和缩放。Marker 应是独立的显示对象，不能指向系统或数据源的宿主。
 外层 Markers 开关仍然生效；取消选中只隐藏圈，不隐藏生命 UI。
@@ -16,7 +33,7 @@ PlayerHealthHint：显示生命、头甲和躯干甲，保留现有中文格式�
 
 ScreenSpaceVisionHint（独立 Vision 程序集）：屏幕空间的视野遮罩。
 默认前方 120 度，离脚底 1.6 米处发射水平视线；低于该高度的碰撞箱不遮挡。
-前方无遮挡区域完全透明；视锥外、障碍物后方覆盖浅灰底色及 / 方向斜线。
+前方无遮挡区域完全透明；视锥外、障碍物后方仅覆盖一层淡灰色 / 方向斜线，线间完全透明，无底色。
 使用 Screen Space Overlay Canvas 和不接收射线的 RawImage，不修改场景材质、
 光照、地面或世界网格，也不截获鼠标输入。生命 UI 等现有 IMGUI 位于遮罩上方。
 
@@ -28,8 +45,8 @@ OccluderLayers：参与遮挡的物理层；默认 Physics.DefaultRaycastLayers�
 ViewAngle / EyeHeight：默认 120 度 / 1.6 米，可按角色视线高度调整。
 ViewDistance：默认 0，自动覆盖当前画面；设为正数才启用额外距离限制。
 RayCount：默认 1025 条视线，可在 65～4097 间调整角度采样精度及开销。
-StripeSpacing / StripeWidth：斜线间距 12 像素、宽 2 像素，不随相机移动或缩放改变。
-HatchColor / WashOpacity：浅灰斜线颜色、透明度与背景覆盖强度。
+StripeSpacing / StripeWidth：斜线间距 16 像素、宽 1 像素，不随相机移动或缩放改变。
+HatchColor：淡灰斜线颜色与透明度，默认不透明度 16%，不叠加背景覆盖。
 SortingOrder：默认 -100，其他 Screen Space Overlay UI 可以排在其上方。
 
 PlayerVisionModel 只计算视野数据，通过 IPlayerVisionOcclusion 替换遮挡查询。
@@ -89,6 +106,8 @@ Combat/ 是单独程序集的适配层，读取 DamageableTarget，不写回玩�
 现有场景
 --------
 ParkVisualReview 启动时装配系统，转交原 SelectionMarker，并显示玩家生命/护甲。
+公园跟随玩家视角和 Gunplay 自由试玩均注册动态十字准星；其他视角隐藏。
+输入脚本和 GunplayDemoOverlay 的旧固定“+”已移除，避免叠加多个准星。
 同时启用视野遮罩，相机和自身碰撞排除自动绑定；M 只控制场景标记，不影响视野。
 圈沿用原网格中烘焙的位置，通过初始世界偏移保持现有外观。M 继续控制场景标记。
 GunplayDemoOverlay 启动时装配生命提示，将绘制委托给 PlayerHealthHint；

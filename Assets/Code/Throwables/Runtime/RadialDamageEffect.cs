@@ -7,6 +7,8 @@ namespace Kocp.Throwables
     {
         [Min(.01f)] public float Radius = 4;
         [Min(0)] public float MaximumDamage = 100;
+        [Tooltip("Impulse at the blast origin (N*s), with the same distance falloff as damage.")]
+        [Min(0)] public float MaximumImpulse = 90;
         public bool DamageOwner;
         public bool RequireLineOfSight = true;
         public LayerMask TargetMask = ~0;
@@ -15,7 +17,7 @@ namespace Kocp.Throwables
         public void Execute(ThrowableDetonation detonation)
         {
             if (!float.IsFinite(Radius) || Radius <= 0 || !float.IsFinite(MaximumDamage) || MaximumDamage < 0 ||
-                !ThrowTrajectory.IsFinite(detonation.Position)) return;
+                !float.IsFinite(MaximumImpulse) || MaximumImpulse < 0 || !ThrowTrajectory.IsFinite(detonation.Position)) return;
             // Query per blast: no global registry and no fixed-size buffer that can silently drop targets.
             var hits = new Dictionary<IThrowableHitReceiver, ThrowableHit>();
             foreach (var collider in Physics.OverlapSphere(detonation.Position, Radius, TargetMask, QueryTriggerInteraction.Collide))
@@ -28,7 +30,7 @@ namespace Kocp.Throwables
                 if (distance >= Radius || (RequireLineOfSight && !Visible(detonation.Position, point, receiver))) continue;
                 float damage = MaximumDamage * (1 - distance / Radius);
                 if (damage <= 0 || (hits.TryGetValue(receiver, out var previous) && previous.Damage >= damage)) continue;
-                hits[receiver] = new ThrowableHit(detonation.Owner, detonation.Position, point, damage);
+                hits[receiver] = new ThrowableHit(detonation.Owner, detonation.Position, point, damage, MaximumImpulse * (1 - distance / Radius));
             }
             // Resolve after collecting, since applying damage may disable colliders or destroy entities.
             foreach (var entry in hits)

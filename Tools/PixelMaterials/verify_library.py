@@ -48,8 +48,7 @@ def main():
             require("_SURFACE_TYPE_TRANSPARENT" in text and "m_CustomRenderQueue: 3000" in text, "Glass setup invalid")
         if entry["emission"] > 0:
             require("_EMISSION" in text, "Emission keyword missing")
-    scene = LIBRARY / "Preview/PixelMaterialGallery.unity"
-    require(scene.exists(), "Missing material gallery")
+    require(not list(LIBRARY.rglob("*.unity")), "Material previews must be generated in memory")
     for name in ("MaterialGallery.png", "MaterialCloseup.png"):
         size = png_size(LIBRARY / "Preview" / name)
         require(min(size) >= 1000, "Preview resolution too small")

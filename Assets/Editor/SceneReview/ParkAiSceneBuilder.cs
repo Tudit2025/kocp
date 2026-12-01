@@ -20,7 +20,7 @@ namespace Kocp.SceneReview.Editor
 {
     public static class ParkAiSceneBuilder
     {
-        const string ScenePath = "Assets/Scenes/ParkVisualReview.unity";
+        const string ScenePath = "Assets/Scenes/ParkPrototype03.unity";
         const string Output = "Assets/Game/ParkVisualReview/AI";
         const string RootName = "09 AI Encounter";
         static Material concrete, wood, dark;
@@ -46,11 +46,11 @@ namespace Kocp.SceneReview.Editor
         [MenuItem("Tools/KOCP/Scene Review/Apply Park AI Encounter")]
         public static void ApplyFromMenu()
         {
-            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Apply();
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) { Apply(); ParkPrototype03Builder.Build(); }
         }
         public static void BuildBatch()
         {
-            try { Apply(); Debug.Log("PARK_AI_BUILD_OK"); EditorApplication.Exit(0); }
+            try { Apply(); ParkPrototype03Builder.Build(); Debug.Log("PARK_AI_BUILD_OK"); EditorApplication.Exit(0); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
         public static void Apply()
@@ -147,7 +147,6 @@ namespace Kocp.SceneReview.Editor
             var appearance = go.GetComponent<CharacterAppearance>(); appearance.SetInitialSelection(appearance.Catalog.presets[outfit].Copy());
             var weapon = go.GetComponent<GameWeaponController>();
             weapon.StartingWeapon = Mathf.Max(0, Array.FindIndex(weapon.Catalog.weapons, w => w.id == "hka"));
-            weapon.AimPlaneNormal = -review.View.transform.forward;
             weapon.Combatant.MaximumHealth = 150; weapon.Combatant.MaximumHeadArmor = 25; weapon.Combatant.MaximumTorsoArmor = 45;
             weapon.Combatant.StableId = 200 + parent.childCount; weapon.RandomSeed = 917 + parent.childCount * 101;
             var adapter = go.AddComponent<CharacterAiAdapter>(); adapter.Faction = 1; adapter.BindExistingCharacter();

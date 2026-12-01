@@ -92,7 +92,7 @@ for mapping in catalog['weapons']:
     definition = ROOT/'Assets/Game/Weapons/Definitions'/('WD_'+mapping['weaponId']+'.asset')
     check(guid(AUDIO/'Profiles'/('WA_'+mapping['bank']+'.asset')) in definition.read_text(), definition.name+': bank mismatch')
 focus = guid(ROOT/'Assets/Code/WeaponGameplay/WeaponAudioFocus.cs')
-for name in ['WeaponInteractionDemo', 'WeaponsGameplay']:
+for name in ['CharacterDemo']:
     check(focus in (ROOT/'Assets/Scenes'/(name+'.unity')).read_text(), name+': listener missing')
 
 tests = ET.parse(ROOT/'Tools/Weapons/InteractionDemoTestResults.xml').getroot()

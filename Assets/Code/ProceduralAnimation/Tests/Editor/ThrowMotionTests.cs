@@ -9,7 +9,7 @@ namespace Kocp.ProceduralAnimation.Tests
     {
         sealed class Ground : IGroundProbe
         { public bool Sample(Vector3 p,Vector3 up,float a,float b,out GroundContact contact) { contact=new GroundContact(new Vector3(p.x,0,p.z),Vector3.up);return true; } }
-        SkeletonMetrics Metrics() => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab").GetComponent<HumanoidRigBinding>().CreateMetrics();
+        SkeletonMetrics Metrics() => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab").GetComponent<HumanoidRigBinding>().CreateMetrics();
         [TestCase(30,HandSide.Right,0f)] [TestCase(60,HandSide.Right,1f)] [TestCase(120,HandSide.Left,0f)] [TestCase(10,HandSide.Left,1f)]
         public void ThrowPassesAllPhasesOnceAndKeepsHandsWithinMeasuredReach(int fps,HandSide hand,float crouch)
         {

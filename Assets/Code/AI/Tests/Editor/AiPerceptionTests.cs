@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using UnityEngine;
 using UnityEditor.SceneManagement;
+using Kocp.PlayerVisualHints;
+using Kocp.PlayerVisualHints.Vision;
 
 namespace Kocp.AI.Tests
 {
@@ -17,6 +19,7 @@ namespace Kocp.AI.Tests
             public Vector3 AimPoint => Position + Vector3.up * 1.2f;
             public Vector3 Muzzle => AimPoint;
             public Vector3 Velocity => Vector3.zero;
+            public float BrakingAcceleration => 7;
             public float Radius => .22f;
             public float Height => 1.8f;
             public float HealthFraction => 1;
@@ -93,6 +96,53 @@ namespace Kocp.AI.Tests
             Assert.That(cover.Reserve(first), Is.True); Assert.That(cover.Reserve(second), Is.False);
             cover.Release(second); Assert.That(cover.Occupant, Is.SameAs(first));
             cover.Release(first); Assert.That(cover.Reserve(second), Is.True);
+        }
+        [TestCase(-61f, false)]
+        [TestCase(-59f, true)]
+        [TestCase(0f, true)]
+        [TestCase(59f, true)]
+        [TestCase(61f, false)]
+        [TestCase(180f, false)]
+        public void AiUsesThePlayersHorizontalViewCone(float angle, bool expected)
+        {
+            enemy.Root.position = Quaternion.Euler(0, angle, 0) * Vector3.forward * 8;
+            var model = new PlayerVisionModel();
+            model.Rebuild(new PlayerVisualState(observer.Position, forward: observer.Root.forward), perception.ViewAngle,
+                perception.EyeHeight, perception.ViewDistance, 1025, new PhysicsVisionOcclusion { IgnoreRoot = observer.Root });
+            Assert.That(model.IsVisible(enemy.Position), Is.EqualTo(expected));
+            Assert.That(perception.CanSee(enemy, out _), Is.EqualTo(expected));
+        }
+        [Test]
+        public void CachedVisibilityCannotAuthorizeShotsAfterTurningOrWallMovement()
+        {
+            perception.Tick(1, true);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            observer.Root.rotation = Quaternion.Euler(0, 180, 0);
+            Assert.That(perception.Visible, Is.True, "The deliberately stale scan remains cached");
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+            observer.Root.rotation = Quaternion.identity;
+            Block(); wall.transform.position += Vector3.right * 20;
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            wall.transform.position -= Vector3.right * 20; // No Tick or Physics.SyncTransforms here.
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+        }
+        [Test]
+        public void PlayerEyeHeightShadowAndPhysicalMuzzleBothRestrictShots()
+        {
+            Block(); wall.transform.position = new Vector3(0, .7f, 4); wall.transform.localScale = new Vector3(4, 1.4f, 1);
+            Assert.That(perception.CanSee(enemy, out _), Is.True, "Standing eyes see over low cover");
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False, "Muzzle remains behind cover");
+            perception.EyeHeight = .8f;
+            Assert.That(perception.CanSee(enemy, out _), Is.False, "Lowered eye-height cone is occluded");
+        }
+        [Test]
+        public void AimOutsideVisionAndEyeInsideWallFailClosed()
+        {
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint + Vector3.right * 30), Is.False);
+            Assert.That(perception.CanFireAt(enemy, observer.Eye - Vector3.forward * 5), Is.False);
+            Block(); wall.transform.position = new Vector3(0, 1.5f, 0);
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
         }
     }
 }

@@ -4,7 +4,7 @@
 
 ## 资源与演示
 
-- 演示场景：`Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity`，进入 Play 后循环播放微风、行走压草和恢复。
+- 演示场景：`Assets/Scenes/ParkPrototype03.unity`，进入 Play 后观察风动、行走压草和恢复；单项演示由重建菜单临时生成。
 - 动态 Prefab：`Assets/Game/Vegetation/Prefabs/P_WeedShortDynamic.prefab`。
 - 材质：`Assets/Game/Vegetation/Materials/M_GrassDynamic.mat`。
 - 运行时代码：`Assets/Code/Vegetation`。

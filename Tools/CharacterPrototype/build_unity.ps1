@@ -1,36 +1,23 @@
 param(
     [string]$UnityExecutable = 'C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe',
-    [string]$SourceDirectory = $PSScriptRoot
+    [string]$SourceDirectory = (Join-Path $PSScriptRoot '../CharacterPrototype03')
 )
 $ErrorActionPreference = 'Stop'
 $workspacePath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 $sourceFile = Join-Path (Resolve-Path -LiteralPath $SourceDirectory).Path 'mesh.json'
 $sourceConfig = Get-Content -LiteralPath $sourceFile -Raw | ConvertFrom-Json
-$outputFolder = if ($sourceConfig.outputFolder) { $sourceConfig.outputFolder } else { 'Assets/Art/Characters/Prototype01' }
+$triangleBudget = if ($sourceConfig.triangleBudget -gt 0) { [int]$sourceConfig.triangleBudget } else { 1000 }
+$outputFolder = if ($sourceConfig.outputFolder) { $sourceConfig.outputFolder } else { 'Assets/Art/Characters/Prototype03' }
 if (-not $outputFolder.StartsWith('Assets/Art/Characters/') -or $outputFolder.Contains('..')) {
     throw 'Character output must stay inside Assets/Art/Characters.'
 }
-$buildProject = Join-Path $PSScriptRoot '.build\CharacterAuthoring'
-$logPath = Join-Path $PSScriptRoot '.build\unity-build.log'
-$editorDirectory = Join-Path $buildProject 'Assets\Editor'
-$packageDirectory = Join-Path $buildProject 'Packages'
-$settingsDirectory = Join-Path $buildProject 'ProjectSettings'
-New-Item -ItemType Directory -Force -Path $editorDirectory,$packageDirectory,$settingsDirectory | Out-Null
-Copy-Item -LiteralPath (Join-Path $workspacePath 'Assets\Editor\Characters\CharacterPrototypeBuilder.cs') -Destination $editorDirectory
-# Reuse the same mesh authoring source and channel convention without pulling gameplay into this standalone builder.
-foreach ($relative in @('Assets\Code\ProceduralAnimation\Editor\HandCurlAuthoring.cs','Assets\Code\ProceduralAnimation\Runtime\Core\HandShapeChannels.cs')) {
-    Copy-Item -LiteralPath (Join-Path $workspacePath $relative) -Destination $editorDirectory -Force
-}
-Copy-Item -LiteralPath (Join-Path $workspacePath 'ProjectSettings\ProjectVersion.txt') -Destination $settingsDirectory
-$existingAssets = Join-Path $workspacePath $outputFolder
-$stagedParent = Join-Path $buildProject 'Assets\Art\Characters'
-if (Test-Path -LiteralPath $existingAssets) {
-    New-Item -ItemType Directory -Force -Path $stagedParent | Out-Null
-    Copy-Item -LiteralPath $existingAssets -Destination $stagedParent -Recurse -Force
-}
-$manifestText = '{"dependencies":{"com.unity.render-pipelines.universal":"17.3.0"}}'
-[System.IO.File]::WriteAllText((Join-Path $packageDirectory 'manifest.json'), $manifestText)
-$unityArguments = @('-batchmode','-nographics','-projectPath',('"' + $buildProject + '"'),'-executeMethod','Kocp.CharacterPrototype.Editor.CharacterPrototypeBuilder.BuildBatch','-characterPrototypeSource',('"' + $sourceFile + '"'),'-logFile',('"' + $logPath + '"'))
+if ($sourceConfig.name -ne 'Prototype03') { throw 'Only Prototype03 is supported; historical geometry modules are authoring dependencies only.' }
+$buildProject = Join-Path $workspacePath 'Temp/CharacterAuthoring'
+$logPath = Join-Path $workspacePath 'Logs/CharacterAuthoring.log'
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $logPath) | Out-Null
+. (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')
+Sync-UnityProjectStage -WorkspaceRoot $workspacePath -StageRoot $buildProject
+$unityArguments = @('-batchmode','-force-d3d11','-projectPath',('"' + $buildProject + '"'),'-executeMethod','Kocp.CharacterPrototype.Editor.CharacterPrototypeBuilder.BuildBatch','-characterPrototypeSource',('"' + $sourceFile + '"'),'-logFile',('"' + $logPath + '"'))
 $process = Start-Process -FilePath $UnityExecutable -ArgumentList $unityArguments -WindowStyle Hidden -PassThru
 $process.WaitForExit()
 if ($process.ExitCode -ne 0) {
@@ -40,8 +27,14 @@ if ($process.ExitCode -ne 0) {
 $assetSource = Join-Path $buildProject $outputFolder
 $assetDestination = Join-Path $workspacePath $outputFolder
 $validation = Get-Content -LiteralPath (Join-Path $assetSource 'UnityValidation.json') -Raw | ConvertFrom-Json
-if (-not $validation.humanoidAvatarValid -or -not $validation.bakedBindPoseMatchesSource -or $validation.triangles -gt 1000) {
+if (-not $validation.humanoidAvatarValid -or -not $validation.bakedBindPoseMatchesSource -or -not $validation.posedMeshFinite -or $validation.triangles -gt $triangleBudget) {
     throw 'Unity validation did not pass.'
+}
+if (($sourceConfig.metricUV -and -not $validation.metricUVValid) -or ($sourceConfig.handShapes -and -not $validation.handShapesValid)) {
+    throw 'Metric UV or hand shape validation did not pass.'
+}
+if (-not (Test-Path -LiteralPath ($assetDestination + '.meta'))) {
+    Copy-Item -LiteralPath ($assetSource + '.meta') -Destination ($assetDestination + '.meta')
 }
 # Validate all existing GUIDs before copying any generated asset.
 Get-ChildItem -LiteralPath $assetSource -Recurse -File | ForEach-Object {
@@ -51,7 +44,7 @@ Get-ChildItem -LiteralPath $assetSource -Recurse -File | ForEach-Object {
         $oldGuid = (Select-String -LiteralPath $target -Pattern '^guid: ').Line
         $newGuid = (Select-String -LiteralPath $_.FullName -Pattern '^guid: ').Line
         if ($oldGuid -ne $newGuid) {
-            throw "Existing asset GUID differs; rebuild inside Unity using Tools/KOCP/Characters/Rebuild Prototype 01: $relative"
+            throw "Existing asset GUID differs; rebuild inside Unity using Tools/KOCP/Characters/Rebuild Prototype 03: $relative"
         }
     }
 }

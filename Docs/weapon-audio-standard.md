@@ -1,6 +1,6 @@
 # 枪声音频制作与接入规范
 
-本规范适用于当前 12 件枪械的射击声音。运行入口统一为 `Assets/Scenes/CharacterDemo.unity`；原枪械交互和武器试玩场景作为兼容入口跳转至该场景。本批只接入枪声，换弹机构、弹壳、命中、脚步及环境音应分别制作，不能拿射击录音代替其他事件。
+本规范适用于当前 12 件枪械的射击声音。运行入口统一为 `Assets/Scenes/CharacterDemo.unity`；原枪械交互和武器试玩场景已合并并删除。本批只接入枪声，换弹机构、弹壳、命中、脚步及环境音应分别制作，不能拿射击录音代替其他事件。
 
 ## 1. 来源和授权
 
@@ -53,7 +53,7 @@ Unity 导入采用 PCM、Decompress On Load、预载、48 kHz、单声道；关�
 - 演示默认枪声音量 85%，顶部滑杆调节，M 静音；仅影响枪声。慢动作改变射击间隔，不把声音直接降到 0.35 倍音高。
 - `WeaponAudioFocus` 把唯一有效监听器放在当前观察角色上方 1.4 米，朝向随镜头水平朝向；避免 75° 高空镜头造成近身枪声被错误衰减。0 / 1～4 切换时同步观察对象。
 
-压缩器参数含义见 [Unity Audio Compressor](https://docs.unity3d.com/6000.0/Documentation/Manual/class-AudioCompressor.html)。新增独立场景应在相机配置 `WeaponAudioFocus` 的 Target 与 ViewCamera，并确保只有一个有效 AudioListener。
+压缩器参数含义见 [Unity Audio Compressor](https://docs.unity3d.com/6000.0/Documentation/Manual/class-AudioCompressor.html)。新镜头应配置 `WeaponAudioFocus` 的 Target 与 ViewCamera，并确保只有一个有效 AudioListener。
 
 ## 4. 生成与验收
 

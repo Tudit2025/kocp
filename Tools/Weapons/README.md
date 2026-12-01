@@ -56,6 +56,6 @@ powershell -ExecutionPolicy Bypass -File Tools/Weapons/build-game.ps1 -CopyBack
 powershell -ExecutionPolicy Bypass -File Tools/Weapons/build-interaction-demo.ps1 -CopyBack
 ```
 
-统一场景成为默认构建入口，原 `WeaponsGameplay`、`WeaponInteractionDemo` 和 `AppearanceWardrobe` 停用独立构建项，并在 Play 时进入统一演示。构建器生成总览、自由试玩和四个近景预览，输出 `GunplayCatalog.csv`；测试覆盖角色纯色/描边、换装切换、AA、压制、护甲与霰弹规则、实际对射、四站连续动作、中断换弹、镜头切换及慢动作恢复。原型参数与尚未实现的策划条目见接入规范第 5 节。
+训练场统一为 `CharacterDemo`，F4 切换投掷训练；旧 `WeaponsGameplay`、`WeaponInteractionDemo` 已删除。独立衣柜使用 `AppearanceWardrobe`，公园 `ParkPrototype03` 为默认构建入口。构建器生成总览、自由试玩和四个近景预览，输出 `GunplayCatalog.csv`；测试覆盖角色纯色/描边、换装切换、AA、压制、护甲与霰弹规则、实际对射、四站连续动作、中断换弹、镜头切换及慢动作恢复。原型参数与尚未实现的策划条目见接入规范第 5 节。
 
 脚本还会启动独立的隐藏 Unity 编辑器会话，保存包含实际运行界面的 `GunplayRuntime.png`；`-SkipRuntimePreview` 仅用于无需图形预览的迭代。共享玩家 Prefab 同步增加骨骼受击中心、生命、护甲与压制，保留原 GUID。回写后执行 `python Tools/Weapons/verify_gunplay.py --stage Temp/MapPropsBroadcastBake` 可核验场景引用、12 件武器参数、材质库和运行测试结果；`--stage` 应与构建目录一致。

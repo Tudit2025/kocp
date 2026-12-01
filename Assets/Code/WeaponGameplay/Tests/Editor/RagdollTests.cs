@@ -32,7 +32,7 @@ namespace Kocp.WeaponGameplay.Tests
         {
             scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             previousSimulation = Physics.simulationMode; Physics.simulationMode = SimulationMode.Script;
-            actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"),scene);
+            actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab"),scene);
             actor.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             animation = actor.GetComponent<ProceduralAnimator>(); weapons = actor.GetComponent<GameWeaponController>();
             animation.AutomaticEvaluation = false; animation.Initialize(new Ground()); weapons.Initialize();
@@ -129,6 +129,73 @@ namespace Kocp.WeaponGameplay.Tests
             Assert.That(ragdoll.Activate(Vector3.right*3),Is.True);
             foreach(var body in ragdoll.Bodies)Assert.That(body.linearVelocity.x,Is.EqualTo(3).Within(.001));
             Assert.That(target.Alive,Is.True); ragdoll.ResetToAnimation();
+        }
+        Vector3 StepMomentum()
+        {
+            // Isolate the attack from gravity, damping and environmental contacts; joints stay active.
+            foreach(var body in ragdoll.Bodies)
+            { body.useGravity=false;body.detectCollisions=false;body.linearDamping=body.angularDamping=0; }
+            scene.GetPhysicsScene().Simulate(.005f);
+            Vector3 momentum=Vector3.zero;
+            foreach(var body in ragdoll.Bodies)momentum+=body.mass*body.linearVelocity;
+            return momentum;
+        }
+        [TestCase(1f,18f)] [TestCase(-1f,65f)] [TestCase(1f,1000f)]
+        public void FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(float sign,float strength)
+        {
+            Pose(2);Vector3 inherited=input.Velocity;
+            Vector3 point=target.ZoneCenter((int)HitZone.Head)+Vector3.forward*.04f;
+            Vector3 impulse=Vector3.right*(sign*strength);
+            int transitions=0;ragdoll.StateChanged+=_=>transitions++;
+            target.ApplyHit(HitZone.Head,target.Health+target.HeadArmor+1,5,Vector3.back,new HitImpact(impulse,point));
+            target.ApplyHit(HitZone.Head,10000,5,Vector3.back,new HitImpact(Vector3.forward*1000,point));
+            Assert.That(transitions,Is.EqualTo(1));Assert.That(target.LastHit.Impact.Value.Point,Is.EqualTo(point));
+            Vector3 expected=inherited*ragdoll.TotalMass+Vector3.ClampMagnitude(impulse,ragdoll.MaximumImpulse);
+            Assert.That(Vector3.Distance(StepMomentum(),expected),Is.LessThan(.1f));
+            Assert.That(ragdoll.Bodies.Any(b=>b.angularVelocity.sqrMagnitude>.001f),Is.True,"Off-centre impact produces rotation");
+        }
+        [Test] public void NonlethalImpactDoesNotApplyPhysicsAndExplicitZeroOverridesFallbackAfterReset()
+        {
+            Pose();target.ApplyHit(HitZone.UpperChest,10,5,Vector3.right,new HitImpact(Vector3.right*80,target.ZoneCenter(1)));
+            Assert.That(ragdoll.IsRagdoll,Is.False);
+            target.ApplyHit(HitZone.UpperChest,10000,5,Vector3.right,new HitImpact(Vector3.zero,target.ZoneCenter(1)));
+            Assert.That(StepMomentum().magnitude,Is.LessThan(.1f));
+            target.ResetTarget();Pose();target.ApplyDamage(10000);
+            Assert.That(StepMomentum().magnitude,Is.LessThan(.1f),"Unspecified attack direction must not invent a backward kick");
+        }
+        [Test] public void LegacyDirectionalAttackStillUsesConfiguredFallback()
+        {
+            Pose();actor.GetComponent<RagdollDamageAdapter>().ImpactImpulse=42;
+            Kill();Assert.That(Vector3.Distance(StepMomentum(),Vector3.back*42),Is.LessThan(.1f));
+        }
+        [Test] public void AuthoredWeaponShotDrivesRagdollThroughCombatEvent()
+        {
+            Pose();
+            foreach(var definition in weapons.Catalog.weapons)
+                Assert.That(definition.impactImpulsePerDamage,Is.GreaterThan(0),definition.id+" existing asset default");
+            target.MaximumHealth=1;target.MaximumTorsoArmor=0;target.ResetTarget();
+            var weapon=weapons.State.Definition;Vector3 point=target.ZoneCenter(1),origin=point-Vector3.forward*6;
+            var shot=GunplayResolver.Resolve(weapon,origin,point,0,1,new[]{target},(t,z)=>z==1,17,random:()=>0);
+            Assert.That(shot.Hits,Is.GreaterThan(0));Assert.That(ragdoll.IsRagdoll,Is.True);
+            Assert.That(Vector3.Distance(target.LastHit.Impact.Value.Point,point),Is.LessThan(.00001f));
+            Vector3 expected=Vector3.ClampMagnitude(Vector3.forward*(weapon.damage*weapon.impactImpulsePerDamage*shot.Hits),ragdoll.MaximumImpulse);
+            Assert.That(Vector3.Distance(StepMomentum(),expected),Is.LessThan(.1f));
+        }
+        [TestCase(HitZone.Head)] [TestCase(HitZone.UpperChest)] [TestCase(HitZone.LowerBody)]
+        public void MaximumAttackImpulseKeepsJointsStableDuringFall(HitZone zone)
+        {
+            Pose();target.ApplyHit(zone,10000,5,Vector3.back,
+                new HitImpact(Vector3.back*ragdoll.MaximumImpulse,target.ZoneCenter((int)zone)));
+            float gap=0,speed=0;
+            for(int i=0;i<150;i++)
+            {
+                scene.GetPhysicsScene().Simulate(.02f);
+                foreach(var joint in ragdoll.Joints)
+                    gap=Mathf.Max(gap,Vector3.Distance(joint.transform.TransformPoint(joint.anchor),joint.connectedBody.transform.TransformPoint(joint.connectedAnchor)));
+                foreach(var body in ragdoll.Bodies){Assert.That(float.IsFinite(body.position.y));speed=Mathf.Max(speed,body.linearVelocity.magnitude);}
+            }
+            TestContext.WriteLine($"zone={zone}, maxJointGap={gap:F4}, maxSpeed={speed:F3}");
+            Assert.That(gap,Is.LessThan(.09f));Assert.That(speed,Is.LessThan(20));
         }
     }
 }

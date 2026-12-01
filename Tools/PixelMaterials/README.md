@@ -6,10 +6,10 @@
 
 - 材质：`Assets/Art/PixelMaterials/Materials`，按 Scene、Character、Props 分类。
 - 贴图：`Assets/Art/PixelMaterials/Textures`，漫射与法线分开存储；同结构的变体共享法线。
-- 预览场景：`Assets/Art/PixelMaterials/Preview/PixelMaterialGallery.unity`。
+- 预览图片：`Assets/Art/PixelMaterials/Preview/MaterialGallery.png`；陈列场景按需生成，不保存 `.unity`。
 - 全部材质预览：`Assets/Art/PixelMaterials/Preview/MaterialGallery.png`。
 - 近景预览：`Assets/Art/PixelMaterials/Preview/MaterialCloseup.png`。
-- Unity 菜单：`Tools > KOCP > Pixel Materials > Open Gallery`，以附加场景方式打开预览。
+- Unity 菜单：`Tools > KOCP > Pixel Materials > Open Gallery`，临时生成陈列并更新预览图片。
 
 ## 像素密度
 
@@ -57,4 +57,4 @@
 
 Powered by [Poly Haven](https://polyhaven.com/)。下载的表面素材采用 [CC0 授权](https://polyhaven.com/license)。具体素材页面、下载 URL 和 SHA-256 校验值记录在 [sources.json](sources.json)。下载器只使用公开 API 获取指定的素材，并校验提供方的 MD5。
 
-原始文件保存在 `Tools/PixelMaterials/.cache`，不导入 Unity，也不进入 Git；可用下载脚本重新取得。项目中的低分辨率 PNG、材质、预览场景及其 `.meta` 文件均应保留在版本控制中。
+原始文件保存在 `Tools/PixelMaterials/.cache`，不导入 Unity，也不进入 Git；可用下载脚本重新取得。项目中的低分辨率 PNG、材质、预览图片及其 `.meta` 文件均应保留在版本控制中。

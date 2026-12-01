@@ -27,10 +27,11 @@ namespace Kocp.PlayerVisualHints
         public readonly bool IsSelected;
         public readonly PlayerVitals? Vitals;
         public readonly PlayerThrowPreviewState? ThrowPreview;
+        public readonly PlayerCrosshairState? Crosshair;
 
         public PlayerVisualState(Vector3 feetPosition, bool isSelected = true, PlayerVitals? vitals = null,
-            Vector3? forward = null, PlayerThrowPreviewState? throwPreview = null)
-        { FeetPosition = feetPosition; Forward = forward ?? Vector3.forward; IsSelected = isSelected; Vitals = vitals; ThrowPreview = throwPreview; }
+            Vector3? forward = null, PlayerThrowPreviewState? throwPreview = null, PlayerCrosshairState? crosshair = null)
+        { FeetPosition = feetPosition; Forward = forward ?? Vector3.forward; IsSelected = isSelected; Vitals = vitals; ThrowPreview = throwPreview; Crosshair = crosshair; }
 
         public bool IsValid => Finite(FeetPosition) && Finite(Forward);
         static bool Finite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);

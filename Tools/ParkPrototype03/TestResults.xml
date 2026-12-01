@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="52" result="Passed" total="52" passed="52" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.3848257">
+  <test-suite type="TestSuite" id="1000" name="kocp" fullname="kocp" runstate="Runnable" testcasecount="350" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.384826" total="52" passed="52" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1036" name="Kocp.AI.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/Appearance03Bake/Library/ScriptAssemblies/Kocp.AI.Tests.dll" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.539168" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15356" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1037" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.536471" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1038" name="AI" fullname="Kocp.AI" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.534277" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1039" name="Tests" fullname="Kocp.AI.Tests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.531743" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedFixture" id="1032" name="ParkAiTests" fullname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 06:02:57Z" end-time="2026-12-01 06:02:58Z" duration="0.632047" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1024" name="ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;)" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;)" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-01 06:02:29Z" end-time="2026-12-01 06:02:29Z" duration="0.621912" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1026" name="ExistingMotorNavigatesAroundTheLWall" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).ExistingMotorNavigatesAroundTheLWall" methodname="ExistingMotorNavigatesAroundTheLWall" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="460586120" result="Passed" start-time="2026-12-01 06:02:00Z" end-time="2026-12-01 06:02:05Z" duration="5.116970" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1028" name="ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" methodname="ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1815815874" result="Passed" start-time="2026-12-01 06:02:05Z" end-time="2026-12-01 06:02:10Z" duration="4.292883" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1031" name="FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" methodname="FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1704294160" result="Passed" start-time="2026-12-01 06:02:10Z" end-time="2026-12-01 06:02:14Z" duration="4.439239" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1027" name="GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" methodname="GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1203389743" result="Passed" start-time="2026-12-01 06:02:14Z" end-time="2026-12-01 06:02:20Z" duration="6.149832" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1025" name="SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" methodname="SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="872136415" result="Passed" start-time="2026-12-01 06:02:20Z" end-time="2026-12-01 06:02:21Z" duration="0.307358" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1030" name="ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" methodname="ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="905781148" result="Passed" start-time="2026-12-01 06:02:21Z" end-time="2026-12-01 06:02:25Z" duration="4.301359" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1029" name="SuppressedGuardReservesAndReachesRealCover" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).SuppressedGuardReservesAndReachesRealCover" methodname="SuppressedGuardReservesAndReachesRealCover" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="2142183616" result="Passed" start-time="2026-12-01 06:02:25Z" end-time="2026-12-01 06:02:29Z" duration="4.549585" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1016" name="ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;)" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;)" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-01 06:02:57Z" end-time="2026-12-01 06:02:58Z" duration="0.619886" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1018" name="ExistingMotorNavigatesAroundTheLWall" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).ExistingMotorNavigatesAroundTheLWall" methodname="ExistingMotorNavigatesAroundTheLWall" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1556733599" result="Passed" start-time="2026-12-01 06:02:29Z" end-time="2026-12-01 06:02:34Z" duration="4.695832" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1020" name="ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" methodname="ExistingPrefabCanAcquireAndReleaseAiWithoutChangingItsRig" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="928179921" result="Passed" start-time="2026-12-01 06:02:34Z" end-time="2026-12-01 06:02:38Z" duration="4.337259" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1023" name="FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" methodname="FinalWeaponExecutionRejectsUnseenTargetsAndStaleFireCommands" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1589292416" result="Passed" start-time="2026-12-01 06:02:38Z" end-time="2026-12-01 06:02:43Z" duration="4.314331" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1019" name="GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" methodname="GuardsFightAndKeepWorkingAfterAppearanceChangeAndRagdollReset" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="287662196" result="Passed" start-time="2026-12-01 06:02:43Z" end-time="2026-12-01 06:02:49Z" duration="5.763554" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1017" name="SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" methodname="SavedEncounterUsesExistingCharactersAndConnectedWalkableRoutes" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="851306731" result="Passed" start-time="2026-12-01 06:02:49Z" end-time="2026-12-01 06:02:49Z" duration="0.310094" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1022" name="ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" methodname="ShotCancellationAndFactionFilteringUseTheExistingWeaponPipeline" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="1008652121" result="Passed" start-time="2026-12-01 06:02:49Z" end-time="2026-12-01 06:02:53Z" duration="4.377931" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1021" name="SuppressedGuardReservesAndReachesRealCover" fullname="Kocp.AI.Tests.ParkAiTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).SuppressedGuardReservesAndReachesRealCover" methodname="SuppressedGuardReservesAndReachesRealCover" classname="Kocp.AI.Tests.ParkAiTests" runstate="Runnable" seed="755422521" result="Passed" start-time="2026-12-01 06:02:53Z" end-time="2026-12-01 06:02:58Z" duration="4.587871" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1033" name="ParkPrototype03Tests" fullname="Kocp.AI.Tests.ParkPrototype03Tests" classname="Kocp.AI.Tests.ParkPrototype03Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.516828" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1034" name="SavedSceneAndAllFourPrefabsUseNewGeometryAndActualNewBindPoses" fullname="Kocp.AI.Tests.ParkPrototype03Tests.SavedSceneAndAllFourPrefabsUseNewGeometryAndActualNewBindPoses" methodname="SavedSceneAndAllFourPrefabsUseNewGeometryAndActualNewBindPoses" classname="Kocp.AI.Tests.ParkPrototype03Tests" runstate="Runnable" seed="288743497" result="Passed" start-time="2026-12-01 06:02:58Z" end-time="2026-12-01 06:02:59Z" duration="0.897254" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1035" name="WardrobeChangesKeepCombatBindingsAndSurviveDeathAndReset" fullname="Kocp.AI.Tests.ParkPrototype03Tests.WardrobeChangesKeepCombatBindingsAndSurviveDeathAndReset" methodname="WardrobeChangesKeepCombatBindingsAndSurviveDeathAndReset" classname="Kocp.AI.Tests.ParkPrototype03Tests" runstate="Runnable" seed="1114205200" result="Passed" start-time="2026-12-01 06:02:59Z" end-time="2026-12-01 06:03:03Z" duration="4.660894" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1079" name="Kocp.Appearance.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/Appearance03Bake/Library/ScriptAssemblies/Kocp.Appearance.Tests.dll" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-01 06:03:15Z" end-time="2026-12-01 06:03:16Z" duration="0.468612" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15356" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1080" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:03Z" duration="0.536471" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1081" name="Appearance" fullname="Kocp.Appearance" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-01 06:03:15Z" end-time="2026-12-01 06:03:16Z" duration="0.460752" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1082" name="Tests" fullname="Kocp.Appearance.Tests" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-01 06:03:15Z" end-time="2026-12-01 06:03:16Z" duration="0.456127" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1040" name="AppearanceTests" fullname="Kocp.Appearance.Tests.AppearanceTests" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:04Z" duration="0.860745" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1053" name="All216CombinationsUseOneRendererAndReleasePreviousMeshes" fullname="Kocp.Appearance.Tests.AppearanceTests.All216CombinationsUseOneRendererAndReleasePreviousMeshes" methodname="All216CombinationsUseOneRendererAndReleasePreviousMeshes" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="743759545" result="Passed" start-time="2026-12-01 06:03:03Z" end-time="2026-12-01 06:03:04Z" duration="0.388467" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1046" name="ColorChangeIsPerCharacterAndDoesNotMutateSharedDefinitions" fullname="Kocp.Appearance.Tests.AppearanceTests.ColorChangeIsPerCharacterAndDoesNotMutateSharedDefinitions" methodname="ColorChangeIsPerCharacterAndDoesNotMutateSharedDefinitions" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="259364681" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.021358" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1044" name="DerivedBodyPreservesOriginalHandShapeFrames" fullname="Kocp.Appearance.Tests.AppearanceTests.DerivedBodyPreservesOriginalHandShapeFrames" methodname="DerivedBodyPreservesOriginalHandShapeFrames" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1520605647" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.104508" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1042" name="EveryAuthoredMeshUsesMetricUVAndMatchingBindPose" fullname="Kocp.Appearance.Tests.AppearanceTests.EveryAuthoredMeshUsesMetricUVAndMatchingBindPose" methodname="EveryAuthoredMeshUsesMetricUVAndMatchingBindPose" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1501160088" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.058746" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1051" name="HeadwearIsExactly125PercentOfPreviousSize" fullname="Kocp.Appearance.Tests.AppearanceTests.HeadwearIsExactly125PercentOfPreviousSize" methodname="HeadwearIsExactly125PercentOfPreviousSize" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="326228226" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.003991" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1043" name="IdenticalOutfitsShareMeshAndLastOwnerReleasesIt" fullname="Kocp.Appearance.Tests.AppearanceTests.IdenticalOutfitsShareMeshAndLastOwnerReleasesIt" methodname="IdenticalOutfitsShareMeshAndLastOwnerReleasesIt" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="2035421554" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.003849" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1049" name="InvalidSelectionsAreAtomicAndDoNotChangeVisibleOutfit" fullname="Kocp.Appearance.Tests.AppearanceTests.InvalidSelectionsAreAtomicAndDoNotChangeVisibleOutfit" methodname="InvalidSelectionsAreAtomicAndDoNotChangeVisibleOutfit" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1845742445" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.004385" asserts="0">
+                <properties />
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1059" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.194469" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1054" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState(0,null)" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState(0,null)" methodname="OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="530664509" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.065691" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1055" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState(1,null)" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState(1,null)" methodname="OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1610573226" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.029396" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1056" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,null)" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,null)" methodname="OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="350215151" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.030395" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1057" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,&quot;torso_vest_light&quot;)" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,&quot;torso_vest_light&quot;)" methodname="OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1773604841" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.031698" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1058" name="OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,&quot;torso_vest_heavy&quot;)" fullname="Kocp.Appearance.Tests.AppearanceTests.OutfitsFollowExistingAnimationWithoutChangingWeaponState(2,&quot;torso_vest_heavy&quot;)" methodname="OutfitsFollowExistingAnimationWithoutChangingWeaponState" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="5849802" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.033749" asserts="0">
+                  <properties />
+                </test-case>
+              </test-suite>
+              <test-case id="1047" name="ReorderedAdditionsAndRepeatedSelectionDoNotRebuild" fullname="Kocp.Appearance.Tests.AppearanceTests.ReorderedAdditionsAndRepeatedSelectionDoNotRebuild" methodname="ReorderedAdditionsAndRepeatedSelectionDoNotRebuild" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="2079343789" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.003072" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1045" name="SavedAndLiveOutfitsRetainHandDeformationAfterChangingClothes" fullname="Kocp.Appearance.Tests.AppearanceTests.SavedAndLiveOutfitsRetainHandDeformationAfterChangingClothes" methodname="SavedAndLiveOutfitsRetainHandDeformationAfterChangingClothes" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1734768060" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.034376" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1050" name="SaveRestoreAndDisablingRestoreReferences" fullname="Kocp.Appearance.Tests.AppearanceTests.SaveRestoreAndDisablingRestoreReferences" methodname="SaveRestoreAndDisablingRestoreReferences" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1422482672" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.007437" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1048" name="ShoeDetailUsesFootwearPaletteAndSharesItsMaterialGroup" fullname="Kocp.Appearance.Tests.AppearanceTests.ShoeDetailUsesFootwearPaletteAndSharesItsMaterialGroup" methodname="ShoeDetailUsesFootwearPaletteAndSharesItsMaterialGroup" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1324116638" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.003217" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1041" name="StandardKeepsFourCategoriesAndOnlyExistingMaterials" fullname="Kocp.Appearance.Tests.AppearanceTests.StandardKeepsFourCategoriesAndOnlyExistingMaterials" methodname="StandardKeepsFourCategoriesAndOnlyExistingMaterials" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="1543902412" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.011410" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1052" name="ThreeArmorStylesAreExclusiveAndEachSupportsBackpackAndSave" fullname="Kocp.Appearance.Tests.AppearanceTests.ThreeArmorStylesAreExclusiveAndEachSupportsBackpackAndSave" methodname="ThreeArmorStylesAreExclusiveAndEachSupportsBackpackAndSave" classname="Kocp.Appearance.Tests.AppearanceTests" runstate="Runnable" seed="263197996" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:04Z" duration="0.013668" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1060" name="CharacterRenderingTests" fullname="Kocp.Appearance.Tests.CharacterRenderingTests" classname="Kocp.Appearance.Tests.CharacterRenderingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:06Z" duration="1.229566" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1062" name="OutlineIsOptionalAndDoesNotRevealOccludedCharacters" fullname="Kocp.Appearance.Tests.CharacterRenderingTests.OutlineIsOptionalAndDoesNotRevealOccludedCharacters" methodname="OutlineIsOptionalAndDoesNotRevealOccludedCharacters" classname="Kocp.Appearance.Tests.CharacterRenderingTests" runstate="Runnable" seed="1907643090" result="Passed" start-time="2026-12-01 06:03:04Z" end-time="2026-12-01 06:03:05Z" duration="0.722361" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1061" name="SkinPixelsIgnoreSurfaceNormalsLightingAndFog" fullname="Kocp.Appearance.Tests.CharacterRenderingTests.SkinPixelsIgnoreSurfaceNormalsLightingAndFog" methodname="SkinPixelsIgnoreSurfaceNormalsLightingAndFog" classname="Kocp.Appearance.Tests.CharacterRenderingTests" runstate="Runnable" seed="1726933091" result="Passed" start-time="2026-12-01 06:03:05Z" end-time="2026-12-01 06:03:05Z" duration="0.090639" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1063" name="UnifiedSceneContainsOnlyDressedActorsAndOneActiveCharacterDemo" fullname="Kocp.Appearance.Tests.CharacterRenderingTests.UnifiedSceneContainsOnlyDressedActorsAndOneActiveCharacterDemo" methodname="UnifiedSceneContainsOnlyDressedActorsAndOneActiveCharacterDemo" classname="Kocp.Appearance.Tests.CharacterRenderingTests" runstate="Runnable" seed="99870235" result="Passed" start-time="2026-12-01 06:03:05Z" end-time="2026-12-01 06:03:06Z" duration="0.413211" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1064" name="Prototype03AppearanceTests" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:07Z" duration="1.298725" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1069" name="All216OutfitsUseOneRendererAndStayInsideBudget" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.All216OutfitsUseOneRendererAndStayInsideBudget" methodname="All216OutfitsUseOneRendererAndStayInsideBudget" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="1050548654" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:06Z" duration="0.810722" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1070" name="IdenticalOutfitsShareCacheAndPreserveEveryGripFrame" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.IdenticalOutfitsShareCacheAndPreserveEveryGripFrame" methodname="IdenticalOutfitsShareCacheAndPreserveEveryGripFrame" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="1835454934" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:06Z" duration="0.016555" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1067" name="LoadingWithoutACatalogReturnsAnErrorInsteadOfThrowing" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.LoadingWithoutACatalogReturnsAnErrorInsteadOfThrowing" methodname="LoadingWithoutACatalogReturnsAnErrorInsteadOfThrowing" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="418170361" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:06Z" duration="0.001275" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1068" name="MatchingBoneNamesCannotBypassTheNewBindPoseCheck" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.MatchingBoneNamesCannotBypassTheNewBindPoseCheck" methodname="MatchingBoneNamesCannotBypassTheNewBindPoseCheck" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="191833014" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:06Z" duration="0.004743" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1065" name="NewMeshesHaveMatchingBindPosesMetricUVAndNormalizedWeights" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.NewMeshesHaveMatchingBindPosesMetricUVAndNormalizedWeights" methodname="NewMeshesHaveMatchingBindPosesMetricUVAndNormalizedWeights" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="1893472106" result="Passed" start-time="2026-12-01 06:03:06Z" end-time="2026-12-01 06:03:07Z" duration="0.317459" asserts="0">
+                <properties />
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1074" name="NewOutfitsFollowAllFourPosesWithoutRebuilding" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.NewOutfitsFollowAllFourPosesWithoutRebuilding" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:07Z" duration="0.122704" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1071" name="NewOutfitsFollowAllFourPosesWithoutRebuilding(0)" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.NewOutfitsFollowAllFourPosesWithoutRebuilding(0)" methodname="NewOutfitsFollowAllFourPosesWithoutRebuilding" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="2041745270" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:07Z" duration="0.039407" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1072" name="NewOutfitsFollowAllFourPosesWithoutRebuilding(1)" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.NewOutfitsFollowAllFourPosesWithoutRebuilding(1)" methodname="NewOutfitsFollowAllFourPosesWithoutRebuilding" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="681147449" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:07Z" duration="0.038197" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1073" name="NewOutfitsFollowAllFourPosesWithoutRebuilding(2)" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.NewOutfitsFollowAllFourPosesWithoutRebuilding(2)" methodname="NewOutfitsFollowAllFourPosesWithoutRebuilding" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="834314654" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:07Z" duration="0.042135" asserts="0">
+                  <properties />
+                </test-case>
+              </test-suite>
+              <test-case id="1066" name="V1MigrationPreservesStylesAndColorsAndRejectsWrongBodyAtomically" fullname="Kocp.Appearance.Tests.Prototype03AppearanceTests.V1MigrationPreservesStylesAndColorsAndRejectsWrongBodyAtomically" methodname="V1MigrationPreservesStylesAndColorsAndRejectsWrongBodyAtomically" classname="Kocp.Appearance.Tests.Prototype03AppearanceTests" runstate="Runnable" seed="620284824" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:07Z" duration="0.019767" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1075" name="Prototype03WardrobePlayTests" fullname="Kocp.Appearance.Tests.Prototype03WardrobePlayTests" classname="Kocp.Appearance.Tests.Prototype03WardrobePlayTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-01 06:03:11Z" end-time="2026-12-01 06:03:11Z" duration="0.352726" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1076" name="PreviewSceneRunsWithLiveWardrobeAndMotion" fullname="Kocp.Appearance.Tests.Prototype03WardrobePlayTests.PreviewSceneRunsWithLiveWardrobeAndMotion" methodname="PreviewSceneRunsWithLiveWardrobeAndMotion" classname="Kocp.Appearance.Tests.Prototype03WardrobePlayTests" runstate="Runnable" seed="685355103" result="Passed" start-time="2026-12-01 06:03:07Z" end-time="2026-12-01 06:03:11Z" duration="4.154366" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1077" name="WardrobeLifecycleTests" fullname="Kocp.Appearance.Tests.WardrobeLifecycleTests" classname="Kocp.Appearance.Tests.WardrobeLifecycleTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-01 06:03:15Z" end-time="2026-12-01 06:03:16Z" duration="0.440080" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1078" name="WardrobeRunsAndRestoresItsAppearanceInPlayMode" fullname="Kocp.Appearance.Tests.WardrobeLifecycleTests.WardrobeRunsAndRestoresItsAppearanceInPlayMode" methodname="WardrobeRunsAndRestoresItsAppearanceInPlayMode" classname="Kocp.Appearance.Tests.WardrobeLifecycleTests" runstate="Runnable" seed="2107936685" result="Passed" start-time="2026-12-01 06:03:11Z" end-time="2026-12-01 06:03:16Z" duration="4.574422" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1293" name="Kocp.SceneReview.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/Appearance03Bake/Library/ScriptAssemblies/Kocp.SceneReview.Tests.dll" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.271034" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15356" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1294" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.267006" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1295" name="SceneReview" fullname="Kocp.SceneReview" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.263694" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1296" name="Tests" fullname="Kocp.SceneReview.Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.261002" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedFixture" id="1292" name="ParkMovementTests" fullname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.258235" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1289" name="ParkMovementTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;)" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;)" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 06:03:20Z" end-time="2026-12-01 06:03:21Z" duration="1.299605" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1291" name="KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" methodname="KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" seed="1405947726" result="Passed" start-time="2026-12-01 06:03:16Z" end-time="2026-12-01 06:03:21Z" duration="5.290991" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  </properties>
+                </test-case>
+                <test-case id="1290" name="SavedCameraAndAllPresetsKeepThirtyDegreeYaw" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkPrototype03.unity&quot;).SavedCameraAndAllPresetsKeepThirtyDegreeYaw" methodname="SavedCameraAndAllPresetsKeepThirtyDegreeYaw" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" seed="917149502" result="Passed" start-time="2026-12-01 06:03:21Z" end-time="2026-12-01 06:03:21Z" duration="0.312382" asserts="0">
+                  <properties />
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1286" name="ParkMovementTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;)" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;)" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 06:03:25Z" end-time="2026-12-01 06:03:26Z" duration="1.254278" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1288" name="KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" methodname="KeyboardMovesPlayerInScreenDirectionsAndMarkersFollow" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" seed="2075313157" result="Passed" start-time="2026-12-01 06:03:21Z" end-time="2026-12-01 06:03:26Z" duration="4.977471" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1287" name="SavedCameraAndAllPresetsKeepThirtyDegreeYaw" fullname="Kocp.SceneReview.Tests.ParkMovementTests(&quot;Assets/Scenes/ParkVisualReview.unity&quot;).SavedCameraAndAllPresetsKeepThirtyDegreeYaw" methodname="SavedCameraAndAllPresetsKeepThirtyDegreeYaw" classname="Kocp.SceneReview.Tests.ParkMovementTests" runstate="Runnable" seed="1235960262" result="Passed" start-time="2026-12-01 06:03:26Z" end-time="2026-12-01 06:03:26Z" duration="0.311717" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/11447/AppData/LocalLow/DefaultCompany/kocp\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

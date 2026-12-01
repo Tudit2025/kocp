@@ -23,7 +23,7 @@ namespace Kocp.Throwables.Tests
         [SetUp] public void Setup()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-            actor=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"));actor.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+            actor=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab"));actor.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             animation=actor.GetComponent<ProceduralAnimator>();animation.AutomaticEvaluation=false;animation.StateSource=null;animation.Initialize(new Ground());
             weapons=actor.GetComponent<GameWeaponController>();weapons.Initialize();weapons.Combatant.ResetTarget();
             definition=ScriptableObject.CreateInstance<ThrowableDefinition>();launcher=actor.AddComponent<ThrowableLauncher>();launcher.Definition=definition;launcher.Owner=actor;launcher.AutomaticTick=false;
@@ -96,7 +96,8 @@ namespace Kocp.Throwables.Tests
     {
         [UnityTest] public IEnumerator DeactivatingActorDuringWindupCancelsWithoutGhostProjectileAndCanReuse()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Throwables/Preview/ThrowableSample.unity");yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
+            Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(true);yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;
             yield return null;var input=Object.FindFirstObjectByType<ThrowableSampleInput>();input.ControlsEnabled=false;
             var adapter=input.AnimatedThrow;int stock=input.Launcher.Session.Remaining;
             Assert.That(adapter.TryThrow(Vector3.forward),Is.True);for(int i=0;i<5;i++)yield return null;

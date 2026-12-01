@@ -27,7 +27,8 @@ namespace Kocp.Throwables.Tests
         [UnityTest]
         public IEnumerator MousePressStartsAnimationAndHoldingOrReleasingDoesNotRepeat()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Throwables/Preview/ThrowableSample.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
+            Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(true);
             yield return new EnterPlayMode();
             Time.captureDeltaTime = 1f / 60; Time.timeScale = 1;
             yield return null;
@@ -113,7 +114,8 @@ namespace Kocp.Throwables.Tests
         [UnityTest]
         public IEnumerator PlayerCommandsProduceFlyingProjectileThenFuseDamageAndCleanup()
         {
-            EditorSceneManager.OpenScene("Assets/Game/Throwables/Preview/ThrowableSample.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
+            Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(true);
             yield return new EnterPlayMode();
             Time.captureDeltaTime = 1f / 60; Time.timeScale = 1;
             yield return null;
@@ -182,7 +184,8 @@ namespace Kocp.Throwables.Tests
             Assert.That(spawner, Is.Not.Null); Assert.That(spawner.Prefab, Is.Not.Null);
             Assert.That(spawner.Prefab.GetComponent<RadialDamageEffect>(), Is.Not.Null);
             Assert.That(spawner.Prefab.GetComponent<ThrowableBurstEffect>().VisualPrefab, Is.Not.Null);
-            var scene = EditorSceneManager.OpenScene(root + "Preview/ThrowableSample.unity", OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity", OpenSceneMode.Single);
+            Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(true);
             try
             {
                 var input = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ThrowableSampleInput>()).Single();

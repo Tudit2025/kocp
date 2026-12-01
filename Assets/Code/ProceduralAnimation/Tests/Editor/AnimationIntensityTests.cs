@@ -16,7 +16,7 @@ namespace Kocp.ProceduralAnimation.Tests
         SkeletonMetrics metrics;
         [SetUp] public void Setup()
         {
-            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             metrics = actor.GetComponent<HumanoidRigBinding>().CreateMetrics();
         }
         [TearDown] public void Cleanup() => Object.DestroyImmediate(actor);

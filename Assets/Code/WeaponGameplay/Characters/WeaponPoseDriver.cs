@@ -142,7 +142,9 @@ namespace Kocp.WeaponGameplay
             Vector3 anchor=chest+frame.Rotation*(targetOffset*metrics.Size*frame.Scale);
             Vector3 direction=input.AimPoint-anchor;
             Quaternion aimRotation=direction.sqrMagnitude>.001f?Quaternion.LookRotation(direction,frame.Up):frame.Rotation;
-            Quaternion targetRotation=aimRotation*Quaternion.Euler(aim.euler);
+            float aimWeight=Mathf.Max(input.Aim,owner.Runtime.WantsFire?1:0);
+            Quaternion targetRotation=Quaternion.Slerp(WeaponPoseModel.ReadyRotation(frame,owner.Animation.Controller.ReadyPitch,direction),
+                aimRotation*Quaternion.Euler(aim.euler),aimWeight);
             targetRotation=Quaternion.Slerp(targetRotation,frame.Rotation*Quaternion.Euler(sprint.euler),s);
             targetRotation=Quaternion.Slerp(targetRotation,frame.Rotation*Quaternion.Euler(stage!=null?stage.weaponTilt:reload.euler),reloadBlend);
             Quaternion relative=Quaternion.Inverse(frame.Rotation)*targetRotation;

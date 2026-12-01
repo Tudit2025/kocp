@@ -202,8 +202,14 @@ namespace Kocp.PlayerVisualHints.Tests
             try
             {
                 Assert.That(image.GetPixel(128, 160).r, Is.EqualTo(.1f).Within(.015f), "Unobstructed forward pixels stay untouched");
-                Assert.That(image.GetPixel(128, 224).r, Is.GreaterThan(.13f), "Wall shadow receives the overlay");
-                Assert.That(image.GetPixel(128, 48).r, Is.GreaterThan(.13f), "Behind the player receives the overlay");
+                foreach (int y in new[] { 224, 48 }) // Wall shadow and behind the player.
+                {
+                    float min = 1, max = 0;
+                    for (int x = 112; x < 144; x++)
+                    { float red = image.GetPixel(x, y).r; min = Mathf.Min(min, red); max = Mathf.Max(max, red); }
+                    Assert.That(min, Is.EqualTo(.1f).Within(.008f), "Stripe gaps leave the scene untouched, with no gray wash");
+                    Assert.That(max, Is.InRange(.15f, .23f), "Invisible areas receive only faint stripes");
+                }
                 string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/PlayerVisualHints"));
                 Directory.CreateDirectory(directory); File.WriteAllBytes(Path.Combine(directory, "VisionMask.png"), image.EncodeToPNG());
             }
@@ -228,7 +234,7 @@ namespace Kocp.PlayerVisualHints.Tests
                     Assert.That(Mathf.Abs(a.r - larger.GetPixel(x, 24).r), Is.LessThan(.01f), "Spacing stays in pixels at a larger resolution");
                     min = Mathf.Min(min, a.r); max = Mathf.Max(max, a.r);
                 }
-                Assert.That(max - min, Is.GreaterThan(.1f), "The overlay contains actual diagonal stripes");
+                Assert.That(max - min, Is.InRange(.04f, .13f), "The overlay contains subtle diagonal stripes");
             }
             finally { Object.DestroyImmediate(before); Object.DestroyImmediate(after); Object.DestroyImmediate(larger); }
         }

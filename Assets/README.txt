@@ -9,7 +9,7 @@ Code/            功能代码：战斗状态、角色移动、玩家控制、程
 Editor/          项目编辑器工具：资源生成、场景搭建、预览与检查。
 Game/            游戏装配资源：角色/武器预制体、玩法配置、动画配置及演示资源。
 Maps/            地图源文件：MSFR 地图及其配套贴图。
-Scenes/          项目场景入口：ParkVisualReview 为公园试玩入口，CharacterDemo 为角色综合演示。
+Scenes/          仅三个入口：ParkPrototype03 公园实战、CharacterDemo 训练、AppearanceWardrobe 换装。
 Settings/        项目配置：渲染管线、Volume 配置；Input/ 放输入动作配置。
 Documentation/   Unity 模板说明资源：Readme.asset、TutorialInfo/。
 
@@ -26,7 +26,8 @@ Preview/         资源预览图、展示场景及展示场景专用数据。
 
 程序化动画资源位于 Game/ProceduralAnimation/，按 Materials、Prefabs、
 Profiles、Preview 分类；对应代码仍在 Code/ProceduralAnimation/。
-资源库的展示场景保留在各模块 Preview/ 中，便于与生成工具配套维护。
+Preview/ 保留 PNG、HTML 和展示所需数据；资源展示通过工具按需生成未保存的场景，不再保存独立 .unity。
+CharacterDemo 按 F4 切换枪械与投掷训练。角色统一使用 Prototype03 和 Appearance03，旧 01/02 素体已淘汰。
 模块内的 Editor、Tests 和 asmdef 保持原有程序集边界。
 
 常见文件类型

@@ -16,7 +16,7 @@ namespace Kocp.ProceduralAnimation.Tests
         ProceduralAnimator animation;
         [SetUp] public void Setup()
         {
-            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
             animation.Initialize(new Ground());
         }
@@ -39,6 +39,7 @@ namespace Kocp.ProceduralAnimation.Tests
             Assert.That(torsoUp.z, Is.GreaterThan(.45f), "Lean must be forward");
             Assert.That(animation.CurrentPose.HipsOffset.y / rig.CreateMetrics().LegLength, Is.InRange(-.18f, -.13f), "Lower pelvis without moving the root");
             var grips = animation.Weapon.ReadGrips(); var p = animation.CurrentPose.WeaponPose;
+            Assert.That(Vector3.Angle(p.rotation * Vector3.forward, Vector3.down), Is.EqualTo(45).Within(.1f));
             Vector3 stock = p.position + p.rotation * grips.StockPosition * rig.CreateMetrics().Size;
             Assert.That(Vector3.Distance(stock, WeaponPoseModel.ShoulderContact(rig.Frame, rig.CreateMetrics(), animation.CurrentPose)), Is.LessThan(.015f));
         }
@@ -187,7 +188,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TestCase(true)] [TestCase(false)] public void HandCurlDeformsFingersWithoutMovingWristOrChangingTopology(bool left)
         {
             Settle(Input); var skin = actor.GetComponentInChildren<SkinnedMeshRenderer>();
-            Assert.That(skin.sharedMesh.triangles.Length / 3, Is.EqualTo(986));
+            Assert.That(skin.sharedMesh.triangles.Length / 3, Is.EqualTo(3284));
             var writer = new TransformPoseWriter(animation.Rig, new TwoBoneIKSolver());
             var pose = animation.CurrentPose; var hand = left ? pose.LeftHand : pose.RightHand;
             var wristBone = animation.Rig[left ? BoneId.LeftHand : BoneId.RightHand].Transform;
@@ -206,8 +207,13 @@ namespace Kocp.ProceduralAnimation.Tests
                 float maximum = 0; int changed = 0;
                 var a = open.vertices; var b = closed.vertices;
                 for (int i = 0; i < a.Length; i++) { float d = Vector3.Distance(a[i], b[i]); maximum = Mathf.Max(maximum, d); if (d > .00001f) changed++; }
-                Assert.That(maximum, Is.GreaterThan(.06f)); Assert.That(changed, Is.InRange(10, 150));
                 int channel = skin.sharedMesh.GetBlendShapeIndex(left ? HandShapeChannels.LeftCurl : HandShapeChannels.RightCurl);
+                var authored = new Vector3[skin.sharedMesh.vertexCount];
+                skin.sharedMesh.GetBlendShapeFrameVertices(channel,skin.sharedMesh.GetBlendShapeFrameCount(channel)-1,authored,null,null);
+                int expectedChanged = 0;
+                foreach(var delta in authored) if(delta.sqrMagnitude > .0000000001f) expectedChanged++;
+                Assert.That(maximum, Is.GreaterThan(.06f));
+                Assert.That(changed, Is.EqualTo(expectedChanged), "Only vertices in the current body's authored hand shape should move.");
                 Assert.That(skin.GetBlendShapeWeight(channel), Is.EqualTo(100));
                 writer.RestorePose(); Assert.That(skin.GetBlendShapeWeight(channel), Is.Zero);
             }

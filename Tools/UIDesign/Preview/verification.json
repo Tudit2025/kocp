@@ -1,0 +1,51 @@
+{
+  "checks": [
+    "Four preview states rendered",
+    "Background embedded",
+    "Pickup panel opens",
+    "Supply grants ammunition once",
+    "Independent vitals and urgent cue",
+    "Reload moves reserve into magazine",
+    "Map and index selection synchronized",
+    "Selected destination transfers to HUD",
+    "Weapon slots update current weapon",
+    "No horizontal overflow at 736px",
+    "Directory actions fit above footer at 736px",
+    "All map markers remain clickable at 736px",
+    "No horizontal overflow at 320px",
+    "Pickup does not overlap vitals",
+    "Directory actions fit above footer at 320px",
+    "All map markers remain clickable at 320px"
+  ],
+  "screenshots": [
+    "hud-normal.png",
+    "hud-pickup.png",
+    "hud-danger.png",
+    "directory.png",
+    "pickup-736.png",
+    "directory-736.png",
+    "pickup-320.png",
+    "directory-320.png"
+  ],
+  "exceptions": [],
+  "overflow768": {
+    "viewport": 736,
+    "client": 736,
+    "scroll": 736,
+    "offenders": []
+  },
+  "layout768": [],
+  "overflow352": {
+    "viewport": 320,
+    "client": 320,
+    "scroll": 320,
+    "offenders": []
+  },
+  "mobileOverlap": {
+    "interactionBottom": 584.890625,
+    "hudTop": 602.59375,
+    "overlap": false
+  },
+  "layout352": [],
+  "iconCount": 21
+}

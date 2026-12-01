@@ -5,6 +5,7 @@ using Kocp.Appearance;
 using Kocp.PlayerVisualHints;
 using Kocp.PlayerVisualHints.Combat;
 using Kocp.PlayerVisualHints.Vision;
+using Kocp.PlayerVisualHints.Weapons;
 using Kocp.ProceduralAnimation;
 using Kocp.WeaponGameplay;
 using Kocp.Vegetation;
@@ -39,6 +40,7 @@ namespace Kocp.SceneReview
         public bool ShowHelp = true;
         public WeaponGameInput Player { get; private set; }
         public PlayerVisualHintSystem VisualHints { get; private set; }
+        WeaponPlayerVisualSource weaponVisualSource;
         Vector3 spawnPosition, actionPointsPosition;
         Quaternion spawnRotation;
 
@@ -53,7 +55,6 @@ namespace Kocp.SceneReview
             Player.Camera = View;
             Player.ShowHUD = false;
             Player.ControlsEnabled = true;
-            Player.Weapons.AimPlaneNormal = -View.transform.forward;
             Player.Weapons.StartingWeapon = Array.FindIndex(Player.Weapons.Catalog.weapons, w => w.id == StartingWeaponId);
             if (Player.Weapons.StartingWeapon < 0) throw new InvalidOperationException("Missing park player weapon: " + StartingWeaponId);
             Player.Weapons.Initialize();
@@ -77,8 +78,11 @@ namespace Kocp.SceneReview
             var source = root.AddComponent<CombatPlayerVisualSource>();
             source.Actor = Player.transform;
             source.Combatant = Player.Weapons.Combatant;
+            weaponVisualSource = root.AddComponent<WeaponPlayerVisualSource>();
+            weaponVisualSource.PlayerSource = source; weaponVisualSource.Weapons = Player.Weapons; weaponVisualSource.ViewCamera = View;
             VisualHints = root.AddComponent<PlayerVisualHintSystem>();
-            VisualHints.Bind(source);
+            VisualHints.Bind(weaponVisualSource);
+            VisualHints.Register(root.AddComponent<PlayerCrosshairHint>());
             var ring = root.AddComponent<PlayerSelectionRingHint>();
             ring.Marker = SelectionMarker;
             ring.WorldOffset = SelectionMarker ? SelectionMarker.position - spawnPosition : Vector3.zero;
@@ -101,7 +105,6 @@ namespace Kocp.SceneReview
             Vector3 target = FollowPlayer && actor ? actor.transform.position + FollowOffset : ViewTargets[index];
             View.transform.position = target - View.transform.forward * 34f;
             FaceMarkers();
-            if (Player) Player.Weapons.AimPlaneNormal = -View.transform.forward;
         }
 
         public void FaceMarkers()
@@ -132,10 +135,10 @@ namespace Kocp.SceneReview
         {
             FaceMarkers();
             if (!Player) return;
+            if (weaponVisualSource) weaponVisualSource.ShowCrosshair = FollowPlayer && Player.CrosshairVisible;
             if (FollowPlayer) View.transform.position = Player.transform.position + FollowOffset - View.transform.forward*34;
             Vector3 displacement = Player.transform.position - spawnPosition;
             if (PlayerActionPoints) PlayerActionPoints.position = actionPointsPosition + displacement;
-            Player.Weapons.AimPlaneNormal = -View.transform.forward;
             if (Grass) Grass.UpsertInteractor(new GrassInteractorState(Player.GetInstanceID(),
                 Player.transform.position, Player.Motor.Velocity, .65f, 1, .55f));
         }
@@ -159,6 +162,7 @@ namespace Kocp.SceneReview
                 else ragdoll.ResetToAnimation();
             }
             var capsule = Player.GetComponent<CharacterController>();
+            Player.Motor.Stop();
             capsule.enabled = false;
             Player.transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             capsule.enabled = true;

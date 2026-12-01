@@ -13,13 +13,16 @@ namespace Kocp.CharacterPrototype.Editor
     /// <summary>Builds the generated mannequin as native Unity assets. Never edits an existing scene.</summary>
     public static class CharacterPrototypeBuilder
     {
-        static string Output = "Assets/Art/Characters/Prototype01";
+        static string Output = "Assets/Art/Characters/Prototype03";
 
         [Serializable] public class Skin { public int[] indices; public float[] weights; }
         [Serializable] public class Bone { public string name, parent, human; public Vector3 position; }
         [Serializable] public class Source
         {
             public string name, outputFolder;
+            public int triangleBudget;
+            public string sharedMaterial;
+            public bool metricUV, handShapes;
             public Vector3 materialColor;
             public Vector3[] positions, cornerNormals;
             public int[] triangles;
@@ -32,34 +35,33 @@ namespace Kocp.CharacterPrototype.Editor
             public bool humanoidAvatarValid, bakedBindPoseMatchesSource, posedMeshFinite;
             public string materialShader, uv, prefab;
             public float bindPoseMaxError;
+            public int triangleBudget, blendShapes, skinRenderers, materialSlots;
+            public bool metricUVValid, handShapesValid;
+            public string sharedMaterial;
         }
 
-        [MenuItem("Tools/KOCP/Characters/Rebuild Prototype 01")]
-        public static void Build()
+        [MenuItem("Tools/KOCP/Characters/Rebuild Prototype 03")]
+        public static void BuildPrototype03()
         {
-            BuildInternal(null);
-        }
-
-        [MenuItem("Tools/KOCP/Characters/Rebuild Prototype 02")]
-        public static void BuildPrototype02()
-        {
-            BuildInternal(Path.Combine(Directory.GetCurrentDirectory(), "Tools/CharacterPrototype02/mesh.json"));
+            BuildInternal(Path.Combine(Directory.GetCurrentDirectory(), "Tools/CharacterPrototype03/mesh.json"));
         }
 
         static void BuildInternal(string requestedSource)
         {
             if (!Application.isBatchMode && string.IsNullOrEmpty(UnityEngine.SceneManagement.SceneManager.GetActiveScene().path))
                 throw new InvalidOperationException("Save the current untitled scene before building the separate prototype preview scene.");
-            string sourceFile = requestedSource ?? Path.Combine(Directory.GetCurrentDirectory(), "Tools/CharacterPrototype/mesh.json");
+            string sourceFile = requestedSource ?? Path.Combine(Directory.GetCurrentDirectory(), "Tools/CharacterPrototype03/mesh.json");
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-characterPrototypeSource") sourceFile = args[i + 1];
             Source source = JsonUtility.FromJson<Source>(File.ReadAllText(sourceFile));
-            Output = string.IsNullOrEmpty(source.outputFolder) ? "Assets/Art/Characters/Prototype01" : source.outputFolder;
+            Output = string.IsNullOrEmpty(source.outputFolder) ? "Assets/Art/Characters/Prototype03" : source.outputFolder;
+            if (source.name != "Prototype03") throw new InvalidDataException("Only the current Prototype03 body may be authored into Assets.");
             if (!Output.StartsWith("Assets/Art/Characters/", StringComparison.Ordinal) || Output.Contains(".."))
                 throw new InvalidDataException("Character output must stay inside Assets/Art/Characters.");
-            if (source.triangles.Length % 3 != 0 || source.triangles.Length / 3 > 1000)
-                throw new InvalidDataException("The prototype must contain at most 1000 triangles.");
+            int budget = source.triangleBudget > 0 ? source.triangleBudget : 1000;
+            if (budget > 20000 || source.triangles.Length % 3 != 0 || source.triangles.Length / 3 > budget)
+                throw new InvalidDataException("The prototype exceeds its declared triangle budget: " + budget);
             if (source.bones.Length != 22 || source.skin.Length != source.positions.Length)
                 throw new InvalidDataException("Invalid skeleton or skin data.");
             Directory.CreateDirectory(Output + "/Preview");
@@ -68,7 +70,16 @@ namespace Kocp.CharacterPrototype.Editor
             if (!shader) throw new InvalidOperationException("URP Lit is required by this project.");
             Color color = source.materialColor == Vector3.zero ? new Color(.57f, .65f, .66f) :
                 new Color(source.materialColor.x, source.materialColor.y, source.materialColor.z);
-            Material material = SaveMaterial(Output + "/M_PrototypeClay.mat", shader, color);
+            Material material;
+            if (!string.IsNullOrEmpty(source.sharedMaterial))
+            {
+                if (!source.sharedMaterial.StartsWith("Assets/Art/PixelMaterials/Materials/", StringComparison.Ordinal) || source.sharedMaterial.Contains(".."))
+                    throw new InvalidDataException("Shared material must come from the project material library.");
+                material = AssetDatabase.LoadAssetAtPath<Material>(source.sharedMaterial);
+                if (!material || material.shader.name != "KOCP/Character Flat Skin")
+                    throw new InvalidDataException("The existing shared flat skin material is required.");
+            }
+            else material = SaveMaterial(Output + "/M_PrototypeClay.mat", shader, color);
             Material floor = SaveMaterial(Output + "/Preview/M_PreviewFloor.mat", shader, new Color(.24f, .29f, .29f));
             var root = new GameObject(source.name);
             try
@@ -85,7 +96,7 @@ namespace Kocp.CharacterPrototype.Editor
                     byName.Add(def.name, t);
                 }
                 Mesh mesh = BuildMesh(source, bones, root.transform);
-                if (source.name == "Prototype02") Kocp.ProceduralAnimation.Editor.HandCurlAuthoring.Build(mesh, bones);
+                if (source.handShapes) Kocp.ProceduralAnimation.Editor.HandCurlAuthoring.Build(mesh, bones);
                 mesh = SaveAsset(mesh, Output + "/" + source.name + "_Mesh.asset");
                 var body = new GameObject("Body");
                 body.transform.SetParent(root.transform, false);
@@ -129,6 +140,9 @@ namespace Kocp.CharacterPrototype.Editor
                 if (actual.Length != expected.Length) throw new InvalidDataException("BakeMesh vertex count mismatch.");
                 for (int i = 0; i < actual.Length; i++) error = Mathf.Max(error, Vector3.Distance(actual[i], expected[i]));
                 Object.DestroyImmediate(baked);
+
+                bool handShapesValid = !source.handShapes || ValidateHandShapes(mesh);
+                bool metricUVValid = !source.metricUV || ValidateMetricUV(mesh);
                 if (error > .0001f) throw new InvalidDataException("Bind pose mismatch: " + error);
                 string prefabPath = Output + "/" + source.name + ".prefab";
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -149,12 +163,15 @@ namespace Kocp.CharacterPrototype.Editor
                     skeletonNodes = bones.Length, maxInfluences = source.skin.Max(s => s.indices.Length),
                     humanoidAvatarValid = avatar.isValid && avatar.isHuman,
                     bakedBindPoseMatchesSource = error <= .0001f, bindPoseMaxError = error,
-                    posedMeshFinite = true, materialShader = shader.name,
-                    uv = "UV0: separate padded triangle islands; suitable for flat prototype material.",
-                    prefab = prefabPath
+                    posedMeshFinite = true, materialShader = material.shader.name,
+                    uv = source.metricUV ? "UV0: metric per-triangle projection; shared tiling materials." : "UV0: separate padded triangle islands; suitable for flat prototype material.",
+                    prefab = prefabPath, triangleBudget = budget, blendShapes = mesh.blendShapeCount,
+                    skinRenderers = root.GetComponentsInChildren<SkinnedMeshRenderer>().Length,
+                    materialSlots = renderer.sharedMaterials.Length, metricUVValid = metricUVValid,
+                    handShapesValid = handShapesValid, sharedMaterial = AssetDatabase.GetAssetPath(material)
                 };
                 File.WriteAllText(Output + "/UnityValidation.json", JsonUtility.ToJson(report, true) + "\n");
-                BuildPreview(prefab, floor);
+                BuildPreview(prefab, floor, source.metricUV);
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
                 Debug.Log("CHARACTER_PROTOTYPE_OK: " + report.triangles + " triangles, valid Humanoid Avatar, bind error " + error);
@@ -164,7 +181,7 @@ namespace Kocp.CharacterPrototype.Editor
 
         public static void BuildBatch()
         {
-            try { Build(); EditorApplication.Exit(0); }
+            try { BuildPrototype03(); EditorApplication.Exit(0); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
@@ -182,7 +199,14 @@ namespace Kocp.CharacterPrototype.Editor
                 Vector3 a = source.positions[source.triangles[i]];
                 Vector3 b = source.positions[source.triangles[i + 1]];
                 Vector3 c = source.positions[source.triangles[i + 2]];
-                Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
+                Vector3 cross = Vector3.Cross(b - a, c - a);
+                if (cross.magnitude < 1e-12f) throw new InvalidDataException("Degenerate source triangle.");
+                // Vector3.normalized treats tiny but valid finger triangles as zero.
+                Vector3 normal = cross / cross.magnitude;
+                bool arm = Mathf.Abs((a.x + b.x + c.x) / 3) > .20f && (a.y + b.y + c.y) / 3 > 1.3f;
+                Vector3 reference = arm ? Vector3.right : Vector3.up;
+                if (Mathf.Abs(Vector3.Dot(reference, normal)) > .95f) reference = Vector3.forward;
+                Vector3 metricU = Vector3.Cross(reference, normal).normalized, metricV = Vector3.Cross(normal, metricU);
                 int face = i / 3;
                 Vector2 cell = new Vector2(face % cells, face / cells);
                 for (int corner = 0; corner < 3; corner++)
@@ -195,9 +219,11 @@ namespace Kocp.CharacterPrototype.Editor
                     indices[index] = index;
                     Vector2 offset = corner == 0 ? new Vector2(.12f, .12f) :
                         corner == 1 ? new Vector2(.88f, .12f) : new Vector2(.12f, .88f);
-                    uv[index] = (cell + offset) / cells;
+                    uv[index] = source.metricUV ? new Vector2(Vector3.Dot(positions[index], metricU), Vector3.Dot(positions[index], metricV)) : (cell + offset) / cells;
                     Skin skin = source.skin[sourceIndex];
-                    if (skin.indices.Length > 4 || Mathf.Abs(skin.weights.Sum() - 1) > .0001f)
+                    if (skin.indices.Length == 0 || skin.indices.Length > 3 || skin.indices.Length != skin.weights.Length ||
+                        skin.indices.Any(k => k < 0 || k >= bones.Length) || skin.weights.Any(w => w < 0 || float.IsNaN(w) || float.IsInfinity(w)) ||
+                        Mathf.Abs(skin.weights.Sum() - 1) > .0001f)
                         throw new InvalidDataException("Invalid bone weights.");
                     var weight = new BoneWeight();
                     for (int k = 0; k < skin.indices.Length; k++)
@@ -223,6 +249,46 @@ namespace Kocp.CharacterPrototype.Editor
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
             return mesh;
+        }
+
+        static bool ValidateMetricUV(Mesh mesh)
+        {
+            var v = mesh.vertices; var uv = mesh.uv; var t = mesh.triangles;
+            for (int i = 0; i < t.Length; i += 3) for (int k = 0; k < 3; k++)
+            {
+                int a = t[i + k], b = t[i + (k + 1) % 3];
+                if (Mathf.Abs(Vector3.Distance(v[a], v[b]) - Vector2.Distance(uv[a], uv[b])) > .00001f)
+                    throw new InvalidDataException("Metric UV edge length mismatch.");
+            }
+            return true;
+        }
+
+        static bool ValidateHandShapes(Mesh mesh)
+        {
+            string[] channels = { Kocp.ProceduralAnimation.HandShapeChannels.LeftCurl,
+                Kocp.ProceduralAnimation.HandShapeChannels.RightCurl };
+            var v = mesh.vertices;
+            for (int side = 0; side < 2; side++)
+            {
+                int shape = mesh.GetBlendShapeIndex(channels[side]);
+                if (shape < 0 || mesh.GetBlendShapeFrameCount(shape) != 4) throw new InvalidDataException("Missing hand curl frames.");
+                var delta = new Vector3[v.Length]; var normals = new Vector3[v.Length]; var tangents = new Vector3[v.Length];
+                float max = 0;
+                for (int frame = 0; frame < 4; frame++)
+                {
+                    mesh.GetBlendShapeFrameVertices(shape, frame, delta, normals, tangents);
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        if (float.IsNaN(delta[i].sqrMagnitude) || float.IsInfinity(delta[i].sqrMagnitude))
+                            throw new InvalidDataException("Nonfinite hand shape.");
+                        if ((side == 0 ? v[i].x < 0 : v[i].x > 0) && delta[i].sqrMagnitude > 1e-12f)
+                            throw new InvalidDataException("Hand shape changes the opposite hand.");
+                        max = Mathf.Max(max, delta[i].magnitude);
+                    }
+                }
+                if (max < .01f) throw new InvalidDataException("Hand shape has no meaningful deformation.");
+            }
+            return true;
         }
 
         static Avatar MakeAvatar(GameObject root, Source source, Transform[] bones)
@@ -304,11 +370,10 @@ namespace Kocp.CharacterPrototype.Editor
                 Quaternion.AngleAxis(y, Vector3.up) * Quaternion.AngleAxis(x, Vector3.right);
         }
 
-        static void BuildPreview(GameObject prefab, Material floorMaterial)
+        static void BuildPreview(GameObject prefab, Material floorMaterial, bool diagnostic = false)
         {
             var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,
-                Application.isBatchMode ? NewSceneMode.Single : NewSceneMode.Additive);
+            var scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
             try
             {
@@ -320,6 +385,19 @@ namespace Kocp.CharacterPrototype.Editor
                     if (i > 0) Pose(actor, i == 2);
                     // Keep these authored inspection poses when entering Play Mode.
                     actor.GetComponent<Animator>().enabled = false;
+                }
+                if (diagnostic)
+                {
+                    var clay = SaveMaterial(Output + "/Preview/M_DiagnosticClay.mat", Shader.Find("Universal Render Pipeline/Lit"), new Color(.63f, .67f, .68f));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var actor = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                        actor.name = "DiagnosticClay_" + new[] { "T_Pose", "Relaxed", "Bend_Check" }[i];
+                        actor.transform.position = new Vector3((i - 1) * 2.3f, 0, -2.4f);
+                        if (i > 0) Pose(actor, i == 2);
+                        actor.GetComponent<Animator>().enabled = false;
+                        actor.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial = clay;
+                    }
                 }
                 var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 floor.name = "Preview Ground";
@@ -344,7 +422,7 @@ namespace Kocp.CharacterPrototype.Editor
                 light.transform.rotation = Quaternion.Euler(45, -35, 0);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(.5f, .54f, .55f);
-                EditorSceneManager.SaveScene(scene, Output + "/Preview/" + prefab.name + "_Preview.unity");
+                
             }
             finally
             {

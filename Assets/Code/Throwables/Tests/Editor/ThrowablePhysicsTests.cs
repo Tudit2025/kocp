@@ -100,6 +100,7 @@ namespace Kocp.Throwables.Tests
             var child = Create("Near collider", new Vector3(0, 0, 2)); child.transform.SetParent(target.transform); child.AddComponent<BoxCollider>();
             var effect = Effect(); Physics.SyncTransforms(); effect.Execute(new ThrowableDetonation(null, Vector3.zero));
             Assert.That(target.Count, Is.EqualTo(1)); Assert.That(target.Last.Damage, Is.EqualTo(70).Within(.01f));
+            Assert.That(target.Last.Impulse.Value, Is.EqualTo(effect.MaximumImpulse*.7f).Within(.01f));
         }
         [Test]
         public void OwnerImmuneByDefaultAndOtherTargetReceivesSource()
@@ -143,6 +144,19 @@ namespace Kocp.Throwables.Tests
             adapter.ReceiveHit(new ThrowableHit(null, Vector3.zero, Vector3.forward, 40));
             Assert.That(target.HitCount, Is.EqualTo(1)); Assert.That(events, Is.EqualTo(1));
             Assert.That(target.TorsoArmor, Is.LessThan(100)); Assert.That(target.LastHit.Direction, Is.EqualTo(Vector3.forward));
+        }
+        [TestCase(90f)] [TestCase(0f)]
+        public void BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(float impulse)
+        {
+            var actor=Create("Blast victim",Vector3.forward*3);actor.AddComponent<BoxCollider>();
+            var target=actor.AddComponent<DamageableTarget>();target.MaximumHealth=1;target.ResetTarget();
+            actor.AddComponent<ThrowableDamageAdapter>();
+            var effect=Effect();effect.MaximumImpulse=impulse;int deaths=0;TargetHit lethal=default;
+            target.Incapacitated+=hit=>{deaths++;lethal=hit;};
+            Physics.SyncTransforms();effect.Execute(new ThrowableDetonation(null,Vector3.zero));
+            Assert.That(deaths,Is.EqualTo(1));Assert.That(lethal.Impact.HasValue,Is.True);
+            Assert.That(lethal.Impact.Value.Point,Is.EqualTo(Vector3.forward*2.5f));
+            Assert.That(Vector3.Distance(lethal.Impact.Value.Impulse,Vector3.forward*(impulse*.5f)),Is.LessThan(.001f));
         }
         [UnityTest]
         public IEnumerator LauncherDisableInvalidAimAndSpawnFailureDoNotSpendSharedDefinition()

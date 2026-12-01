@@ -15,7 +15,6 @@ namespace Kocp.PixelMaterials.Editor
     public static class PixelMaterialLibraryBuilder
     {
         public const string Output = "Assets/Art/PixelMaterials";
-        const string GalleryPath = Output + "/Preview/PixelMaterialGallery.unity";
         static readonly Dictionary<string, Texture2D> Sources = new Dictionary<string, Texture2D>();
         static readonly Dictionary<string, Texture2D> Normals = new Dictionary<string, Texture2D>();
         static string sourceRoot;
@@ -153,7 +152,7 @@ namespace Kocp.PixelMaterials.Editor
             {
                 // A new batch project starts with an untitled scene; Unity disallows additive scene creation until it is saved.
                 Scene startup = SceneManager.GetActiveScene();
-                if (string.IsNullOrEmpty(startup.path)) EditorSceneManager.SaveScene(startup, "Assets/PixelBakeBootstrap.unity");
+                
                 Build();
                 EditorApplication.Exit(0);
             }
@@ -163,8 +162,7 @@ namespace Kocp.PixelMaterials.Editor
         [MenuItem("Tools/KOCP/Pixel Materials/Open Gallery")]
         public static void OpenGallery()
         {
-            if (File.Exists(GalleryPath)) EditorSceneManager.OpenScene(GalleryPath, OpenSceneMode.Additive);
-            else Debug.LogWarning("Build the material library first.");
+            BuildGallery(AssetDatabase.FindAssets("t:Material", new[] { Output + "/Materials" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).ToList());
         }
 
         static Color ParseColor(string hex)
@@ -413,7 +411,7 @@ namespace Kocp.PixelMaterials.Editor
         static void BuildGallery(List<Material> materials)
         {
             Scene previous = SceneManager.GetActiveScene();
-            Scene gallery = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene gallery = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(gallery);
             try
             {
@@ -517,7 +515,7 @@ namespace Kocp.PixelMaterials.Editor
                 cameraData.antialiasing = AntialiasingMode.None;
                 cameraData.renderShadows = true;
                 AssetDatabase.SaveAssets();
-                EditorSceneManager.SaveScene(gallery, GalleryPath);
+                
                 RenderPreview(camera, 2200, 2700, Output + "/Preview/MaterialGallery.png");
 
                 // A close view makes the ten-centimetre color cells and finer normal lighting inspectable.

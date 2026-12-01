@@ -53,7 +53,7 @@ animator.ThrowReleased += release =>
 
 ## 试玩与验证
 
-打开 `Assets/Game/Throwables/Preview/ThrowableSample.unity`：WASD 移动、Shift 奔跑、Ctrl 半跪、左键开始投掷、R 补充投掷物。按住和松开左键都不会再次投掷。
+打开 `Assets/Scenes/CharacterDemo.unity（F4 切换投掷训练）`：WASD 移动、Shift 奔跑、Ctrl 半跪、左键开始投掷、R 补充投掷物。按住和松开左键都不会再次投掷。
 
 `ThrowMotionTests` 检查左右手、帧率、阶段顺序、释放唯一性、取消与真实骨长约束。`ProceduralThrowTests` 检查真实 IK 释放点、移动速度继承、库存提交、武器仲裁、各武器的另一只手持握以及 ragdoll 中断；Play Mode 测试检查禁用和复用后的事件清理。
 

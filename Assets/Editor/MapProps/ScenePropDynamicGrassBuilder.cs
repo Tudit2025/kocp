@@ -52,7 +52,7 @@ namespace Kocp.MapProps.Editor
             materials = AssetDatabase.FindAssets("t:Material", new[] { MaterialRoot + "/Materials" }).Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m => m.name.Substring(2), m => m);
             Scene old = SceneManager.GetActiveScene();
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(scene);
             int instances = 0;
             DynamicGrassController controller = null;
@@ -77,7 +77,7 @@ namespace Kocp.MapProps.Editor
                 instances = renderers.Count;
                 controller = new GameObject("Dynamic grass controller").AddComponent<DynamicGrassController>();
                 controller.Configure(material, renderers.ToArray()); controller.AutomaticUpdate = false;
-                GameObject actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"));
+                GameObject actor = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab"));
                 actor.name = "Walking actor - bus publisher"; actor.transform.position = new Vector3(-2.1f, 0, .02f);
                 var animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
                 var demo = new GameObject("Event bus demo").AddComponent<GrassInteractionDemo>();
@@ -87,7 +87,7 @@ namespace Kocp.MapProps.Editor
                 camera.transform.rotation = Quaternion.Euler(57, -12, 0);
                 Fit(camera, new Bounds(new Vector3(0, .65f, 0), new Vector3(4.4f, 1.95f, 2.9f)), 1.5f);
                 AssetDatabase.SaveAssets();
-                EditorSceneManager.SaveScene(scene, GrassOutput + "/Preview/DynamicGrassDemo.unity");
+                
 
                 // Actual GPU-rendered interaction checks at a fixed view, without actor or wind masking the difference.
                 actor.SetActive(false);
@@ -120,7 +120,7 @@ namespace Kocp.MapProps.Editor
             finally
             {
                 if (controller) controller.ReleaseResources();
-                EditorSceneManager.CloseScene(scene, true); SceneManager.SetActiveScene(old);
+                EditorSceneManager.CloseScene(scene, true); if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old);
             }
             var after = HashLibrary();
             foreach (var pair in hashes) if (!after.TryGetValue(pair.Key, out string value) || value != pair.Value)
@@ -184,7 +184,7 @@ namespace Kocp.MapProps.Editor
             try
             {
                 Scene current = SceneManager.GetActiveScene();
-                if (string.IsNullOrEmpty(current.path)) EditorSceneManager.SaveScene(current, "Assets/GrassBakeBootstrap.unity");
+                
                 BuildDynamicGrassDemo(); EditorApplication.Exit(0);
             }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }

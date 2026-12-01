@@ -45,6 +45,8 @@ MonoBehaviour:
     primaryElbow: {x: 0.35, y: -0.2, z: 0}
     supportElbow: {x: -0.35, y: -0.2, z: 0.2}
   aimingTorsoYaw: -30
+  primaryHandCurl: 0.85
+  supportHandCurl: 0.55
   recoil:
     positionImpulse: {x: 0, y: 0, z: -0.009}
     rotationImpulse: {x: -1.17, y: 0, z: 0}
@@ -59,6 +61,7 @@ MonoBehaviour:
     eventName: 
     seconds: 0.2
     supportWeight: 1
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -72,6 +75,7 @@ MonoBehaviour:
     eventName: 
     seconds: 0.16
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -85,6 +89,7 @@ MonoBehaviour:
     eventName: 
     seconds: 0.28
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -98,6 +103,7 @@ MonoBehaviour:
     eventName: DetachMagazine
     seconds: 0.28
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -111,6 +117,7 @@ MonoBehaviour:
     eventName: RequestFreshMagazine
     seconds: 0.5
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -124,6 +131,7 @@ MonoBehaviour:
     eventName: InsertMagazine
     seconds: 0.4
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 0
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -137,6 +145,7 @@ MonoBehaviour:
     eventName: CycleAction
     seconds: 0.3
     supportWeight: 0
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -150,6 +159,7 @@ MonoBehaviour:
     eventName: 
     seconds: 0.25
     supportWeight: 1
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}
@@ -163,6 +173,7 @@ MonoBehaviour:
     eventName: ReloadVisualComplete
     seconds: 0.2
     supportWeight: 1
+    handCurl: 0.7
     interruptible: 1
     approachOffset: {x: -0.04, y: -0.05, z: -0.02}
     weaponTilt: {x: -15, y: 10, z: -25}

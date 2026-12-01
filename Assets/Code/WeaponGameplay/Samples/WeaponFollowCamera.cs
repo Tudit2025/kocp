@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Kocp.WeaponGameplay.Samples
 {
-    [DefaultExecutionOrder(1500)]
+    [DefaultExecutionOrder(-400)]
     public sealed class WeaponFollowCamera:MonoBehaviour
     {
         public Transform Target;

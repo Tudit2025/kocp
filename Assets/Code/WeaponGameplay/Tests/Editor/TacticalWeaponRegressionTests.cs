@@ -46,6 +46,9 @@ namespace Kocp.WeaponGameplay.Tests
                     animation.transform.position = Vector3.zero; animation.ResetSimulation();
                     var input = Input; input.Crouch = mode == 1 ? 1 : 0; input.Velocity = mode == 2 ? Vector3.forward * 1.25f : Vector3.zero; Step(input);
                     Vector3 shoulder = WeaponPoseModel.ShoulderContact(animation.Rig.Frame, animation.Rig.CreateMetrics(), animation.CurrentPose);
+                    Vector3 forward = weapons.Equipped.transform.forward;
+                    float pitch = Mathf.Atan2(-forward.y, new Vector2(forward.x, forward.z).magnitude) * Mathf.Rad2Deg;
+                    Assert.That(pitch, Is.EqualTo(45).Within(.1f), weapons.State.Definition.id + " unaimed shouldered ready pitch");
                     Assert.That(Vector3.Distance(weapons.Equipped.StockContact.position, shoulder), Is.LessThan(.04f), weapons.State.Definition.id + " stock contact");
                     foreach (bool left in new[] { true, false })
                     {
@@ -107,13 +110,36 @@ namespace Kocp.WeaponGameplay.Tests
             weapons.Equipped.profile = profile;
             try
             {
-                var input = Input; Step(input);
+                var input = Input; input.Aim = 1; Step(input);
                 var before = animation.CurrentPose.WeaponPose.rotation;
                 System.Array.Find(profile.poses, value => value.name == "Aim").euler = new Vector3(0, 12, 0);
                 Step(input);
                 Assert.That(Quaternion.Angle(before, animation.CurrentPose.WeaponPose.rotation), Is.GreaterThan(10));
             }
             finally { weapons.Equipped.profile = original; Object.DestroyImmediate(profile); }
+        }
+        [TestCase(-3f)][TestCase(6f)]
+        public void RestIgnoresCursorElevationAndAimRaisesTowardActualPoint(float height)
+        {
+            var input = Input; input.AimPoint = new Vector3(0, height, 10); Step(input);
+            Assert.That(Vector3.Angle(weapons.Equipped.transform.forward, Vector3.down), Is.EqualTo(45).Within(.1f));
+            input.Aim = 1; Step(input);
+            Assert.That(Vector3.Angle(weapons.Equipped.transform.forward,
+                input.AimPoint - weapons.Equipped.transform.position), Is.LessThan(5));
+            input.Aim = 0; Step(input);
+            Assert.That(Vector3.Angle(weapons.Equipped.transform.forward, Vector3.down), Is.EqualTo(45).Within(.1f));
+        }
+        [Test]
+        public void FireIntentRaisesWeaponWithoutRightMouseAim()
+        {
+            var input = Input; Step(input);
+            for (int i = 0; i < 90; i++)
+            {
+                weapons.SetCommand(true, i == 0, false, input.AimPoint); weapons.Tick(1f / 60);
+                animation.Evaluate(input, 1f / 60);
+            }
+            Assert.That(Vector3.Angle(weapons.Equipped.transform.forward,
+                input.AimPoint - weapons.Equipped.transform.position), Is.LessThan(5));
         }
     }
 }

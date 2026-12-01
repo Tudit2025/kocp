@@ -23,6 +23,7 @@ namespace Kocp.Appearance
         public static string Key(AppearanceCatalog catalog, AppearanceSelection value)
         {
             var s = new StringBuilder().Append(catalog.GetInstanceID()).Append('|').Append(value.skin).Append('|').Append(value.hair);
+            if (catalog.bodyProfile) s.Append('|').Append(catalog.bodyProfile.bodyId).Append(':').Append(catalog.bodyProfile.revision);
             void Add(ItemSelection item) => s.Append('|').Append(item.id.Length).Append(':').Append(item.id).Append(':').Append(item.color).Append(':').Append(item.footwearColor);
             Add(value.upper); Add(value.lower); Add(value.head);
             var sorted = (ItemSelection[])value.additions.Clone();

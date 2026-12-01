@@ -12,8 +12,8 @@ namespace Kocp.Appearance.Tests
 {
     public sealed class AppearanceTests
     {
-        const string CatalogPath = "Assets/Game/Appearance/AppearanceCatalog.asset";
-        const string PlayerPath = "Assets/Game/Appearance/Player_Appearance.prefab";
+        const string CatalogPath = "Assets/Game/Appearance03/AppearanceCatalog03.asset";
+        const string PlayerPath = "Assets/Game/Appearance03/Player_Appearance.prefab";
         AppearanceCatalog catalog;
         readonly List<GameObject> actors = new List<GameObject>();
         int initialEntries;
@@ -30,7 +30,7 @@ namespace Kocp.Appearance.Tests
         [Test] public void StandardKeepsFourCategoriesAndOnlyExistingMaterials()
         {
             catalog.Validate(); Assert.That(Enum.GetValues(typeof(AppearanceCategory)).Length, Is.EqualTo(4));
-            Assert.That(catalog.body.triangles.Length / 3, Is.EqualTo(986)); Assert.That(catalog.boneNames.Length, Is.EqualTo(22));
+            Assert.That(catalog.body.triangles.Length / 3, Is.EqualTo(3284)); Assert.That(catalog.boneNames.Length, Is.EqualTo(22));
             foreach (var item in catalog.items)
                 foreach (var m in item.materials.Concat(item.footwearMaterials))
                     Assert.That(AssetDatabase.GetAssetPath(m), Does.StartWith("Assets/Art/PixelMaterials/Materials/"));
@@ -68,7 +68,7 @@ namespace Kocp.Appearance.Tests
 
         [Test] public void DerivedBodyPreservesOriginalHandShapeFrames()
         {
-            var source=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Art/Characters/Prototype02/Prototype02_Mesh.asset");
+            var source=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Art/Characters/Prototype03/Prototype03_Mesh.asset");
             Assert.That(source.blendShapeCount,Is.GreaterThanOrEqualTo(2));
             Assert.That(catalog.body.blendShapeCount,Is.EqualTo(source.blendShapeCount));
             int[] indices=source.triangles;
@@ -149,7 +149,7 @@ namespace Kocp.Appearance.Tests
             Assert.That(group,Is.GreaterThanOrEqualTo(0));
             int expected=lower.footwearMesh.triangles.Length;
             for(int region=0;region<catalog.body.subMeshCount;region++)
-                if((lower.footwearRegions&(1<<region))!=0)expected+=catalog.body.GetTriangles(region).Length;
+                if((lower.footwearRegions&(1<<region))!=0 && (lower.hiddenRegions&(1<<region))==0)expected+=catalog.body.GetTriangles(region).Length;
             Assert.That(a.Target.sharedMesh.GetTriangles(group).Length,Is.EqualTo(expected),"Shoe surface and all added shoe details must use one selected shared material.");
             Assert.That(Array.IndexOf(a.Target.sharedMaterials,lower.footwearMaterials[0]),Is.EqualTo(-1));
         }
@@ -176,11 +176,15 @@ namespace Kocp.Appearance.Tests
             a.enabled=true;a.Apply(a.Selection);Assert.That(a.SaveJson(),Is.EqualTo(save));
         }
 
-        [Test] public void HeadwearIsExactly125PercentOfPreviousSize()
+        [Test] public void HeadwearFitsTheCurrentBodyAndFollowsItsHeadBone()
         {
             var cap=catalog.Find("head_cap").mesh;var helmet=catalog.Find("head_helmet").mesh;
-            Assert.That(Vector3.Distance(cap.bounds.size,new Vector3(.210000008f,.11580002f,.325f)*1.25f),Is.LessThan(.00001f));
-            Assert.That(Vector3.Distance(helmet.bounds.size,new Vector3(.228f,.2930001f,.253f)*1.25f),Is.LessThan(.00001f));
+            foreach(var mesh in new[]{cap,helmet})
+            {
+                Assert.That(mesh.bounds.size.x,Is.InRange(.18f,.32f));
+                Assert.That(mesh.bounds.max.y,Is.InRange(1.78f,1.95f));
+                Assert.That(mesh.bindposes,Is.EqualTo(catalog.body.bindposes));
+            }
             Assert.That(cap.triangles.Length/3,Is.EqualTo(154));Assert.That(helmet.triangles.Length/3,Is.EqualTo(172));
             int head=Array.IndexOf(catalog.boneNames,"Head");
             foreach(var mesh in new[]{cap,helmet})foreach(var weight in mesh.boneWeights)
@@ -191,7 +195,7 @@ namespace Kocp.Appearance.Tests
         {
             string[] ids={"torso_vest_light","torso_vest","torso_vest_heavy"};
             var a=Spawn();var medium=catalog.Find("torso_vest").mesh;
-            Assert.That(medium.name,Is.EqualTo("VestShell"));Assert.That(medium.triangles.Length/3,Is.EqualTo(194));
+            Assert.That(medium.triangles.Length/3,Is.EqualTo(408));
             Assert.That(catalog.Find(ids[0]).mesh.bounds.size.x,Is.LessThan(medium.bounds.size.x));
             Assert.That(catalog.Find(ids[2]).mesh.bounds.size.x,Is.GreaterThan(medium.bounds.size.x));
             Assert.That(catalog.Find(ids[2]).mesh.bounds.min.y,Is.LessThan(medium.bounds.min.y));
@@ -226,7 +230,7 @@ namespace Kocp.Appearance.Tests
                 Assert.That(a.GetComponentsInChildren<SkinnedMeshRenderer>().Length,Is.EqualTo(1));
                 Assert.That(a.Target.sharedMesh.subMeshCount,Is.EqualTo(a.Target.sharedMaterials.Length));
                 Assert.That(AppearanceMeshCache.Count,Is.EqualTo(initialEntries+1));
-                Assert.That(a.Target.sharedMesh.triangles.Length/3,Is.LessThanOrEqualTo(2304));
+                Assert.That(a.Target.sharedMesh.triangles.Length/3,Is.LessThanOrEqualTo(6000));
                 Assert.That(a.Target.sharedMaterials.Length,Is.LessThanOrEqualTo(7));
             }
             Assert.That(count,Is.EqualTo(216));

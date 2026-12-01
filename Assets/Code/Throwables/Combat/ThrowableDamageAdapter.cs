@@ -14,7 +14,8 @@ namespace Kocp.Throwables.Combat
         {
             if (!target) target = GetComponent<DamageableTarget>();
             if (isActiveAndEnabled && target && target.Alive)
-                target.ApplyHit(Zone, hit.Damage, Penetration, hit.Direction);
+                target.ApplyHit(Zone, hit.Damage, Penetration, hit.Direction,
+                    hit.Impulse.HasValue ? new HitImpact(hit.Direction * hit.Impulse.Value,hit.Point) : (HitImpact?)null);
         }
     }
 }

@@ -26,6 +26,7 @@ namespace Kocp.ProceduralAnimation
         readonly CharacterPose pose = new CharacterPose();
         float crouch, aim, sprint;
         public CharacterPose CurrentPose => pose;
+        public float ReadyPitch => settings.ReadyPitch;
         public void SetWeaponGrips(WeaponGripData value) => grips = value;
         public InteractionPhase InteractionPhase => interaction.Phase;
         public ThrowPhase ThrowPhase => throwing.Phase;

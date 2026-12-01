@@ -130,7 +130,7 @@ Unity 的 LODGroup 按物件占屏幕高度比例选择层级。由此可知，�
 | 生成代码 | `Assets/Editor/MapProps/SceneProp*.cs`，草叶生成函数与散布逻辑分开；保留固定种子和尺寸参数 |
 | Prefab | 例如 `Assets/Art/MapProps/Prefabs/Nature/P_weedshort_A.prefab` |
 | 网格 | 例如 `Assets/Art/MapProps/Meshes/SM_weedshort_A.asset` |
-| 草斑示例与预览 | `Assets/Art/MapProps/Preview`，提交 Unity 场景及实际渲染 PNG |
+| 草斑示例与预览 | `Assets/Art/MapProps/Preview`，提交实际渲染 PNG；临时预览按需生成，不保存独立场景 |
 | 数据报告 | 更新 `AssetCatalog.csv`、`BuildReport.json` 等既有索引；新增资产的历史面数与倍率按父标准处理 |
 
 先试制 `weedshort_A`，同现有草丛、像素草地与 1.8 m 人物并排验收，再扩展其余 9 个变体和草斑示例。保留已有资源 GUID，不重建无关 Prefab，不覆盖历史 Before 图片。

@@ -112,6 +112,19 @@ namespace Kocp.ProceduralAnimation
             if (value) for (int i = 0; i < Colliders.Length; i++) for (int j = i + 1; j < Colliders.Length; j++)
                 Physics.IgnoreCollision(Colliders[i], Colliders[j], true);
         }
+        internal void ApplyImpulse(Vector3 impulse,Vector3 point)
+        {
+            int index=0; float nearest=float.PositiveInfinity; Vector3 contact=point;
+            // Select the struck shape, not the nearest bone pivot. Clamp stale/remote points to its surface
+            // so an out-of-date network or explosion point cannot create an unbounded torque arm.
+            for(int i=0;i<Colliders.Length;i++)
+            {
+                Vector3 candidate=Colliders[i].ClosestPoint(point);
+                float distance=(candidate-point).sqrMagnitude;
+                if(i==0||distance<nearest){nearest=distance;index=i;contact=candidate;}
+            }
+            Bodies[index].AddForceAtPosition(impulse,contact,ForceMode.Impulse);
+        }
         internal void Dispose()
         {
             foreach (var joint in Joints) Remove(joint);

@@ -1,6 +1,7 @@
 using System.Collections;
 using Kocp.PlayerVisualHints;
 using Kocp.PlayerVisualHints.Vision;
+using Kocp.PlayerVisualHints.Weapons;
 using Kocp.WeaponGameplay.Samples;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -25,6 +26,9 @@ namespace Kocp.WeaponGameplay.Tests
             Assert.That(system, Is.Not.Null);
             var health = system.GetComponent<PlayerHealthHint>();
             var vision = system.GetComponent<ScreenSpaceVisionHint>();
+            var crosshair = system.GetComponent<PlayerCrosshairHint>();
+            Assert.That(crosshair, Is.Not.Null);
+            Assert.That(system.GetComponent<WeaponPlayerVisualSource>(), Is.Not.Null);
             Assert.That(vision.IsShowing, Is.True);
             Assert.That(health.AutomaticDraw, Is.False, "The existing overlay owns the layout, so there is only one label");
             Assert.That(health.Vitals.Value.Health, Is.EqualTo(demo.Player.Weapons.Combatant.Health));
@@ -37,6 +41,7 @@ namespace Kocp.WeaponGameplay.Tests
 
             demo.SetView(1); yield return null; yield return null;
             Assert.That(vision.IsShowing, Is.False, "Only the controlled player view receives the vision overlay");
+            Assert.That(crosshair.IsShowing, Is.False, "Observer views have no player crosshair");
             Assert.That(system.CurrentState.Value.FeetPosition, Is.EqualTo(demo.Observed.transform.position));
             if (demo.Observed.Combatant)
                 Assert.That(health.Vitals.Value.Health, Is.EqualTo(demo.Observed.Combatant.Health));
@@ -48,6 +53,7 @@ namespace Kocp.WeaponGameplay.Tests
             Assert.That(health.Vitals.HasValue, Is.True);
             Assert.That(vision.IsShowing, Is.True);
             overlay.enabled = false; Assert.That(health.Vitals.HasValue, Is.False);
+            Assert.That(crosshair.IsShowing, Is.False);
             overlay.enabled = true; yield return null; yield return null;
             Assert.That(health.Vitals.HasValue, Is.True);
             Assert.That(overlay.GetComponentsInChildren<PlayerVisualHintSystem>().Length, Is.EqualTo(1));

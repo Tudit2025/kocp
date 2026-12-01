@@ -33,9 +33,28 @@ ragdoll.ResetToAnimation();
 已接入 `Player_Weapons.prefab`、`Player_Appearance.prefab` 和统一 `CharacterDemo.unity` 的角色；构建器通过 `CharacterRagdollSetup.Configure` 保留配置。
 
 - 运行 `CharacterDemo.unity`，按 **F6** 使当前观察角色失能倒地，按 **F7** 复位所有角色。
-- 当前启动场景 `ParkVisualReview.unity` 通过同一角色预制体接入；按 **F6** 倒地，按 **Home** 复位。
+- 当前启动场景 `ParkPrototype03.unity` 通过同一角色预制体接入；按 **F6** 倒地，按 **Home** 复位。
 - 真实交火耗尽生命同样触发 ragdoll；原有目标重置入口同样有效。
-- Inspector 可调整 `TotalMass`（默认 72 kg）、`MaximumImpulse`、`MaximumInheritedSpeed`、`PhysicsLayer`；伤害适配器上的 `ImpactImpulse` 控制击倒冲量。
+- Inspector 可调整 `TotalMass`（默认 72 kg）、`MaximumImpulse`、`MaximumInheritedSpeed`、`PhysicsLayer`；伤害适配器上的 `ImpactImpulse` 仅用于未提供攻击冲量的旧方向伤害。
+
+## 攻击驱动的倒地冲量
+
+`TargetHit.Impact` 可携带 `HitImpact`：世界空间冲量（N·s）和命中位置。攻击系统负责产生数据，`RagdollDamageAdapter` 只在 `Incapacitated` 时交给既有 `HumanoidRagdoll.Activate`，不另设物理更新或第二次加力。
+
+- 枪械：`WeaponDefinition.impactImpulsePerDamage` 默认 `1.1`；单弹丸冲量为基础弹丸伤害 × 此系数，方向为枪口到命中位置。爆头倍率和护甲结算不改变冲量。霰弹在伤害结算前按目标合并本发实际命中的弹丸冲量，采用命中位置均值；不受致死发生在第几颗弹丸影响。
+- 爆炸：`RadialDamageEffect.MaximumImpulse` 默认 `90 N·s`，按命中点到爆心的距离线性衰减，方向远离爆心；复用原伤害的遮挡、范围和实体去重规则。
+- 倒地：继承当前移动速度，将攻击冲量限制到 `HumanoidRagdoll.MaximumImpulse`（默认 `120 N·s`），作用于离命中点最近的碰撞形状。偏心受力产生旋转；形状外的输入点投影到形状表面，避免过长力臂。
+- 明确提供零冲量会自然倒下；旧接口只传方向时仍用 `ImpactImpulse`（默认 `28 N·s`）。连方向也没有的伤害自然倒下，不再假定向后冲。
+- 非致命攻击继续走程序化受击动画；重复死亡通知、死亡后继续攻击不重复施加倒地冲量。复位清除本次攻击信息。
+
+游戏总线、自定义近战等可直接提供攻击数据：
+
+```csharp
+target.ApplyHit(zone, damage, penetration, direction,
+    new HitImpact(direction.normalized * impulseNewtonSeconds, worldHitPoint));
+```
+
+冲量参数用于表现调节，不是弹道质量、速度或真实爆炸压力的物理求解。现有武器资产与爆炸 Prefab 会使用新增字段的默认值，无需重建角色或骨架。
 
 ## 物理约定与边界
 
@@ -51,6 +70,8 @@ ragdoll.ResetToAnimation();
 
 `RagdollTests` 使用独立物理场景实际步进，覆盖姿态接管、非致命/致命区分、站立/半跪/奔跑倒地、缩放、关节分离、地面碰撞、重复通知、组件状态恢复和换弹中断。`RagdollLifecycleTests` 进入真实 Play Mode，验证死亡、动画组件开关及对象池复用。
 
-本次动画、武器、外观回归 **194/194 通过**，其中 ragdoll 专项 **10/10 通过**。报告：[RagdollValidation.json](../Tools/TacticalAnimation/RagdollValidation.json)；效果：[站立、半跪、奔跑倒地 GIF](../Tools/TacticalAnimation/RagdollReview.gif)。
+初始接入的动画、武器、外观回归 **194/194 通过**，其中 ragdoll 专项 **10/10 通过**。报告：[RagdollValidation.json](../Tools/TacticalAnimation/RagdollValidation.json)；效果：[站立、半跪、奔跑倒地 GIF](../Tools/TacticalAnimation/RagdollReview.gif)。
+
+攻击冲量更新（2026-11-30）：Unity 6000.3.29f1 隔离项目中，战斗、武器、投掷和程序动画回归 **230/230 通过**。验证真实武器 → 命中事件 → ragdoll 的完整链路、角色速度与攻击动量守恒、反向攻击、上限截断、零冲量、霰弹合并、爆炸距离衰减和复位。默认单位缩放、`120 N·s` 最大冲量分别命中头部/胸部/下半身时，3 秒模拟内最大关节间隙均约 `0.0351 m`，局部刚体峰值速度分别为 `11.705 / 6.990 / 8.053 m/s`。报告：[RagdollImpactRegressionTests.xml](../Tools/TacticalAnimation/RagdollImpactRegressionTests.xml)。
 
 预览导出入口：`Kocp.Weapons.Editor.RagdollReview.ExportBatch`。仅在隔离 Unity 项目运行；迁移入口为 `Kocp.Weapons.Editor.CharacterRagdollSetup.UpgradeBatch`。

@@ -12,11 +12,10 @@ namespace Kocp.ProceduralAnimation.Editor
     public static class TacticalAnimationBuilder
     {
         public const string Output = "Assets/Game/ProceduralAnimation";
-        public const string CharacterPath = Output + "/Prefabs/Prototype02_Tactical.prefab";
-        public const string DemoPath = Output + "/Preview/TacticalAnimation_Demo.unity";
+        public const string CharacterPath = Output + "/Prefabs/Prototype03_Tactical.prefab";
         const string Profiles = Output + "/Profiles";
         const string Materials = Output + "/Materials";
-        const string Source = "Assets/Art/Characters/Prototype02/Prototype02.prefab";
+        const string Source = "Assets/Art/Characters/Prototype03/Prototype03.prefab";
 
         public static void BuildBatch()
         {
@@ -46,9 +45,9 @@ namespace Kocp.ProceduralAnimation.Editor
             Material flash = Material("Flash", new Color(1, .88f, .18f));
 
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
-            if (!source) throw new InvalidOperationException("Prototype02 prefab is missing.");
+            if (!source) throw new InvalidOperationException("Prototype03 prefab is missing.");
             GameObject actor = (GameObject)PrefabUtility.InstantiatePrefab(source);
-            actor.name = "Prototype02_Tactical";
+            actor.name = "Prototype03_Tactical";
             var binding = actor.AddComponent<HumanoidRigBinding>(); binding.MapAndCapture();
             var ground = actor.AddComponent<PhysicsGroundProbe>(); ground.IgnoreRoot = actor.transform;
             var animation = actor.AddComponent<ProceduralAnimator>(); animation.Rig = binding; animation.Ground = ground; animation.Profile = profile;
@@ -106,10 +105,8 @@ namespace Kocp.ProceduralAnimation.Editor
                 showcase.Animation.StateSource = showcase;
                 Block("Lane_" + i, null, new Vector3(-5 + i * 2, .002f, 3.9f), new Vector3(.025f, .004f, 3.6f), pale, false);
             }
-            EditorSceneManager.SaveScene(scene, DemoPath); AssetDatabase.SaveAssets();
-            Debug.Log("Tactical animation prefab and six-action demo built: " + DemoPath);
-            if(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"))
-                EditorApplication.ExecuteMenuItem("Tools/KOCP/Character Demo/Build Unified Demo");
+            AssetDatabase.SaveAssets();
+            Debug.Log("Current tactical prefab built; animation review remains an unsaved editor scene.");
         }
         static Material Material(string name, Color color)
         {

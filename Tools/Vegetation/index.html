@@ -10,6 +10,6 @@
 <p>按区块筛选交互待后续实现，相关 TODO 已写入控制器和 Shader。当前视频沿用原四槽位版本的一角色录制。</p>
 <h2>固定机位交互对比</h2><p>关闭风动并隐藏人物，仅检查草叶变形。影响体位于草斑中央。</p>
 <section class="compare"><figure><img src="../../Assets/Game/Vegetation/Preview/InteractionBefore.png" alt="无角色影响"><figcaption>无角色影响</figcaption></figure><figure><img src="../../Assets/Game/Vegetation/Preview/InteractionPressed.png" alt="中央草叶受到推压"><figcaption>受到推压</figcaption></figure><figure><img src="../../Assets/Game/Vegetation/Preview/InteractionRecovered.png" alt="移除角色后恢复"><figcaption>移除影响体后恢复</figcaption></figure><figure><img src="../../Assets/Game/Vegetation/Preview/InteractionOtherFloor.png" alt="高三米的角色不会影响地面草"><figcaption>角色高出 3 m，地面草不受影响</figcaption></figure></section>
-<p><a href="../../Docs/dynamic-grass-controller.md">控制器与总线接入说明</a> · <a href="DynamicGrassDemo.gif">GIF 动画</a> · <a href="../../Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity">Unity 演示场景</a></p>
+<p><a href="../../Docs/dynamic-grass-controller.md">控制器与总线接入说明</a> · <a href="DynamicGrassDemo.gif">GIF 动画</a> · <a href="../../Assets/Scenes/ParkPrototype03.unity">公园运行场景</a></p>
 <script>const v=document.querySelector('video'),label=document.querySelector('#phase');v.addEventListener('timeupdate',()=>{const t=v.currentTime;label.textContent=t<1.3?'微风：世界风场与叶片相位差':t<5.1?'角色经过：总线更新位置与速度，附近草叶向外弯折':'恢复：角色影响消退，草叶回到风动状态'});</script>
 </body></html>

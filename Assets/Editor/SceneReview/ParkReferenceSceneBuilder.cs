@@ -20,7 +20,7 @@ namespace Kocp.SceneReview.Editor
 {
     public static partial class ParkReferenceSceneBuilder
     {
-        public const string ScenePath = "Assets/Scenes/ParkVisualReview.unity";
+        public const string ScenePath = "Assets/Scenes/ParkPrototype03.unity";
         const string Output = "Assets/Game/ParkVisualReview";
         const string MaterialsRoot = "Assets/Art/PixelMaterials/Materials";
         const string PropRoot = "Assets/Art/MapProps/Prefabs";
@@ -34,11 +34,11 @@ namespace Kocp.SceneReview.Editor
         static readonly List<string> prefabSources = new List<string>();
         static System.Random random;
 
-        [MenuItem("Tools/KOCP/Scene Review/Build Park Reference Scene")]
+        [MenuItem("Tools/KOCP/Scene Review/Rebuild Complete Park")]
         public static void BuildFromMenu()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            Build();
+            BuildPlayablePark();
         }
 
         [MenuItem("Tools/KOCP/Scene Review/Open Park Reference Scene")]
@@ -49,8 +49,16 @@ namespace Kocp.SceneReview.Editor
 
         public static void BuildBatch()
         {
-            try { Build(); Debug.Log("PARK_VISUAL_REVIEW_OK"); EditorApplication.Exit(0); }
+            try { BuildPlayablePark(); Debug.Log("PARK_VISUAL_REVIEW_OK"); EditorApplication.Exit(0); }
             catch (Exception exception) { Debug.LogException(exception); EditorApplication.Exit(1); }
+        }
+
+        static void BuildPlayablePark()
+        {
+            Build();
+            ParkAiSceneBuilder.Apply();
+            ParkPrototype03Builder.Build();
+            Kocp.SceneManagement.Editor.DemoSceneCatalog.ConfigureBuildSettings();
         }
 
         [MenuItem("Tools/KOCP/Scene Review/Apply Dusk Lighting")]
@@ -111,7 +119,7 @@ namespace Kocp.SceneReview.Editor
 
         static void ConfigurePlayerReview(ParkVisualReview review)
         {
-            review.PlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab");
+            review.PlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab");
             review.PlayerPreview = GameObject.Find("Alpha - selected").transform;
             review.SelectionMarker = review.Markers.transform.Find("PlayerSelectionRing");
             review.PlayerActionPoints = review.Markers.transform.Find("ActionPoints_0");
@@ -137,7 +145,6 @@ namespace Kocp.SceneReview.Editor
             var input=review.ScenePlayer;
             input.Camera=review.View; input.ShowHUD=false; input.ControlsEnabled=true;
             input.Weapons.StartingWeapon=Array.FindIndex(input.Weapons.Catalog.weapons,w=>w.id==review.StartingWeaponId);
-            input.Weapons.AimPlaneNormal=-review.View.transform.forward;
             input.GetComponent<CharacterAppearance>().SetInitialSelection(selection);
             input.GetComponent<ProceduralAnimator>().StateSource=input;
             foreach(var skin in input.GetComponentsInChildren<SkinnedMeshRenderer>()) skin.enabled=false;
@@ -489,7 +496,7 @@ namespace Kocp.SceneReview.Editor
 
         static void BuildActor(string name,Vector3 position,float yaw,string weaponId,int outfit,float crouch)
         {
-            const string sourcePath="Assets/Game/Appearance/Player_Appearance.prefab";
+            const string sourcePath="Assets/Game/Appearance03/Player_Appearance.prefab";
             var source=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath));
             try
             {
@@ -689,7 +696,7 @@ namespace Kocp.SceneReview.Editor
         {using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path)));}
         static Dictionary<string,string> HashInputs()
         {
-            return new[]{"Assets/Art/MapProps","Assets/Art/PixelMaterials","Assets/Game/Appearance","Assets/Art/Weapons","Assets/Game/Weapons","Assets/Game/Vegetation","Assets/Settings"}
+            return new[]{"Assets/Art/MapProps","Assets/Art/PixelMaterials","Assets/Game/Appearance03","Assets/Art/Weapons","Assets/Game/Weapons","Assets/Game/Vegetation","Assets/Settings"}
                 .SelectMany(p=>Directory.GetFiles(p,"*",SearchOption.AllDirectories)).ToDictionary(p=>p,Hash);
         }
 

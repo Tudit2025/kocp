@@ -10,6 +10,25 @@ namespace Kocp.Appearance.Tests
     public sealed class WardrobeLifecycleTests
     {
         [UnityTest]
+        public IEnumerator TrainingModesKeepOnlyOneInputRangeAndCameraActive()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
+            yield return new EnterPlayMode();
+            var modes = Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>();
+            Assert.That(modes, Is.Not.Null);
+            for (int i = 0; i < 4; i++)
+            {
+                bool throwing = i % 2 == 0;
+                modes.SetThrowMode(throwing);
+                yield return null;
+                Assert.That(modes.ThrowRange.activeInHierarchy, Is.EqualTo(throwing));
+                Assert.That(modes.WeaponRange.activeInHierarchy, Is.EqualTo(!throwing));
+                Assert.That(System.Array.FindAll(Object.FindObjectsByType<Camera>(FindObjectsSortMode.None), c => c.enabled).Length, Is.EqualTo(1));
+                Assert.That(System.Array.FindAll(Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None), c => c.enabled).Length, Is.EqualTo(1));
+            }
+            yield return new ExitPlayMode();
+        }
+        [UnityTest]
         public IEnumerator WardrobeRunsAndRestoresItsAppearanceInPlayMode()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");

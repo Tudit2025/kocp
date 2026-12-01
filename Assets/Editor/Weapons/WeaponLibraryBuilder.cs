@@ -77,7 +77,7 @@ namespace Kocp.Weapons.Editor
         }
         public static void BuildBatch()
         {
-            try{Scene start=SceneManager.GetActiveScene();if(string.IsNullOrEmpty(start.path))EditorSceneManager.SaveScene(start,"Assets/WeaponBakeBootstrap.unity");Build();EditorApplication.Exit(0);}
+            try{Scene start=SceneManager.GetActiveScene();Build();EditorApplication.Exit(0);}
             catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
         }
         static Dictionary<string,string> HashLibrary()
@@ -278,7 +278,7 @@ namespace Kocp.Weapons.Editor
         }
         static void Capture(WeaponCatalog catalog,List<WeaponReportEntry> entries)
         {
-            Scene old=SceneManager.GetActiveScene(),scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(scene);
+            Scene old=SceneManager.GetActiveScene(),scene=Kocp.SceneManagement.Editor.PreviewScenes.Create();SceneManager.SetActiveScene(scene);
             try
             {
                 Camera c=Studio();var objects=new List<GameObject>();
@@ -293,9 +293,9 @@ namespace Kocp.Weapons.Editor
                 }
                 for(int j=0;j<objects.Count;j++){GameObject go=objects[j];go.SetActive(true);go.transform.position=new Vector3(0,-(j/3)*.48f,(j%3)*1.35f);}
                 Bounds all=BoundsOf(objects[0]);foreach(var go in objects.Skip(1))all.Encapsulate(BoundsOf(go));Fit(c,all,1.6f,new Vector3(1,.10f,.06f));
-                EditorSceneManager.SaveScene(scene,Output+"/Preview/WeaponGallery.unity");Render(c,Output+"/Preview/WeaponGallery.png",2400,1500);
+                Render(c,Output+"/Preview/WeaponGallery.png",2400,1500);
             }
-            finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(old);}
+            finally{EditorSceneManager.CloseScene(scene,true);if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old);}
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Kocp.WeaponGameplay.Samples
             // A short burst and pause makes suppression buildup and recovery visible.
             float phase=Time.time%5;shoot&=phase<2;
             Vector3 aim=Target.ZoneCenter(1);
-            Weapons.SetCommand(shoot,shoot,false,aim);
+            Weapons.SetCommand(shoot,shoot,false,aim,Firing);
             if(shoot)timer=.25f;
             if(Firing&&Weapons.State.Rounds==0){Weapons.State.RefillReserve(Weapons.State.Definition.capacity);Weapons.RequestReload();}
         }

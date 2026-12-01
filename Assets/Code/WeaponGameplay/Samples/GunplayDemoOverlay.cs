@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using Kocp.PlayerVisualHints;
 using Kocp.PlayerVisualHints.Combat;
 using Kocp.PlayerVisualHints.Vision;
+using Kocp.PlayerVisualHints.Weapons;
 
 namespace Kocp.WeaponGameplay.Samples
 {
@@ -17,13 +18,16 @@ namespace Kocp.WeaponGameplay.Samples
         Font font;
         public PlayerVisualHintSystem VisualHints { get; private set; }
         CombatPlayerVisualSource visualSource;
+        WeaponPlayerVisualSource weaponVisualSource;
         PlayerHealthHint healthHint;
         ScreenSpaceVisionHint visionHint;
         void Start()
         {
             var root=new GameObject("Player Visual Hints");root.transform.SetParent(transform,false);
             visualSource=root.AddComponent<CombatPlayerVisualSource>();
-            VisualHints=root.AddComponent<PlayerVisualHintSystem>();VisualHints.Bind(visualSource);
+            weaponVisualSource=root.AddComponent<WeaponPlayerVisualSource>();weaponVisualSource.PlayerSource=visualSource;
+            VisualHints=root.AddComponent<PlayerVisualHintSystem>();VisualHints.Bind(weaponVisualSource);
+            VisualHints.Register(root.AddComponent<PlayerCrosshairHint>());
             healthHint=root.AddComponent<PlayerHealthHint>();healthHint.AutomaticDraw=false;
             VisualHints.Register(healthHint);
             visionHint=root.AddComponent<ScreenSpaceVisionHint>();VisualHints.Register(visionHint);
@@ -35,6 +39,8 @@ namespace Kocp.WeaponGameplay.Samples
             visualSource.Actor=weapon?weapon.transform:null;
             visualSource.Combatant=weapon?weapon.Combatant:null;
             visualSource.IsSelected=Demo&&Demo.View==0;
+            weaponVisualSource.Weapons=weapon;weaponVisualSource.ViewCamera=Demo?Demo.Camera:null;
+            weaponVisualSource.ShowCrosshair=Demo&&Demo.View==0&&Demo.Player.CrosshairVisible;
             visionHint.ViewCamera=Demo?Demo.Camera:null;
             visionHint.IgnoreRoot=weapon?weapon.transform:null;
             VisualHints.Visible=Demo&&Demo.isActiveAndEnabled&&Demo.ShowInterface&&weapon&&weapon.State!=null;
@@ -70,7 +76,8 @@ namespace Kocp.WeaponGameplay.Samples
             float side=w-354;
             GUI.Box(new Rect(side,454,334,235),GUIContent.none,panel);
             GUI.Label(new Rect(side+14,464,306,24),"AA 概率命中 · 原型参数 v0.2",label);
-            GUI.Label(new Rect(side+14,494,306,58),$"准确度 {weapon.CurrentAccuracy:F2}  /  基础 {state.Definition.baseAccuracy:F2}\n扩散损失 {state.Bloom:F2}   后坐偏移 {state.RecoilOffset.magnitude:F2} m\n自身压制系数 {weapon.ShooterSuppression:F2}（最低 0.30）",small);
+            string accuracyState=state.AccuracyState==WeaponAccuracyState.Aimed?"瞄准":"步行 / 未瞄准";
+            GUI.Label(new Rect(side+14,494,306,58),$"精度 {weapon.CurrentAccuracy:F2} / 基准 {state.AccuracyBaseline:F2} · {accuracyState}\n状态损失 {state.StanceLoss:F2} · 连射扩散 {state.Bloom:F2}\n后坐 {state.RecoilOffset.magnitude:F2} m · 压制 {weapon.ShooterSuppression:F2}",small);
             if(healthHint)healthHint.Draw(new Rect(side+14,556,306,38),small);
             string result=shot==null?"等待射击":shot.Blocked?"枪口被掩体阻挡":$"本发 {shot.Hits}/{shot.Pellets.Length} 命中 · 候选 {shot.Threats.Count}\n生命伤害 {shot.HealthDamage:F1} · 护甲损失 {shot.ArmorDamage:F1}";
             if(shot!=null&&shot.Hits>0)
@@ -87,7 +94,7 @@ namespace Kocp.WeaponGameplay.Samples
                 if(GUI.Button(new Rect(34,202,266,30),ShowZones?"G 隐藏受击中心 / 采样点":"G 显示受击中心 / 采样点",button))ShowZones=!ShowZones;
                 if(Opponent&&GUI.Button(new Rect(34,240,266,30),Opponent.Firing?"B 停止对射压制":"B 开启对射压制（真实伤害）",button))Opponent.Firing=!Opponent.Firing;
                 if(GUI.Button(new Rect(34,278,266,30),"U 复位生命、护甲与压制",button))ResetCombat();
-                GUI.Label(new Rect(34,320,266,136),"前方三靶：无甲 / 装甲 / 局部掩体。\n白色 + 为实际准星，灰色点为鼠标输入。黄色点是霰弹采样位置。\n停火可观察扩散、后坐与压制恢复。\n霰弹：7 丸 / 3° / 10 伤害为建议初值。",small);
+                GUI.Label(new Rect(34,320,266,136),"前方三靶：无甲 / 装甲 / 局部掩体。\n白色十字范围表示实时扩散，灰色点为鼠标输入。黄色点是霰弹采样位置。\n停火可观察扩散、后坐与压制恢复。\n霰弹：7 丸 / 3° / 10 伤害为建议初值。",small);
                 GUI.Box(new Rect(20,478,294,160),GUIContent.none,panel);
                 string diagnostic="上发候选判定\n对准目标射击后显示权重与四部位概率。";
                 if(shot!=null)
@@ -105,9 +112,9 @@ namespace Kocp.WeaponGameplay.Samples
             }
             if(Demo.View==0&&Demo.Player.ControlsEnabled&&!Demo.Player.ExternalPointerOverUI)
             {
-                Mark(weapon.InputAimPoint,"·",Color.gray,scale,h);Mark(weapon.EffectiveAimPoint,"+",Color.white,scale,h);
+                if(ShowZones)Mark(weapon.InputAimPoint,"·",Color.gray,scale,h);
                 if(ShowZones&&state.Definition.pellets>1&&weapon.Equipped)
-                    for(int k=0;k<state.Definition.pellets;k++)Mark(GunplayMath.Sample(weapon.Equipped.Muzzle.position,weapon.EffectiveAimPoint,weapon.AimPlaneNormal,k,state.Definition.pellets,state.Definition.pelletSpacingDegrees),"·",Color.yellow,scale,h);
+                    for(int k=0;k<state.Definition.pellets;k++)Mark(GunplayMath.Sample(weapon.Equipped.Muzzle.position,weapon.EffectiveAimPoint,k,state.Definition.pellets,state.Definition.pelletSpacingDegrees),"·",Color.yellow,scale,h);
             }
             GUI.matrix=previous;
         }
@@ -124,7 +131,8 @@ namespace Kocp.WeaponGameplay.Samples
                 if(ShowZones)for(int z=0;z<4;z++)
                 {
                     Mark(t.ZoneCenter(z),"·",new Color(1,.85f,.4f),scale,height);
-                    Ring(t.ZoneCenter(z),t.Zones[z].OuterRadius,weapon.AimPlaneNormal,scale,height);
+                    Vector3 origin=weapon.Equipped?weapon.Equipped.Muzzle.position:weapon.transform.position;
+                    Ring(t.ZoneCenter(z),t.Zones[z].OuterRadius,(t.ZoneCenter(z)-origin).normalized,scale,height);
                 }
             }
         }

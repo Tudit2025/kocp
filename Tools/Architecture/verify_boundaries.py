@@ -23,11 +23,15 @@ allowed = {
     'Kocp.PlayerVisualHints': set(),
     'Kocp.Vegetation': set(),
     'Kocp.WeaponAssets': set(),
-    'Kocp.AI': set(),
+    'Kocp.Vision': set(),
+    'Kocp.AI': {'Kocp.Vision'},
+    'Kocp.PlayerVisualHints.Vision': {'Kocp.Vision', 'Kocp.PlayerVisualHints', 'Unity.ugui'},
     'Kocp.Appearance': {'Unity.RenderPipelines.Core.Runtime', 'Unity.RenderPipelines.Universal.Runtime'},
     'Kocp.WeaponGameplay': {'Kocp.WeaponAssets', 'Kocp.Combat'},
+    'Kocp.WeaponGameplay.Standalone.Tests': {'Kocp.WeaponGameplay', 'Kocp.WeaponAssets', 'Kocp.Combat'},
     'Kocp.Throwables.Combat': {'Kocp.Throwables', 'Kocp.Combat'},
     'Kocp.PlayerVisualHints.Combat': {'Kocp.PlayerVisualHints', 'Kocp.Combat'},
+    'Kocp.PlayerVisualHints.Weapons': {'Kocp.PlayerVisualHints', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.Combat', 'Kocp.ProceduralAnimation'},
     'Kocp.Combat.ProceduralAnimation': {'Kocp.Combat', 'Kocp.ProceduralAnimation'},
     'Kocp.Combat.Presentation': {'Kocp.Combat'},
 }
@@ -63,7 +67,7 @@ for name in assemblies:
     visit(name, [])
 
 for class_name in ['DamageableTarget', 'CharacterMotor', 'WeaponGameInput', 'ProceduralAnimator',
-                   'ThrowSession', 'PlayerVisualHintSystem', 'GameWeaponController']:
+                   'ThrowSession', 'PlayerVisualHintSystem', 'GameWeaponController', 'WeaponSystem']:
     definitions = [p for p in CODE.rglob('*.cs') if re.search(r'\bclass\s+' + class_name + r'\b', p.read_text(encoding='utf-8-sig'))]
     if len(definitions) != 1:
         errors.append(f'{class_name}: expected one implementation, found {len(definitions)}')
@@ -90,6 +94,19 @@ for path in (ROOT / 'Assets/Art/Weapons/Profiles').glob('*.asset'):
     poses = re.findall(r'^  - name: (Aim|Sprint|Reload)$', text, re.M)
     if sorted(poses) != ['Aim', 'Reload', 'Sprint']:
         errors.append(f'Invalid supported poses: {path.relative_to(ROOT)}')
+
+expected_scenes = {
+    'Assets/Scenes/ParkPrototype03.unity',
+    'Assets/Scenes/CharacterDemo.unity',
+    'Assets/Scenes/AppearanceWardrobe.unity',
+}
+actual_scenes = {path.relative_to(ROOT).as_posix() for path in (ROOT / 'Assets').rglob('*.unity')}
+if actual_scenes != expected_scenes:
+    errors.append(f'Scene inventory differs: extra={sorted(actual_scenes - expected_scenes)}, missing={sorted(expected_scenes - actual_scenes)}')
+for retired in ('Assets/Art/Characters/Prototype01', 'Assets/Art/Characters/Prototype02',
+                'Assets/Art/Characters/Appearance', 'Assets/Game/Appearance'):
+    if (ROOT / retired).exists():
+        errors.append(f'Retired character assets returned: {retired}')
 
 if errors:
     print('\n'.join(errors))

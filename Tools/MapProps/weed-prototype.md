@@ -23,8 +23,8 @@
 
 - 单叶：`Assets/Art/MapProps/Prefabs/Nature/P_weedblade_Single.prefab`。
 - 草丛：`Assets/Art/MapProps/Prefabs/Nature/P_weedshort_A.prefab`。
-- 展示场景：`Assets/Art/MapProps/Preview/WeedPrototype.unity`。
-- 草斑场景：`Assets/Art/MapProps/Preview/WeedPatch.unity`。
+- 展示图片：`Assets/Art/MapProps/Preview/WeedPrototype.png`（场景按需生成）。
+- 草斑图片：`Assets/Art/MapProps/Preview/WeedPatch.png`（场景按需生成）。
 - 重建菜单：`Tools > KOCP > Map Props > Rebuild Weed Prototype`。
 
 `Assets/Editor/MapProps/ScenePropWeeds.cs` 负责生成几何。`Blade` 参数包含高度、宽度、厚度、弯曲距离、叶尖下垂、扭转、截面数、根部位置和朝向。`Sample` 定义单叶参数，`ShortBlades` 定义 10 片叶子的组合，固定种子为 2719，不修改 Unity 全局随机状态。

@@ -1,4 +1,5 @@
 using Kocp.PlayerControl;
+using Kocp.WeaponGameplay;
 using System.Collections;
 using Kocp.Appearance;
 using Kocp.PlayerVisualHints;
@@ -14,9 +15,11 @@ using Object = UnityEngine.Object;
 
 namespace Kocp.SceneReview.Tests
 {
+    [TestFixture("Assets/Scenes/ParkPrototype03.unity")]
     public sealed class ParkMovementTests
     {
-        const string ScenePath = "Assets/Scenes/ParkVisualReview.unity";
+        readonly string ScenePath;
+        public ParkMovementTests(string scenePath) { ScenePath = scenePath; }
         Keyboard keyboard;
         Mouse mouse;
         InputSettings originalInputSettings, testInputSettings;
@@ -32,6 +35,7 @@ namespace Kocp.SceneReview.Tests
             Assert.That(review.SelectionMarker, Is.Not.Null);
             Assert.That(review.PlayerActionPoints, Is.Not.Null);
             Assert.That(review.ScenePlayer, Is.Not.Null, "Player must exist before entering Play mode");
+            Assert.That(review.ScenePlayer.Motor.RunSpeed, Is.EqualTo(4.2f).Within(.001f), "The saved player must use the increased sprint speed");
             Assert.That(Object.FindObjectsByType<WeaponGameInput>(FindObjectsSortMode.None).Count(i => i.enabled && i.ControlsEnabled), Is.EqualTo(1), "Exactly one character accepts player controls");
             Assert.That(Vector2.Distance(new Vector2(review.ScenePlayer.transform.position.x,review.ScenePlayer.transform.position.z),Vector2.zero), Is.LessThan(.001f));
             Assert.That(review.GrassField.TuftCount, Is.GreaterThan(12000));
@@ -90,7 +94,7 @@ namespace Kocp.SceneReview.Tests
             Assert.That(player.Weapons.State.Definition.id, Is.EqualTo("hka"));
             Assert.That(player.GetComponent<CharacterAppearance>().Selection.head.id, Is.EqualTo("head_helmet"));
             Assert.That(player.Motor.Grounded, Is.True);
-            Assert.That(Vector3.Dot(player.Weapons.AimPlaneNormal, -review.View.transform.forward), Is.GreaterThan(.999));
+            Assert.That(player.Camera, Is.SameAs(review.View), "Aim rays use the active park camera");
             Vector3 actorStart = player.transform.position, ringStart = review.SelectionMarker.position, dotsStart = review.PlayerActionPoints.position;
 
             var keys = new[] { Key.W, Key.D, Key.S, Key.A };
@@ -103,7 +107,8 @@ namespace Kocp.SceneReview.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys[direction]));
                 for (int frame = 0; frame < 24; frame++) yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                for (int frame = 0; frame < 2; frame++) yield return null;
+                // Let braking finish before checking another independent screen direction.
+                for (int frame = 0; frame < 15; frame++) yield return null;
                 Vector3 delta = Vector3.ProjectOnPlane(player.transform.position-before, Vector3.up);
                 Vector2 screenDelta = review.View.WorldToViewportPoint(player.transform.position)-review.View.WorldToViewportPoint(before);
                 Vector3 centered=review.View.WorldToViewportPoint(player.transform.position+review.FollowOffset);
@@ -154,9 +159,39 @@ namespace Kocp.SceneReview.Tests
             for(int frame=0;frame<3;frame++) yield return null;
             Assert.That(Vector3.ProjectOnPlane(player.transform.position-actorStart,Vector3.up).magnitude,Is.LessThan(.02f));
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
-            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(Screen.width*.7f,Screen.height*.6f),buttons=1});
+            if (ScenePath.EndsWith("ParkPrototype03.unity"))
+            {
+                int shots = player.Weapons.State.ShotCount;
+                InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(Screen.width-160,Screen.height-130),buttons=1});
+                for(int frame=0;frame<8;frame++) yield return null;
+                Assert.That(player.ExternalPointerOverUI,Is.True);
+                Assert.That(player.Weapons.State.ShotCount,Is.EqualTo(shots),"Wardrobe clicks must not also fire the gun");
+                InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(Screen.width*.25f,Screen.height*.5f)});
+                yield return null;
+            }
+            // Aim through the world portion of the viewport, outside the optional wardrobe panel.
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=new Vector2(Screen.width*.25f,Screen.height*.5f),buttons=1});
             for(int frame=0;frame<20;frame++) yield return null;
             Assert.That(player.Weapons.State.ShotCount,Is.GreaterThan(0),"Scene player can fire through the real mouse input");
+            var accuracy = player.Weapons.State;
+            Assert.That(accuracy.AccuracyState, Is.EqualTo(WeaponAccuracyState.Unaimed), "Left mouse raises the weapon without granting aimed accuracy");
+            Vector2 cursor = new Vector2(Screen.width*.25f, Screen.height*.5f);
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=cursor,buttons=2});
+            yield return null; yield return null;
+            Assert.That(accuracy.AccuracyState, Is.EqualTo(WeaponAccuracyState.Aimed));
+            Assert.That(accuracy.Accuracy, Is.LessThan(accuracy.Definition.baseAccuracy), "Right mouse starts recovery instead of snapping to full accuracy");
+            for(int frame=0;frame<150;frame++) yield return null;
+            Assert.That(accuracy.Accuracy, Is.EqualTo(accuracy.Definition.baseAccuracy).Within(.00001f));
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
+            yield return null; yield return null;
+            Assert.That(accuracy.AccuracyState, Is.EqualTo(WeaponAccuracyState.Unaimed), "Walking keeps the lower baseline even with right mouse held");
+            Assert.That(accuracy.Accuracy, Is.EqualTo(accuracy.Definition.baseAccuracy*accuracy.Definition.unaimedAccuracyMultiplier).Within(.00001f));
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+            for(int frame=0;frame<90;frame++) yield return null;
+            Assert.That(accuracy.Accuracy, Is.EqualTo(accuracy.Definition.baseAccuracy).Within(.00001f));
+            InputSystem.QueueStateEvent(mouse,new MouseState {position=cursor});
+            yield return null; yield return null;
+            Assert.That(accuracy.Accuracy, Is.EqualTo(accuracy.Definition.baseAccuracy*accuracy.Definition.unaimedAccuracyMultiplier).Within(.00001f));
         }
 
         [UnityTearDown]

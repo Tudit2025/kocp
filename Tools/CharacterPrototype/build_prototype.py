@@ -365,6 +365,7 @@ def previews(skin, report):
 
 
 def main():
+    raise SystemExit('Prototype01 authoring is retired. Use Tools/CharacterPrototype03/build_prototype.py; shared geometry helpers remain available.')
     OUT.mkdir(parents=True, exist_ok=True)
     REVIEW.mkdir(parents=True, exist_ok=True)
     make_mesh()

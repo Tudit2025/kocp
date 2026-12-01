@@ -1,10 +1,12 @@
 using Kocp.AI.Characters;
 using Kocp.SceneReview;
+using Kocp.PlayerVisualHints.Vision;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Kocp.AI.ParkDemo
 {
+    [DefaultExecutionOrder(-300)]
     public sealed class ParkAiEncounter : MonoBehaviour
     {
         public ParkVisualReview Review;
@@ -12,6 +14,7 @@ namespace Kocp.AI.ParkDemo
         public bool ShowStatus = true;
         Vector3[] spawns;
         Quaternion[] rotations;
+        ScreenSpaceVisionHint playerVision;
         void Start()
         {
             spawns = new Vector3[Guards.Length]; rotations = new Quaternion[Guards.Length];
@@ -20,16 +23,29 @@ namespace Kocp.AI.ParkDemo
         }
         void Update()
         {
+            SyncVisionSettings();
             if (Keyboard.current != null)
             {
                 if (Keyboard.current.f8Key.wasPressedThisFrame) ResetEncounter();
                 if (Keyboard.current.f9Key.wasPressedThisFrame)
                     foreach (var brain in Guards) if (brain) brain.ShowDebug = !brain.ShowDebug;
             }
-            if (Review && Review.View)
-                foreach (var brain in Guards)
-                    if (brain && brain.ActorSource is CharacterAiAdapter adapter && adapter.Weapons)
-                        adapter.Weapons.AimPlaneNormal = -Review.View.transform.forward;
+        }
+        public void SyncVisionSettings()
+        {
+            if (!Review || !Review.VisualHints) return;
+            if (!playerVision) playerVision = Review.VisualHints.GetComponent<ScreenSpaceVisionHint>();
+            if (!playerVision) return;
+            foreach (var brain in Guards)
+            {
+                if (!brain) continue;
+                var sight = brain.GetComponent<AiPerception>();
+                if (!sight) continue;
+                sight.ViewAngle = Mathf.Clamp(playerVision.ViewAngle, 1, 360);
+                sight.EyeHeight = Mathf.Max(0, playerVision.EyeHeight);
+                sight.ViewDistance = playerVision.DistanceAt(brain.Actor != null ? brain.Actor.Position : brain.transform.position);
+                sight.OcclusionMask = playerVision.OccluderLayers;
+            }
         }
         public void ResetEncounter()
         {

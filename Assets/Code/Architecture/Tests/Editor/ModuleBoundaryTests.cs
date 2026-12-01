@@ -37,6 +37,18 @@ namespace Kocp.Architecture.Tests
             Assert.That(script, Is.Not.Null, path);
             Assert.That(script.GetClass(), Is.EqualTo(type), path);
         }
+        [Test] public void OnlyThreeCurrentScenesAndNoRetiredBodiesAreShipped()
+        {
+            var expected = new[] { "Assets/Scenes/AppearanceWardrobe.unity", "Assets/Scenes/CharacterDemo.unity", "Assets/Scenes/ParkPrototype03.unity" };
+            var scenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToArray();
+            Assert.That(scenes, Is.EqualTo(expected));
+            Assert.That(EditorBuildSettings.scenes.Select(scene => scene.path), Is.EquivalentTo(expected));
+            Assert.That(EditorBuildSettings.scenes.All(scene => scene.enabled), Is.True);
+            foreach (string path in expected)
+                Assert.That(AssetDatabase.GetDependencies(path, true).Any(dependency =>
+                    dependency.StartsWith("Assets/Art/Characters/Prototype01/") || dependency.StartsWith("Assets/Art/Characters/Prototype02/") ||
+                    dependency.StartsWith("Assets/Art/Characters/Appearance/") || dependency.StartsWith("Assets/Game/Appearance/")), Is.False, path);
+        }
         [Test] public void GamePrefabsHaveNoMissingScriptsAfterAssemblyMoves()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game" }))
@@ -48,8 +60,8 @@ namespace Kocp.Architecture.Tests
             }
         }
         [TestCase("Assets/Scenes/CharacterDemo.unity")]
-        [TestCase("Assets/Scenes/ParkVisualReview.unity")]
-        [TestCase("Assets/Game/Throwables/Preview/ThrowableSample.unity")]
+        [TestCase("Assets/Scenes/ParkPrototype03.unity")]
+        [TestCase("Assets/Scenes/AppearanceWardrobe.unity")]
         public void PlayableScenesHaveNoMissingScripts(string path)
         {
             try

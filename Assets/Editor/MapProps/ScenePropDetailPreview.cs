@@ -17,7 +17,7 @@ namespace Kocp.MapProps.Editor
         {
             try
             {
-                Scene startup=SceneManager.GetActiveScene();if(string.IsNullOrEmpty(startup.path))EditorSceneManager.SaveScene(startup,"Assets/MapPropBakeBootstrap.unity");
+                Scene startup=SceneManager.GetActiveScene();
                 entries=JsonUtility.FromJson<Report>(File.ReadAllText(Output+"/BuildReport.json")).entries.ToList();
                 materials=AssetDatabase.FindAssets("t:Material",new[]{MaterialRoot+"/Materials"}).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m=>m.name.Substring(2),m=>m);
                 foreach(string category in entries.Select(e=>e.category).Distinct())BuildGallery(category,entries.Where(e=>e.category==category).ToArray());
@@ -36,7 +36,7 @@ namespace Kocp.MapProps.Editor
                 string path=folder+"/"+sample+(before?"_Before":"_After")+".png",cameraPath=folder+"/"+sample+"_Camera.json";
                 if(before&&File.Exists(path)&&File.Exists(cameraPath))continue;
                 Entry entry=source.Single(e=>e.id+"_"+e.variant==sample);
-                Scene old=SceneManager.GetActiveScene(),scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(scene);
+                Scene old=SceneManager.GetActiveScene(),scene=Kocp.SceneManagement.Editor.PreviewScenes.Create();SceneManager.SetActiveScene(scene);
                 try
                 {
                     GameObject prop=Place(entry,Vector3.zero);Bounds bounds=BoundsOf(prop);Camera camera=SetupScene(33);camera.transform.rotation=Quaternion.Euler(33,-30,0);
@@ -47,7 +47,7 @@ namespace Kocp.MapProps.Editor
                     float width=Mathf.Max(4,settings.size.magnitude*1.7f);var floor=new ScenePropGeometry(materials);floor.SharpBox(new Vector3(0,-.15f,0),new Vector3(width,.1f,width),"Concrete_Dark");floor.Save(sample+" detail floor",Output+"/Preview/Meshes/Detail_"+sample+".asset",out _);
                     Render(camera,1680,1200,path);
                 }
-                finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(old);}
+                finally{EditorSceneManager.CloseScene(scene,true);if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old);}
             }
             AssetDatabase.Refresh();AssetDatabase.SaveAssets();
         }

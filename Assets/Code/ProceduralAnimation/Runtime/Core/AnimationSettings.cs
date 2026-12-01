@@ -42,7 +42,8 @@ namespace Kocp.ProceduralAnimation
         public float MaximumYaw = 65, MaximumPitch = 55, AimResponse = 14;
         [Header("Weapon: metres at reference skeleton size")]
         public Vector3 WeaponOffset = new Vector3(-.12f, .02f, .25f);
-        public float ReadyPitch = 0, WeaponBlendResponse = 12;
+        [Tooltip("Downward angle from horizontal while holding without aiming; horizontal turning still follows the target.")]
+        public float ReadyPitch = 45, WeaponBlendResponse = 12;
         [Header("Recoil: visual motion only")]
         [Tooltip("Applied once to weapon displacement, rotation, torso response and their accumulation limits. Does not alter fire rate or ballistic recoil.")]
         public float VisualRecoilMultiplier = 1.5f;
@@ -65,7 +66,7 @@ namespace Kocp.ProceduralAnimation
                 Mathf.Min(BodyResponse, StanceResponse, AimResponse, WeaponBlendResponse, RecoilFrequency) <= 0 ||
                 GroundProbeAbove < 0 || GroundProbeBelow <= 0 || TeleportDistance <= 0 || IdleFootTolerance < 0 ||
                 CrouchDrop < 0 || CrouchDrop > .65f || Mathf.Min(WalkLift, RunLift, CrouchLift) < 0 ||
-                MaximumYaw < 0 || MaximumYaw > 89 || MaximumPitch < 0 || MaximumPitch > 89 ||
+                MaximumYaw < 0 || MaximumYaw > 89 || MaximumPitch < 0 || MaximumPitch > 89 || ReadyPitch < 0 || ReadyPitch > 89 ||
                 Mathf.Min(MaximumRecoil, MaximumRecoilAngle, RecoilImpulse, RecoilPitch, StandingDrop, StandingLean, RunFlightLift, RunCompression) < 0 ||
                 StandingDrop > .3f || GaitSpeedMultiplier <= 0 || VisualRecoilMultiplier < 0 || MaximumStepsPerSecond <= 0 || WalkDutyFactor < .5f || WalkDutyFactor > .8f || RunDutyFactor < .25f || RunDutyFactor >= .5f ||
                 MinimumKneeBend < 5 || MinimumKneeBend > 60 || MaximumFootTrail < .1f || MaximumFootTrail > .8f || FootReleaseLookAhead < 0 || FootReleaseLookAhead > .3f ||

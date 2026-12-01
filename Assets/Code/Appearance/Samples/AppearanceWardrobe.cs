@@ -21,7 +21,7 @@ namespace Kocp.Appearance.Samples
         public Font Font;
         public bool Embedded;
         public event Action ExitRequested;
-        const string SaveKey = "KOCP.Appearance.Demo.v1";
+        const string SaveKey = "KOCP.Appearance.Prototype03.v2";
         AppearanceSelection choice;
         bool playing, topDown;
         int pose;

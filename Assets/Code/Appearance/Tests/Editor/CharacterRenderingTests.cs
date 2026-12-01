@@ -61,7 +61,7 @@ namespace Kocp.Appearance.Tests
         }
         [Test] public void OutlineIsOptionalAndDoesNotRevealOccludedCharacters()
         {
-            var actor=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance/Player_Appearance.prefab"));
+            var actor=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Appearance03/Player_Appearance.prefab"));
             var appearance=actor.GetComponent<CharacterAppearance>();appearance.Apply(appearance.Catalog.presets[2]);
             var animation=actor.GetComponent<ProceduralAnimator>();var weapons=actor.GetComponent<GameWeaponController>();
             animation.AutomaticEvaluation=false;animation.StateSource=null;animation.Initialize(new Ground());weapons.Initialize();weapons.ToggleHolster();
@@ -86,7 +86,7 @@ namespace Kocp.Appearance.Tests
             try
             {
                 for(int y=0;y<512;y++)for(int x=0;x<384;x++){image.SetPixel(x,y,off[y*384+x]);image.SetPixel(x+384,y,on[y*384+x]);}
-                image.Apply();const string path="Assets/Game/Appearance/Preview/CharacterRender_OffOn.png";
+                image.Apply();const string path="Assets/Game/Appearance03/Preview/CharacterRender_OffOn.png";
                 File.WriteAllBytes(path,image.EncodeToPNG());AssetDatabase.ImportAsset(path);
             }
             finally{Object.DestroyImmediate(image);}
@@ -101,11 +101,11 @@ namespace Kocp.Appearance.Tests
             {
                 var appearance=actor.GetComponent<CharacterAppearance>();Assert.That(appearance,Is.Not.Null,actor.name);
                 appearance.Catalog.CheckSelection(appearance.Selection);
-                Assert.That(AssetDatabase.GetAssetPath(appearance.Target.sharedMesh),Does.StartWith("Assets/Art/Characters/Appearance/"));
+                Assert.That(AssetDatabase.GetAssetPath(appearance.Target.sharedMesh),Does.StartWith("Assets/Art/Characters/Appearance03/"));
                 Assert.That(actor.GetComponent<CharacterOutline>(),Is.Not.Null);
             }
             Assert.That(EditorBuildSettings.scenes.Count(s=>s.enabled&&s.path=="Assets/Scenes/CharacterDemo.unity"),Is.EqualTo(1));
-            foreach(var scene in EditorBuildSettings.scenes.Where(s=>s.path=="Assets/Scenes/AppearanceWardrobe.unity"||s.path=="Assets/Scenes/WeaponsGameplay.unity"||s.path=="Assets/Scenes/WeaponInteractionDemo.unity"))
+            foreach(var scene in EditorBuildSettings.scenes.Where(s=>s.path=="Assets/Scenes/WeaponsGameplay.unity"||s.path=="Assets/Scenes/WeaponInteractionDemo.unity"))
                 Assert.That(scene.enabled,Is.False);
         }
     }

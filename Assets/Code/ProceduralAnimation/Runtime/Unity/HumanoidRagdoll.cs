@@ -66,10 +66,7 @@ namespace Kocp.ProceduralAnimation
             Vector3 velocity = Vector3.ClampMagnitude(inheritedVelocity, MaximumInheritedSpeed);
             foreach (var body in physics.Bodies) { body.linearVelocity = velocity; body.angularVelocity = Vector3.zero; body.WakeUp(); }
             Vector3 at = point ?? rig[BoneId.Chest].Transform.position;
-            Rigidbody hitBody = physics.Bodies[0]; float nearest = float.PositiveInfinity;
-            foreach (var body in physics.Bodies)
-            { float distance = (body.worldCenterOfMass - at).sqrMagnitude; if (distance < nearest) { hitBody = body; nearest = distance; } }
-            hitBody.AddForceAtPosition(Vector3.ClampMagnitude(impulse, MaximumImpulse), at, ForceMode.Impulse);
+            physics.ApplyImpulse(Vector3.ClampMagnitude(impulse, MaximumImpulse), at);
             StateChanged?.Invoke(true); return true;
         }
         void Remember(Behaviour behaviour)

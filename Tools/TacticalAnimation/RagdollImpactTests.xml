@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="57" result="Passed" total="57" passed="57" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 15:33:51Z" end-time="2026-11-30 15:33:53Z" duration="1.6507446">
+  <test-suite type="TestSuite" id="1000" name="kocp" fullname="kocp" runstate="Runnable" testcasecount="325" result="Passed" start-time="2026-11-30 15:33:51Z" end-time="2026-11-30 15:33:53Z" duration="1.650745" total="57" passed="57" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1084" name="Kocp.Combat.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/RagdollImpactValidation/Library/ScriptAssemblies/Kocp.Combat.Tests.dll" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.041391" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28116" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1085" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.041001" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1086" name="Combat" fullname="Kocp.Combat" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.040854" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1087" name="Tests" fullname="Kocp.Combat.Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.040708" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1079" name="CombatBoundaryTests" fullname="Kocp.Combat.Tests.CombatBoundaryTests" classname="Kocp.Combat.Tests.CombatBoundaryTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.039809" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1080" name="CombatAssemblyDoesNotDependOnWeaponsAnimationOrInput" fullname="Kocp.Combat.Tests.CombatBoundaryTests.CombatAssemblyDoesNotDependOnWeaponsAnimationOrInput" methodname="CombatAssemblyDoesNotDependOnWeaponsAnimationOrInput" classname="Kocp.Combat.Tests.CombatBoundaryTests" runstate="Runnable" seed="1742457096" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.012159" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1081" name="DamageAndResetNeverChangeActorTransformWithOrWithoutObservers" fullname="Kocp.Combat.Tests.CombatBoundaryTests.DamageAndResetNeverChangeActorTransformWithOrWithoutObservers" methodname="DamageAndResetNeverChangeActorTransformWithOrWithoutObservers" classname="Kocp.Combat.Tests.CombatBoundaryTests" runstate="Runnable" seed="2073788499" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.009694" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1082" name="ExplicitFallPresentationRestoresOnlyItsOwnRotation" fullname="Kocp.Combat.Tests.CombatBoundaryTests.ExplicitFallPresentationRestoresOnlyItsOwnRotation" methodname="ExplicitFallPresentationRestoresOnlyItsOwnRotation" classname="Kocp.Combat.Tests.CombatBoundaryTests" runstate="Runnable" seed="1873766456" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.002695" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1083" name="FatalEventPreservesAttackImpactBeforeAnyPresentationAndResetClearsIt" fullname="Kocp.Combat.Tests.CombatBoundaryTests.FatalEventPreservesAttackImpactBeforeAnyPresentationAndResetClearsIt" methodname="FatalEventPreservesAttackImpactBeforeAnyPresentationAndResetClearsIt" classname="Kocp.Combat.Tests.CombatBoundaryTests" runstate="Runnable" seed="1114910833" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.001956" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1310" name="Kocp.Throwables.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/RagdollImpactValidation/Library/ScriptAssemblies/Kocp.Throwables.Tests.dll" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-11-30 15:33:46Z" end-time="2026-11-30 15:33:47Z" duration="0.469791" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28116" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1311" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.041001" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1312" name="Throwables" fullname="Kocp.Throwables" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-11-30 15:33:46Z" end-time="2026-11-30 15:33:47Z" duration="0.465232" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1313" name="Tests" fullname="Kocp.Throwables.Tests" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-11-30 15:33:46Z" end-time="2026-11-30 15:33:47Z" duration="0.463281" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1291" name="ThrowablePhysicsTests" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-11-30 15:33:46Z" end-time="2026-11-30 15:33:47Z" duration="0.459856" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1300" name="AdapterUsesExistingArmorDamageAndHitDirection" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.AdapterUsesExistingArmorDamageAndHitDirection" methodname="AdapterUsesExistingArmorDamageAndHitDirection" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="2142447308" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.027656" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1299" name="BlastDoesNotTruncateCrowdsAtFixedBufferCapacity" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.BlastDoesNotTruncateCrowdsAtFixedBufferCapacity" methodname="BlastDoesNotTruncateCrowdsAtFixedBufferCapacity" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="810921382" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.031475" asserts="0">
+                <properties />
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1303" name="BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.053095" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1301" name="BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(90.0f)" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(90.0f)" methodname="BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="749309958" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.026173" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1302" name="BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(0.0f)" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(0.0f)" methodname="BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="983038615" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:39Z" duration="0.025050" asserts="0">
+                  <properties />
+                </test-case>
+              </test-suite>
+              <test-case id="1293" name="DisableClearsFuseAndOwnerCollisionIgnoresAndRelaunchResetsVelocity" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.DisableClearsFuseAndOwnerCollisionIgnoresAndRelaunchResetsVelocity" methodname="DisableClearsFuseAndOwnerCollisionIgnoresAndRelaunchResetsVelocity" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="2089289581" result="Passed" start-time="2026-11-30 15:33:39Z" end-time="2026-11-30 15:33:43Z" duration="3.695869" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1298" name="DisabledReceiverAndOutOfRangeTargetAreIgnored" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.DisabledReceiverAndOutOfRangeTargetAreIgnored" methodname="DisabledReceiverAndOutOfRangeTargetAreIgnored" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="476827320" result="Passed" start-time="2026-11-30 15:33:43Z" end-time="2026-11-30 15:33:43Z" duration="0.023425" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1292" name="FuseAndManualDetonationRunEffectsAndRecycleExactlyOnce" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.FuseAndManualDetonationRunEffectsAndRecycleExactlyOnce" methodname="FuseAndManualDetonationRunEffectsAndRecycleExactlyOnce" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="604320818" result="Passed" start-time="2026-11-30 15:33:43Z" end-time="2026-11-30 15:33:43Z" duration="0.020328" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1304" name="LauncherDisableInvalidAimAndSpawnFailureDoNotSpendSharedDefinition" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.LauncherDisableInvalidAimAndSpawnFailureDoNotSpendSharedDefinition" methodname="LauncherDisableInvalidAimAndSpawnFailureDoNotSpendSharedDefinition" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="1238881399" result="Passed" start-time="2026-11-30 15:33:43Z" end-time="2026-11-30 15:33:47Z" duration="3.673029" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+              </test-case>
+              <test-case id="1295" name="MultipleCollidersReceiveOneClosestFalloffHit" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.MultipleCollidersReceiveOneClosestFalloffHit" methodname="MultipleCollidersReceiveOneClosestFalloffHit" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="1470518099" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.028419" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1305" name="OccupiedReleaseAndWallCrossingRejectSpawn" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.OccupiedReleaseAndWallCrossingRejectSpawn" methodname="OccupiedReleaseAndWallCrossingRejectSpawn" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="651422453" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.022120" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1296" name="OwnerImmuneByDefaultAndOtherTargetReceivesSource" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.OwnerImmuneByDefaultAndOtherTargetReceivesSource" methodname="OwnerImmuneByDefaultAndOtherTargetReceivesSource" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="794234614" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.021587" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1294" name="PreexistingCollisionIgnoreIsPreserved" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.PreexistingCollisionIgnoreIsPreserved" methodname="PreexistingCollisionIgnoreIsPreserved" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="94101886" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.022100" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1297" name="WallBlocksBlastAndMaskCanExcludeWall" fullname="Kocp.Throwables.Tests.ThrowablePhysicsTests.WallBlocksBlastAndMaskCanExcludeWall" methodname="WallBlocksBlastAndMaskCanExcludeWall" classname="Kocp.Throwables.Tests.ThrowablePhysicsTests" runstate="Runnable" seed="1872843868" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.020691" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1436" name="Kocp.WeaponGameplay.Tests.dll" fullname="D:/PLAY/unityWorkplace/kocp/Temp/RagdollImpactValidation/Library/ScriptAssemblies/Kocp.WeaponGameplay.Tests.dll" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="1.554721" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28116" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1437" name="Kocp" fullname="Kocp" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="1.550422" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1438" name="WeaponGameplay" fullname="Kocp.WeaponGameplay" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="1.544942" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1439" name="Tests" fullname="Kocp.WeaponGameplay.Tests" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="1.540175" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1327" name="GunplayTests" fullname="Kocp.WeaponGameplay.Tests.GunplayTests" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.499986" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1355" name="ArmorConservation" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.003395" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1350" name="ArmorConservation(2,2,100,50,50)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation(2,2,100,50,50)" methodname="ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="313647608" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.001428" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1351" name="ArmorConservation(2,2,20,80,20)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation(2,2,20,80,20)" methodname="ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1934168527" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.000123" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1352" name="ArmorConservation(0,3,80,20,80)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation(0,3,80,20,80)" methodname="ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="2123762686" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.000074" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1353" name="ArmorConservation(0,0,0,100,0)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation(0,0,0,100,0)" methodname="ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1309333663" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.000070" asserts="0">
+                  <properties />
+                </test-case>
+                <test-case id="1354" name="ArmorConservation(5,5,100,50,50)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ArmorConservation(5,5,100,50,50)" methodname="ArmorConservation" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="794162298" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.000068" asserts="0">
+                  <properties />
+                </test-case>
+              </test-suite>
+              <test-case id="1357" name="BloomRecoilAndSuppressionRecoverIndependentlyOfTickRate" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.BloomRecoilAndSuppressionRecoverIndependentlyOfTickRate" methodname="BloomRecoilAndSuppressionRecoverIndependentlyOfTickRate" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1024166709" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:47Z" duration="0.002477" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1358" name="DemoHasWorkingIncomingFireAndActualPlayerGunplay" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.DemoHasWorkingIncomingFireAndActualPlayerGunplay" methodname="DemoHasWorkingIncomingFireAndActualPlayerGunplay" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1880032410" result="Passed" start-time="2026-11-30 15:33:47Z" end-time="2026-11-30 15:33:52Z" duration="5.150942" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1339" name="FourIndependentHalfRollsProduceEightFourTwoOneAndOneMiss" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.FourIndependentHalfRollsProduceEightFourTwoOneAndOneMiss" methodname="FourIndependentHalfRollsProduceEightFourTwoOneAndOneMiss" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="939771364" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.002641" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1341" name="FullyOccludedAndZeroWeightTargetsAreNotSuppressed" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.FullyOccludedAndZeroWeightTargetsAreNotSuppressed" methodname="FullyOccludedAndZeroWeightTargetsAreNotSuppressed" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1961859784" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000985" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1356" name="HeadIsSeparateWhileAllThreeTorsoZonesShareDurability" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.HeadIsSeparateWhileAllThreeTorsoZonesShareDurability" methodname="HeadIsSeparateWhileAllThreeTorsoZonesShareDurability" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="523024354" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000387" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1348" name="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.005240" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1345" name="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(1,1.0f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(1,1.0f)" methodname="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1935045551" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.002023" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1346" name="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(7,1.1f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(7,1.1f)" methodname="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="148530742" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000240" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1347" name="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(7,0.0f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers(7,0.0f)" methodname="LethalShotCarriesAllLandedPelletImpulseOnceWithoutZoneDamageMultipliers" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="263168712" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000246" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1340" name="MissStillSuppressesAndLaterCandidateCanBeHit" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.MissStillSuppressesAndLaterCandidateCanBeHit" methodname="MissStillSuppressesAndLaterCandidateCanBeHit" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="502745367" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000939" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1331" name="NegativeInnerRadius" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.NegativeInnerRadius" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.001745" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1328" name="NegativeInnerRadius(0,0.8f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.NegativeInnerRadius(0,0.8f)" methodname="NegativeInnerRadius" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="2045043380" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000265" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1329" name="NegativeInnerRadius(1,0.6f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.NegativeInnerRadius(1,0.6f)" methodname="NegativeInnerRadius" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1426430947" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000070" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1330" name="NegativeInnerRadius(4,0)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.NegativeInnerRadius(4,0)" methodname="NegativeInnerRadius" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="758292303" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1349" name="OddEvenFanKeepsRadiusAndDoesNotDependOnBloom" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.OddEvenFanKeepsRadiusAndDoesNotDependOnBloom" methodname="OddEvenFanKeepsRadiusAndDoesNotDependOnBloom" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="857177079" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000737" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1338" name="OverflowSurvivesSortingAndClampsOnlyAtRoll" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.OverflowSurvivesSortingAndClampsOnlyAtRoll" methodname="OverflowSurvivesSortingAndClampsOnlyAtRoll" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1556024316" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000507" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1342" name="PartialCoverOnlyExposesPermittedZones" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.PartialCoverOnlyExposesPermittedZones" methodname="PartialCoverOnlyExposesPermittedZones" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1364132924" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000492" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1337" name="RangeUsesTargetDistance" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.002400" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1332" name="RangeUsesTargetDistance(0,1)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance(0,1)" methodname="RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1175077917" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000177" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1333" name="RangeUsesTargetDistance(10,1)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance(10,1)" methodname="RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="927100614" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000073" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1334" name="RangeUsesTargetDistance(15,0.5f)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance(15,0.5f)" methodname="RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="443439657" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000063" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1335" name="RangeUsesTargetDistance(20,0)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance(20,0)" methodname="RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="364517216" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000059" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1336" name="RangeUsesTargetDistance(30,0)" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.RangeUsesTargetDistance(30,0)" methodname="RangeUsesTargetDistance" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="449263585" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1344" name="ShellThreatUsesUnionIncludingDifferentTargets" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ShellThreatUsesUnionIncludingDifferentTargets" methodname="ShellThreatUsesUnionIncludingDifferentTargets" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1166409157" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000753" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1343" name="ShotgunSharesArmorAndAppliesSuppressionOnceAfterAllPellets" fullname="Kocp.WeaponGameplay.Tests.GunplayTests.ShotgunSharesArmorAndAppliesSuppressionOnceAfterAllPellets" methodname="ShotgunSharesArmorAndAppliesSuppressionOnceAfterAllPellets" classname="Kocp.WeaponGameplay.Tests.GunplayTests" runstate="Runnable" seed="1900409269" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.000649" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1364" name="RagdollTests" fullname="Kocp.WeaponGameplay.Tests.RagdollTests" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="1.033492" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1373" name="BusActivationAcceptsVelocityWithoutDamageAndRejectsInvalidInput" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.BusActivationAcceptsVelocityWithoutDamageAndRejectsInvalidInput" methodname="BusActivationAcceptsVelocityWithoutDamageAndRejectsInvalidInput" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="207925139" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.089123" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1370" name="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="0.376018" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1366" name="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(0,1.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(0,1.0f)" methodname="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1637935242" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.093608" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[mode=0, scale=1, startChest=1.190, endChest=0.124, maxJointGap=0.0351, maxSpeed=7.841
+]]></output>
+                </test-case>
+                <test-case id="1367" name="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.0f)" methodname="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1199212206" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.094756" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[mode=1, scale=1, startChest=0.862, endChest=0.110, maxJointGap=0.0351, maxSpeed=8.236
+]]></output>
+                </test-case>
+                <test-case id="1368" name="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(2,1.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(2,1.0f)" methodname="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="2032979505" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:52Z" duration="0.093284" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[mode=2, scale=1, startChest=1.163, endChest=0.116, maxJointGap=0.0351, maxSpeed=7.718
+]]></output>
+                </test-case>
+                <test-case id="1369" name="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.35f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FallsOntoGroundWithoutJointStretchOrExplosiveVelocity(1,1.35f)" methodname="FallsOntoGroundWithoutJointStretchOrExplosiveVelocity" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1626600147" result="Passed" start-time="2026-11-30 15:33:52Z" end-time="2026-11-30 15:33:53Z" duration="0.090716" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[mode=1, scale=1.35, startChest=1.163, endChest=0.137, maxJointGap=0.0473, maxSpeed=11.031
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1377" name="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.207347" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1374" name="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(1.0f,18.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(1.0f,18.0f)" methodname="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="2027727759" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.069259" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1375" name="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(-1.0f,65.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(-1.0f,65.0f)" methodname="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1217039646" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.067634" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1376" name="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(1.0f,1000.0f)" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit(1.0f,1000.0f)" methodname="FatalAttackTransfersItsOwnImpulseExactlyOnceWithInheritedVelocityAndLimit" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1692598839" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.068797" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1379" name="LegacyDirectionalAttackStillUsesConfiguredFallback" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.LegacyDirectionalAttackStillUsesConfiguredFallback" methodname="LegacyDirectionalAttackStillUsesConfiguredFallback" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1512006628" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.069364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1365" name="NonlethalHitKeepsAnimationAndLethalHitHandsOffExactPoseOnce" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.NonlethalHitKeepsAnimationAndLethalHitHandsOffExactPoseOnce" methodname="NonlethalHitKeepsAnimationAndLethalHitHandsOffExactPoseOnce" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1215352451" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.072682" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1378" name="NonlethalImpactDoesNotApplyPhysicsAndExplicitZeroOverridesFallbackAfterReset" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.NonlethalImpactDoesNotApplyPhysicsAndExplicitZeroOverridesFallbackAfterReset" methodname="NonlethalImpactDoesNotApplyPhysicsAndExplicitZeroOverridesFallbackAfterReset" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1067516776" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.071118" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1372" name="RagdollBlocksManualWeaponAndAnimationCallsDuringReload" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.RagdollBlocksManualWeaponAndAnimationCallsDuringReload" methodname="RagdollBlocksManualWeaponAndAnimationCallsDuringReload" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="1338499965" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.067340" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1371" name="ResetRestoresOriginalEnableStatesAndReusesPhysicsRig" fullname="Kocp.WeaponGameplay.Tests.RagdollTests.ResetRestoresOriginalEnableStatesAndReusesPhysicsRig" methodname="ResetRestoresOriginalEnableStatesAndReusesPhysicsRig" classname="Kocp.WeaponGameplay.Tests.RagdollTests" runstate="Runnable" seed="744992011" result="Passed" start-time="2026-11-30 15:33:53Z" end-time="2026-11-30 15:33:53Z" duration="0.077662" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/11447/AppData/LocalLow/DefaultCompany/kocp\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

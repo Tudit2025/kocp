@@ -110,7 +110,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [Test]
         public void CurrentRigBakesFiniteMeshAndSettlesIntoKneelingCrouch()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab");
             Assert.That(prefab, Is.Not.Null, "Build the tactical demo first.");
             GameObject actor = Object.Instantiate(prefab); Mesh mesh = new Mesh();
             try
@@ -128,14 +128,14 @@ namespace Kocp.ProceduralAnimation.Tests
                 Assert.That(Vector3.Distance(animation.Rig[BoneId.LeftHand].Transform.position, animation.CurrentPose.LeftHand.Position), Is.LessThan(.005f));
                 actor.GetComponentInChildren<SkinnedMeshRenderer>().BakeMesh(mesh);
                 foreach (Vector3 p in mesh.vertices) Assert.That(AnimationMath.Finite(p));
-                Assert.That(mesh.triangles.Length / 3, Is.EqualTo(986));
+                Assert.That(mesh.triangles.Length / 3, Is.EqualTo(3284));
             }
             finally { Object.DestroyImmediate(actor); Object.DestroyImmediate(mesh); }
         }
         [Test]
         public void BindingWorksAfterRenamingAndUniformScalingWithoutPoseAccumulation()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab");
             var actor = Object.Instantiate(prefab);
             try
             {
@@ -157,7 +157,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TestCase(1.25f, 0f, 0f)] [TestCase(2.8f, 1f, 0f)] [TestCase(.65f, 0f, 1f)]
         public void LocomotionFootTargetsRemainReachableAcrossFullCycles(float speed, float sprint, float crouch)
         {
-            GameObject actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            GameObject actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             try
             {
                 var animation = actor.GetComponent<ProceduralAnimator>(); animation.Initialize(new Ground());

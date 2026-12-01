@@ -36,8 +36,9 @@ if ($taskReport.'test-run'.result -ne 'Passed') { throw "Test assertions failed:
 if ($CopyBack) {
     $taskAssets = 'Assets/Game/Throwables'
     New-Item -ItemType Directory -Force -Path "$taskRoot/$taskAssets" | Out-Null
-    # Publish only this module. Existing metadata must keep its GUID.
-    foreach ($relative in @($taskAssets,'Assets/Code/Throwables','Assets/Editor/Throwables')) {
+    # The unified training scene also authors its dressed actors and range layout.
+    $taskPublish = @($taskAssets,'Assets/Game/Appearance03','Assets/Art/Characters/Appearance03','Assets/Game/WeaponInteractionDemo')
+    foreach ($relative in $taskPublish + @('Assets/Code/Throwables','Assets/Editor/Throwables')) {
         $source = Join-Path $taskStage $relative
         foreach ($file in Get-ChildItem -LiteralPath $source -Recurse -File -Filter '*.meta') {
             $destination = Join-Path $taskRoot $file.FullName.Substring($taskStage.Length + 1)
@@ -50,7 +51,10 @@ if ($CopyBack) {
         }
         if (-not (Test-Path -LiteralPath "$taskRoot/$relative.meta")) { Copy-Item -LiteralPath "$source.meta" -Destination "$taskRoot/$relative.meta" }
     }
-    & robocopy "$taskStage/$taskAssets" "$taskRoot/$taskAssets" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw 'Could not publish sample assets.' }
+    Copy-Item -LiteralPath "$taskStage/Assets/Scenes/CharacterDemo.unity" -Destination "$taskRoot/Assets/Scenes/CharacterDemo.unity" -Force
+    foreach ($relative in $taskPublish) {
+        & robocopy "$taskStage/$relative" "$taskRoot/$relative" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "Could not publish $relative" }
+    }
 }
 Write-Output "PASS: $($taskReport.'test-run'.passed) tests. Report: $taskResults; CopyBack=$CopyBack"

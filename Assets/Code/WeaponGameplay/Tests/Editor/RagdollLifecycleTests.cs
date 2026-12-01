@@ -13,7 +13,7 @@ namespace Kocp.WeaponGameplay.Tests
     {
         [UnityTest] public IEnumerator ParkPlayerInheritsRagdollFromSharedPrefab()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/ParkVisualReview.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/ParkPrototype03.unity");
             yield return new EnterPlayMode();
             Time.captureDeltaTime=1f/60; yield return null; yield return null;
             var weapons=Object.FindFirstObjectByType<GameWeaponController>(); Assert.That(weapons,Is.Not.Null);

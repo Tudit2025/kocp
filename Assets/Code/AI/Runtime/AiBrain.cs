@@ -59,7 +59,7 @@ namespace Kocp.AI
             else aim = Actor.Eye + Quaternion.Euler(0, Mathf.Sin(now * .9f) * 35, 0) * homeFacing * 5;
             float phase = Mathf.Repeat(now - entered - ReactionSeconds, BurstSeconds + BurstPause);
             bool fire = State == AiState.Engage && visible && now - entered >= ReactionSeconds && phase < BurstSeconds && !Actor.Reloading && !Actor.NeedsReload &&
-                AiVisibility.Clear(Actor.Muzzle, visibleAim, Actor.Root, Perception.Target.Root, Perception.OcclusionMask);
+                Perception.CanFireAt(Perception.Target, visibleAim);
             // Pulses work for semi-auto and automatic weapons; actual rate remains weapon-owned.
             bool pulse = fire && now >= nextTrigger;
             if (pulse) nextTrigger = now + .19f;

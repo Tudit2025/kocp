@@ -43,7 +43,7 @@ namespace Kocp.WeaponGameplay.Samples
         public void Tick(float dt)
         {
             Initialize();timer-=dt;shotTimer-=dt;
-            Weapons.SetCommand(false,false,false,AimPoint);
+            Weapons.SetCommand(false,false,false,AimPoint,true);
             switch(step)
             {
                 case Step.Ready:
@@ -62,7 +62,7 @@ namespace Kocp.WeaponGameplay.Samples
                     if(Weapons.State.ShotCount-shotStart>=quota||Weapons.State.Rounds==0){step=Step.RequestReload;Phase="准备换弹";break;}
                     if(shotTimer<=0)
                     {
-                        Weapons.SetCommand(true,true,false,AimPoint);
+                        Weapons.SetCommand(true,true,false,AimPoint,true);
                         shotTimer=Mathf.Max(.18f,Mathf.Max(Weapons.State.Definition.secondsPerShot,Weapons.State.Definition.manualCycle?Weapons.State.Definition.cycleSeconds:0)+.08f);
                     }
                     break;

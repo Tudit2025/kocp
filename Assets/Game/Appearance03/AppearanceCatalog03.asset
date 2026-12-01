@@ -1,0 +1,331 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab71688ea959b3a48a67fde6ba6a77ce, type: 3}
+  m_Name: AppearanceCatalog03
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.AppearanceCatalog
+  bodyProfile: {fileID: 11400000, guid: c8934551b36f66943bd7a1e7c7c11a73, type: 2}
+  body: {fileID: 4300000, guid: 32e80d166de5f6940aa2d36ccf2fc244, type: 2}
+  boneNames:
+  - Root
+  - Hips
+  - Spine
+  - Chest
+  - Neck
+  - Head
+  - Shoulder_L
+  - UpperArm_L
+  - LowerArm_L
+  - Hand_L
+  - UpperLeg_L
+  - LowerLeg_L
+  - Foot_L
+  - Toes_L
+  - Shoulder_R
+  - UpperArm_R
+  - LowerArm_R
+  - Hand_R
+  - UpperLeg_R
+  - LowerLeg_R
+  - Foot_R
+  - Toes_R
+  skinMaterials:
+  - {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+  - {fileID: 2100000, guid: d1938df3b5908ac45b1fb200dc516248, type: 2}
+  - {fileID: 2100000, guid: 1fcad63f0e7d9844dacb26667192d162, type: 2}
+  hairMaterials:
+  - {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+  - {fileID: 2100000, guid: c2b5e311a36359445ba7dd119d037c52, type: 2}
+  - {fileID: 2100000, guid: 000421e0e94acca47b7a316c41485073, type: 2}
+  items:
+  - id: upper_vest
+    displayName: "\u8D34\u8EAB\u80CC\u5FC3"
+    category: 0
+    coloredRegions: 4
+    footwearRegions: 0
+    hiddenRegions: 4
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 6e6ea057f3c11424494dd5cac8f0c72b, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+  - id: upper_short
+    displayName: "\u8D34\u8EAB\u77ED\u8896"
+    category: 0
+    coloredRegions: 12
+    footwearRegions: 0
+    hiddenRegions: 12
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 6b4d7c19c1c1a5c409ce06c312818ea4, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+  - id: upper_long
+    displayName: "\u8D34\u8EAB\u957F\u8896"
+    category: 0
+    coloredRegions: 28
+    footwearRegions: 0
+    hiddenRegions: 28
+    occupies: 0
+    mesh: {fileID: 4300000, guid: ffc6de05733ff6243855b34df0ce6f2d, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+  - id: lower_jeans
+    displayName: "\u957F\u88E4\u4E0E\u4F4E\u5E2E\u978B"
+    category: 1
+    coloredRegions: 480
+    footwearRegions: 512
+    hiddenRegions: 992
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 90d5bf9e912e0aa45b219f182c55ac79, type: 2}
+    footwearMesh: {fileID: 4300000, guid: e7177ae15497ec746bdf8a686aafb418, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - {fileID: 2100000, guid: a9a970bbe1ef43b4a83885981eb18cf9, type: 2}
+    - {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+  - id: lower_shorts
+    displayName: "\u77ED\u88E4\u4E0E\u4F4E\u5E2E\u978B"
+    category: 1
+    coloredRegions: 96
+    footwearRegions: 512
+    hiddenRegions: 608
+    occupies: 0
+    mesh: {fileID: 4300000, guid: f799d450fe33645459678ecdc02a81f4, type: 2}
+    footwearMesh: {fileID: 4300000, guid: 0a0a99171263bd64eacbfe58d35d8ac8, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+  - id: lower_cargo
+    displayName: "\u5DE5\u88C5\u88E4\u4E0E\u77ED\u9774"
+    category: 1
+    coloredRegions: 224
+    footwearRegions: 768
+    hiddenRegions: 992
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 86248d0d7e7687845a3a856adf9ac671, type: 2}
+    footwearMesh: {fileID: 4300000, guid: 353513159d366bf4580460569b93fd10, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+  - id: head_none
+    displayName: "\u65E0\u5934\u9970"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 0
+    mesh: {fileID: 0}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: head_cap
+    displayName: "\u68D2\u7403\u5E3D"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 2
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 4f9a50d37499c89498d37ec71dbca41a, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: head_helmet
+    displayName: "\u5934\u76D4"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 2
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 44212997b55ade04cb22780fc6a9dd0f, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: torso_vest_light
+    displayName: "\u8F7B\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: 9fc194f9dbfca3346adc54346b996f04, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: torso_vest
+    displayName: "\u4E2D\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: 887d5a799b2aec14488467212c5a0cdf, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: torso_vest_heavy
+    displayName: "\u91CD\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: ff5e09a64cb5e1749b31afd53f481ea0, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  - id: torso_pack
+    displayName: "\u80CC\u5305"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 2
+    mesh: {fileID: 4300000, guid: e6bfdb62a4eba22488fbd1ddff3c1209, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+  defaults:
+    version: 2
+    skin: 0
+    hair: 0
+    bodyId: Prototype03
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
+  presets:
+  - version: 2
+    skin: 0
+    hair: 0
+    bodyId: Prototype03
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+    additions: []
+  - version: 2
+    skin: 1
+    hair: 0
+    bodyId: Prototype03
+    upper:
+      id: upper_long
+      color: 3
+      footwearColor: 0
+    lower:
+      id: lower_jeans
+      color: 2
+      footwearColor: 1
+    head:
+      id: head_cap
+      color: 2
+      footwearColor: 0
+    additions:
+    - id: torso_pack
+      color: 1
+      footwearColor: 0
+  - version: 2
+    skin: 1
+    hair: 0
+    bodyId: Prototype03
+    upper:
+      id: upper_long
+      color: 1
+      footwearColor: 0
+    lower:
+      id: lower_cargo
+      color: 0
+      footwearColor: 0
+    head:
+      id: head_helmet
+      color: 0
+      footwearColor: 0
+    additions:
+    - id: torso_vest
+      color: 0
+      footwearColor: 0
+    - id: torso_pack
+      color: 0
+      footwearColor: 0
+  presetNames:
+  - "\u4FBF\u88C5"
+  - "\u91CE\u5916"
+  - "\u6218\u672F"
+  bounds:
+    m_Center: {x: 0, y: 0.95, z: 0}
+    m_Extent: {x: 1.3, y: 1.3, z: 1.1}

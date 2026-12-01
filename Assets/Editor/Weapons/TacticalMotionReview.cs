@@ -216,7 +216,7 @@ namespace Kocp.Weapons.Editor
         static void ExportHands()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Characters/Prototype02/Prototype02.prefab"));
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Characters/Prototype03/Prototype03.prefab"));
             var skin = actor.GetComponentInChildren<SkinnedMeshRenderer>();
             var wrist = Array.Find(skin.bones, t => t.name == "Hand_L");
             var elbow = Array.Find(skin.bones, t => t.name == "LowerArm_L");

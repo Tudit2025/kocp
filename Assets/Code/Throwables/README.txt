@@ -3,7 +3,7 @@
 
 试玩
 ----
-打开 Assets/Game/Throwables/Preview/ThrowableSample.unity，进入 Play。
+打开 Assets/Scenes/CharacterDemo.unity（F4 切换投掷训练），进入 Play。
 WASD 移动，Shift 奔跑，Ctrl/C 下蹲；鼠标指向投掷方向；左键启动投掷动画，
 由动画脱手事件生成固定力度的投掷物，按住或松开都不重复投掷；
 R 补充 6 个（仅靶场）；T 重置靶子。引信从脱手开始，不支持握持预煮。

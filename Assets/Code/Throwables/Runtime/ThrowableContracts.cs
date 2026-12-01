@@ -35,9 +35,15 @@ namespace Kocp.Throwables
         public readonly GameObject Owner;
         public readonly Vector3 Origin, Point;
         public readonly float Damage;
+        // Optional N*s along Direction; null keeps legacy callers compatible, zero explicitly disables knockback.
+        public readonly float? Impulse;
         public Vector3 Direction => (Point - Origin).sqrMagnitude > .000001f ? (Point - Origin).normalized : Vector3.up;
-        public ThrowableHit(GameObject owner, Vector3 origin, Vector3 point, float damage)
-        { Owner = owner; Origin = origin; Point = point; Damage = damage; }
+        public ThrowableHit(GameObject owner, Vector3 origin, Vector3 point, float damage, float? impulse = null)
+        {
+            if(impulse.HasValue && (!float.IsFinite(impulse.Value) || impulse.Value < 0))
+                throw new System.ArgumentException("Throwable impulse must be finite and nonnegative.");
+            Owner = owner; Origin = origin; Point = point; Damage = damage; Impulse = impulse;
+        }
     }
 
     // Put one receiver at the root of each damageable entity, above all of its colliders.

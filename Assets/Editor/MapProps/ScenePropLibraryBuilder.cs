@@ -56,11 +56,11 @@ namespace Kocp.MapProps.Editor
             AssetDatabase.SaveAssets();
             ApplyDetailStandards(catalog);
             var scenes=new List<string>();
-            foreach(string category in catalog.items.Select(x=>x.category).Distinct()){BuildGallery(category,entries.Where(x=>x.category==category).ToArray());scenes.Add(Output+"/Preview/"+category+"Gallery.unity");}
-            BuildParkDemo();scenes.Add(Output+"/Preview/ParkAssembly.unity");
+            foreach(string category in catalog.items.Select(x=>x.category).Distinct()){BuildGallery(category,entries.Where(x=>x.category==category).ToArray());scenes.Add(Output+"/Preview/"+category+"Gallery.png");}
+            BuildParkDemo();scenes.Add(Output+"/Preview/ParkAssembly.png");
             CaptureDetailPreviews(false);
-            CaptureBroadcastPreview();scenes.Add(Output+"/Preview/BroadcastModernTwin.unity");
-            CaptureWeedPreviews();scenes.Add(Output+"/Preview/WeedPrototype.unity");scenes.Add(Output+"/Preview/WeedPatch.unity");
+            CaptureBroadcastPreview();scenes.Add(Output+"/Preview/BroadcastModernTwin.png");
+            CaptureWeedPreviews();scenes.Add(Output+"/Preview/WeedPrototype.png");scenes.Add(Output+"/Preview/WeedPatch.png");
             var afterHashes=HashLibrary();foreach(var pair in hashes)if(!afterHashes.TryGetValue(pair.Key,out string value)||value!=pair.Value)throw new InvalidOperationException("Supplied material library was modified: "+pair.Key);
             if(Directory.GetFiles(Output,"*.mat",SearchOption.AllDirectories).Length!=0)throw new InvalidOperationException("New materials are forbidden");
             WriteReport(catalog,scenes);
@@ -99,7 +99,7 @@ namespace Kocp.MapProps.Editor
         }
         public static void BuildBatch()
         {
-            try{Scene s=SceneManager.GetActiveScene();if(string.IsNullOrEmpty(s.path))EditorSceneManager.SaveScene(s,"Assets/MapPropBakeBootstrap.unity");CaptureDetailPreviews(true);Build();EditorApplication.Exit(0);}
+            try{Scene s=SceneManager.GetActiveScene();CaptureDetailPreviews(true);Build();EditorApplication.Exit(0);}
             catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
         }
         static Bounds BoundsOf(GameObject root)
@@ -139,7 +139,7 @@ namespace Kocp.MapProps.Editor
         {var p=PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(e.prefab)) as GameObject;p.transform.position=position;p.transform.rotation=rotation==default?Quaternion.identity:rotation;return p;}
         static void BuildGallery(string category,Entry[] list)
         {
-            Scene old=SceneManager.GetActiveScene(),scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(scene);
+            Scene old=SceneManager.GetActiveScene(),scene=Kocp.SceneManagement.Editor.PreviewScenes.Create();SceneManager.SetActiveScene(scene);
             try
             {
                 int cols=Mathf.CeilToInt(Mathf.Sqrt(list.Length*1.25f)),rows=Mathf.CeilToInt(list.Length/(float)cols);float[] widths=new float[cols],depths=new float[rows];
@@ -153,13 +153,13 @@ namespace Kocp.MapProps.Editor
                 }
                 GameObject floor=decor.Save(category+" display",Output+"/Preview/Meshes/"+category+"Display.asset",out _);
                 Camera camera=SetupScene(62);Fit(camera,new Bounds(new Vector3(w/2,1,d/2),new Vector3(w+2,8,d+2)),1.5f);
-                AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,Output+"/Preview/"+category+"Gallery.unity");Render(camera,2400,1600,Output+"/Preview/"+category+"Gallery.png");Debug.Log("MapProps preview "+category);
+                AssetDatabase.SaveAssets();Render(camera,2400,1600,Output+"/Preview/"+category+"Gallery.png");Debug.Log("MapProps preview "+category);
             }
-            finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(old);}
+            finally{EditorSceneManager.CloseScene(scene,true);if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old);}
         }
         static void BuildParkDemo()
         {
-            Scene old=SceneManager.GetActiveScene(),scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(scene);
+            Scene old=SceneManager.GetActiveScene(),scene=Kocp.SceneManagement.Editor.PreviewScenes.Create();SceneManager.SetActiveScene(scene);
             try
             {
                 GameObject Put(string id,string variant,float x,float z,float y=0,float yaw=0)=>Place(entries.Single(e=>e.id==id&&e.variant==variant),new Vector3(x,y,z),Quaternion.Euler(0,yaw,0));
@@ -177,11 +177,11 @@ namespace Kocp.MapProps.Editor
                 foreach(float x in new[]{-12f,-8f,8f,12f}){Put("tree","LargeRound",x,15);Put("hedge","LowStraight",x,-16);}
                 Put("rock","Cluster",-5,12);Put("plants","DenseFlowers",5,-3);Put("planter","Straight",4,-13);Put("sign","Direction",-4,3);
                 if(entries.Any(e=>e.id=="broadcast"))Put("broadcast","ModernTwin",-4,-10,0,35);
-                Camera camera=SetupScene(55);camera.transform.rotation=Quaternion.Euler(55,-25,0);Fit(camera,new Bounds(new Vector3(0,1,0),new Vector3(42,8,38)),1.5f);AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,Output+"/Preview/ParkAssembly.unity");Render(camera,2400,1600,Output+"/Preview/ParkAssembly.png");
+                Camera camera=SetupScene(55);camera.transform.rotation=Quaternion.Euler(55,-25,0);Fit(camera,new Bounds(new Vector3(0,1,0),new Vector3(42,8,38)),1.5f);AssetDatabase.SaveAssets();Render(camera,2400,1600,Output+"/Preview/ParkAssembly.png");
                 camera.transform.rotation=Quaternion.Euler(75,0,0);Fit(camera,new Bounds(Vector3.zero,new Vector3(41,5,37)),1.5f);Render(camera,2400,1600,Output+"/Preview/ParkTopDown.png");
                 camera.transform.rotation=Quaternion.Euler(48,-25,0);Fit(camera,new Bounds(new Vector3(0,1,-.5f),new Vector3(12,4,11)),1.5f);Render(camera,1800,1200,Output+"/Preview/MaterialDetail.png");
             }
-            finally{EditorSceneManager.CloseScene(scene,true);SceneManager.SetActiveScene(old);}
+            finally{EditorSceneManager.CloseScene(scene,true);if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old);}
         }
         static void Render(Camera camera,int width,int height,string path)
         {
@@ -190,6 +190,6 @@ namespace Kocp.MapProps.Editor
             finally{camera.targetTexture=null;RenderTexture.active=previous;ShaderUtil.allowAsyncCompilation=async;rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(image);}
         }
         [MenuItem("Tools/KOCP/Map Props/Open Park Assembly")]
-        static void OpenPark()=>EditorSceneManager.OpenScene(Output+"/Preview/ParkAssembly.unity",OpenSceneMode.Additive);
+        static void OpenPark(){ if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(Kocp.SceneManagement.Editor.DemoSceneCatalog.Park); }
     }
 }

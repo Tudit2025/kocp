@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Kocp.Vision;
 
 namespace Kocp.PlayerVisualHints.Vision
 {
@@ -9,15 +10,14 @@ namespace Kocp.PlayerVisualHints.Vision
         public Camera ViewCamera;
         public Transform IgnoreRoot;
         public LayerMask OccluderLayers = Physics.DefaultRaycastLayers;
-        [Range(1, 360)] public float ViewAngle = 120;
-        [Min(0)] public float EyeHeight = 1.6f;
+        [Range(1, 360)] public float ViewAngle = HorizontalFieldOfView.DefaultAngle;
+        [Min(0)] public float EyeHeight = HorizontalFieldOfView.DefaultEyeHeight;
         [Tooltip("Zero covers the current camera viewport without an additional distance cutoff.")]
         [Min(0)] public float ViewDistance;
         [Range(65, 4097)] public int RayCount = 1025;
-        public Color HatchColor = new Color(.8f, .82f, .84f, .38f);
-        [Range(0, 1)] public float WashOpacity = .08f;
-        [Min(2)] public float StripeSpacing = 12;
-        [Min(.5f)] public float StripeWidth = 2;
+        public Color HatchColor = new Color(.8f, .8f, .8f, .16f);
+        [Min(2)] public float StripeSpacing = 16;
+        [Min(.5f)] public float StripeWidth = 1;
         public int SortingOrder = -100;
         public PlayerVisionModel Model { get; } = new PlayerVisionModel();
         public Canvas OverlayCanvas { get; private set; }
@@ -34,6 +34,8 @@ namespace Kocp.PlayerVisualHints.Vision
             Shader.PropertyToID("_Direction01"), Shader.PropertyToID("_Direction11") };
 
         public void BindOcclusion(IPlayerVisionOcclusion occlusion) => customOcclusion = occlusion;
+        public float DistanceAt(Vector3 feet) => ViewDistance > 0 ? ViewDistance :
+            ViewCamera ? PlayerVisionProjection.ScreenDistance(ViewCamera, feet) : 0;
 
         public void Present(PlayerVisualState state)
         {
@@ -41,7 +43,7 @@ namespace Kocp.PlayerVisualHints.Vision
             { Hide(); return; }
             EnsureResources();
             physics.Layers = OccluderLayers; physics.IgnoreRoot = IgnoreRoot;
-            float distance = ViewDistance > 0 ? ViewDistance : PlayerVisionProjection.ScreenDistance(ViewCamera, state.FeetPosition);
+            float distance = DistanceAt(state.FeetPosition);
             Model.Rebuild(state, Mathf.Clamp(ViewAngle, 1, 360), Mathf.Max(0, EyeHeight), distance,
                 Mathf.Clamp(RayCount, 65, 4097), customOcclusion ?? physics);
             if (!distances || distances.width != Model.samples.Length)
@@ -56,7 +58,7 @@ namespace Kocp.PlayerVisualHints.Vision
             OverlayMaterial.SetVector("_Vision", new Vector4(Model.Angle * Mathf.Deg2Rad, Model.Distance, Model.samples.Length, 0));
             OverlayMaterial.SetVector("_Player", new Vector4(0, 0, Model.Forward.x, Model.Forward.z));
             OverlayMaterial.SetColor("_HatchColor", HatchColor);
-            OverlayMaterial.SetVector("_Hatch", new Vector4(Mathf.Max(2, StripeSpacing), Mathf.Clamp(StripeWidth, .5f, Mathf.Max(2, StripeSpacing)), Mathf.Clamp01(WashOpacity), 0));
+            OverlayMaterial.SetVector("_Hatch", new Vector4(Mathf.Max(2, StripeSpacing), Mathf.Clamp(StripeWidth, .5f, Mathf.Max(2, StripeSpacing)), 0, 0));
             var pixels = ViewCamera.pixelRect;
             OverlayMaterial.SetVector("_ViewportPixels", new Vector4(pixels.x, pixels.y, pixels.width, pixels.height));
             for (int corner = 0; corner < 4; corner++)

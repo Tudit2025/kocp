@@ -59,5 +59,18 @@ namespace Kocp.Combat.Tests
             target.ApplyDamage(10000);
             Assert.That(Quaternion.Angle(standing, actor.transform.rotation), Is.LessThan(.001f));
         }
+        [Test] public void FatalEventPreservesAttackImpactBeforeAnyPresentationAndResetClearsIt()
+        {
+            var impact=new HitImpact(new Vector3(12,3,-25),new Vector3(4,1,7));
+            TargetHit received=default;int count=0;
+            target.Incapacitated+=hit=>{received=hit;count++;};
+            target.ApplyHit(HitZone.Head,10000,5,Vector3.back,impact);
+            target.ApplyHit(HitZone.Head,10000,5,Vector3.right,new HitImpact(Vector3.one,Vector3.zero));
+            Assert.That(count,Is.EqualTo(1));Assert.That(received.Impact.Value.Impulse,Is.EqualTo(impact.Impulse));
+            Assert.That(received.Impact.Value.Point,Is.EqualTo(impact.Point));
+            target.ResetTarget();Assert.That(target.LastHit.Impact.HasValue,Is.False);
+            Assert.Throws<System.ArgumentException>(()=>new HitImpact(new Vector3(float.NaN,0,0),Vector3.zero));
+            Assert.Throws<System.ArgumentException>(()=>new HitImpact(Vector3.zero,new Vector3(float.PositiveInfinity,0,0)));
+        }
     }
 }

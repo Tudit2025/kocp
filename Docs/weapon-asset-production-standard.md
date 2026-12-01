@@ -5,7 +5,7 @@
 ## 交付与使用
 
 - 拖入 `Assets/Art/Weapons/Prefabs/W_<图片名>.prefab` 使用；根节点米制、缩放为 1，+Z 朝枪口、+Y 向上。
-- `Assets/Art/Weapons/Preview/WeaponGallery.unity` 为总览场景；每件提供斜视、侧面、反面及枪口近景。`Tools/Weapons/review.html` 汇总配套材质、预览和尺寸来源。
+- `Assets/Art/Weapons/Preview/WeaponGallery.png` 为总览图片，陈列场景按需生成；每件提供斜视、侧面、反面及枪口近景。`Tools/Weapons/review.html` 汇总配套材质、预览和尺寸来源。
 - `Visual` 下按机匣、枪托、枪管、护木、弹匣、枪机等分组。弹匣、泵柄及供弹盖等活动件具有独立枢轴；简化 BoxCollider 跟随对应分件。Prefab 默认没有 Rigidbody、射击或补弹逻辑。
 - `WeaponAssetBinding` 保存语义定位点；现有 `WeaponRig` 同时绑定左右腕目标、枪口与 Visual，默认右手为强手。更换人物骨架或惯用手时，仍需在骨架适配层校准手腕旋转和肩部贴合。
 - 每件 `Profiles/WP_*.asset` 包含四种姿态、视觉后坐力与分阶段换弹数据。它们是资产数据，不会自动执行换弹事件、改变弹药、切换弹匣归属或恢复开火权限。

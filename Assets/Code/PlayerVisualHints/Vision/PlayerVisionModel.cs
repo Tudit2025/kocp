@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Kocp.Vision;
 
 namespace Kocp.PlayerVisualHints.Vision
 {
@@ -30,8 +31,7 @@ namespace Kocp.PlayerVisualHints.Vision
                 throw new ArgumentException("Invalid player vision settings.");
             if (occlusion == null) throw new ArgumentNullException(nameof(occlusion));
             Feet = state.FeetPosition;
-            Forward = Vector3.ProjectOnPlane(state.Forward, Vector3.up).normalized;
-            if (Forward.sqrMagnitude < .001f) Forward = Vector3.forward;
+            Forward = HorizontalFieldOfView.Forward(state.Forward);
             Eye = Feet + Vector3.up * eyeHeight;
             Angle = angle; Distance = distance;
             if (samples.Length != rayCount) samples = new float[rayCount];
@@ -48,10 +48,8 @@ namespace Kocp.PlayerVisualHints.Vision
         public bool IsVisible(Vector3 world)
         {
             if (samples.Length < 3) return false;
+            if (!HorizontalFieldOfView.Contains(Feet, Forward, Angle, Distance, world, out float angle)) return false;
             var delta = Vector3.ProjectOnPlane(world - Feet, Vector3.up);
-            float angle = Mathf.Atan2(Vector3.Dot(delta, Vector3.Cross(Vector3.up, Forward)),
-                Vector3.Dot(delta, Forward)) * Mathf.Rad2Deg;
-            if (Mathf.Abs(angle) > Angle * .5f + .0001f) return false;
             float index = Mathf.Clamp01(angle / Angle + .5f) * (samples.Length - 1);
             int lower = Mathf.FloorToInt(index), upper = Mathf.Min(lower + 1, samples.Length - 1);
             float reach = Mathf.Min(samples[lower], samples[upper]) * Distance;

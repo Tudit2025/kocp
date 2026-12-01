@@ -1,11 +1,12 @@
 param(
     [string]$Unity = 'C:/Program Files/Unity/Hub/Editor/6000.3.29f1/Editor/Unity.exe',
     [string]$TestFilter = 'Kocp.',
+    [string]$Stage = 'Temp/SystemRefactorValidation',
     [switch]$StageOnly
 )
 $ErrorActionPreference = 'Stop'
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$taskStage = [IO.Path]::GetFullPath((Join-Path $taskRoot 'Temp/SystemRefactorValidation'))
+$taskStage = [IO.Path]::GetFullPath((Join-Path $taskRoot $Stage))
 $taskLogs = Join-Path $taskRoot 'Logs/Architecture'
 New-Item -ItemType Directory -Force -Path $taskLogs | Out-Null
 . (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')

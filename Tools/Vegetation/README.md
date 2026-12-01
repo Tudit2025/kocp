@@ -6,7 +6,7 @@
 
 后续按区块限制交互的要求已标记为 `TODO(GRASS_BLOCK_INTERACTION)`。本次尚未实施空间筛选，当前每个草顶点仍遍历控制组的 64 个槽位。
 
-在 Unity 打开 `Assets/Game/Vegetation/Preview/DynamicGrassDemo.unity` 并进入 Play 即可观看。使用菜单 `Tools > KOCP > Vegetation > Build Dynamic Grass Demo` 重建，实际帧默认输出到 `Temp/DynamicGrassFrames`；项目根目录执行 `python Tools/Vegetation/export_demo.py` 可重新编码视频和 GIF，需要 PATH 中存在 ffmpeg。
+在 Unity 打开 `Assets/Scenes/ParkPrototype03.unity` 并进入 Play 观察草地交互。单项演示按需生成，不保存额外场景。使用菜单 `Tools > KOCP > Vegetation > Build Dynamic Grass Demo` 重建，实际帧默认输出到 `Temp/DynamicGrassFrames`；项目根目录执行 `python Tools/Vegetation/export_demo.py` 可重新编码视频和 GIF，需要 PATH 中存在 ffmpeg。
 
 验证记录见 [Validation.json](Validation.json) 与 [TestResults.xml](TestResults.xml)：64 槽位版本的 8 项专项测试通过，覆盖第 65 个实体拒绝、末尾槽位上传和清理，以及 D3D11 Forward Shader 编译；组件启停在 Play 模式验证。`capacityUpdate` 记录本次结果，`build`、GPU 图像与资产哈希记录保留原四槽位演示的验证结果。原固定机位 GPU 截图中压草改变 9,570 个像素；移除后的恢复图与无影响图逐像素一致，高出 3 m 的影响体也与无影响图一致。
 

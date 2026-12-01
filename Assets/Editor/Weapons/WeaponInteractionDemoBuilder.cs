@@ -135,14 +135,17 @@ namespace Kocp.Weapons.Editor
             RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.58f,.65f,.73f);RenderSettings.ambientEquatorColor=new Color(.42f,.46f,.46f);RenderSettings.ambientGroundColor=new Color(.24f,.27f,.24f);
             RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.customReflectionTexture=AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Art/PixelMaterials/Preview/StudioReflection.asset");
             CharacterDemoBuilder.ConfigureScene(director);
-            director.SetView(5);AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
-            var scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath).ToList();scenes.Add(new EditorBuildSettingsScene(ScenePath,true));EditorBuildSettings.scenes=scenes.ToArray();
+            director.SetView(5);
+            EditorSceneManager.SaveScene(scene,ScenePath);
+            Kocp.Throwables.Editor.ThrowableSampleBuilder.AppendToTrainingScene(scene);
+            AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
+            Kocp.SceneManagement.Editor.DemoSceneCatalog.ConfigureBuildSettings();
             Capture(director);
             AssetDatabase.Refresh();AssetDatabase.SaveAssets();
             if(!baseline.SequenceEqual(Hashes("Assets/Art/PixelMaterials")))throw new InvalidOperationException("Shared material library changed");
             File.WriteAllText(Output+"/BuildReport.json",JsonUtility.ToJson(new Report{scene=ScenePath,weapons=catalog.weapons.Length,automaticStations=4,practiceTargets=3,sharedMaterialFiles=baseline.Length},true));
-            File.WriteAllText(Output+"/GunplayCatalog.csv","id,damage,penetration,accuracy,range,pellets,spacing,bloom,recovery,recoil,suppression\n"+
-                string.Join("\n",catalog.weapons.Select(d=>FormattableString.Invariant($"{d.id},{d.damage},{d.penetration},{d.baseAccuracy},{d.range},{d.pellets},{d.pelletSpacingDegrees},{d.bloomPerShot},{d.bloomRecovery},{d.recoilPerShot},{d.suppressionEfficiency}"))));
+            File.WriteAllText(Output+"/GunplayCatalog.csv","id,damage,penetration,accuracy,range,pellets,spacing,bloom,recovery,recoil,suppression,unaimedMultiplier\n"+
+                string.Join("\n",catalog.weapons.Select(d=>FormattableString.Invariant($"{d.id},{d.damage},{d.penetration},{d.baseAccuracy},{d.range},{d.pellets},{d.pelletSpacingDegrees},{d.bloomPerShot},{d.bloomRecovery},{d.recoilPerShot},{d.suppressionEfficiency},{d.unaimedAccuracyMultiplier}"))));
             File.WriteAllText(WeaponGameBuilder.Output+"/IntegrationCatalog.csv","id,capacity,reserve,mode,secondsPerShot,pellets,damage\n"+
                 string.Join("\n",catalog.weapons.Select(d=>FormattableString.Invariant($"{d.id},{d.capacity},{d.initialReserve},{d.fireMode},{d.secondsPerShot},{d.pellets},{d.damage}"))));
             AssetDatabase.Refresh();Debug.Log("WEAPON_INTERACTION_DEMO_OK scene="+ScenePath);

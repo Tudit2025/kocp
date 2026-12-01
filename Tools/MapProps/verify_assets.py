@@ -86,8 +86,9 @@ def main():
     with (out / "AssetCatalog.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == len(actual)
-    for scene in report["previewScenes"]:
-        path = root / scene
+    for preview in report["previewScenes"]:
+        path = root / preview
+        assert path.suffix == '.png', 'Resource reviews must not recreate stored scenes'
         assert path.is_file() and Path(str(path) + ".meta").is_file()
         image = path.with_suffix(".png")
         assert image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") and image.stat().st_size > 20000
@@ -115,7 +116,7 @@ def main():
     assert report["addedTriangles"] == sum(e["triangles"] for e in added)
     assert abs(report["triangleMultiplier"] - report["baselineTriangles"] / detail_baseline["totalTriangles"]) < .0001
     used = set().union(*(set(e["materials"]) for e in report["entries"]))
-    print(f"PASS: {len(catalog['items'])} rows, {len(actual)} prefabs, {len(report['previewScenes'])} scenes, {len(used)} existing materials used, 0 new materials.")
+    print(f"PASS: {len(catalog['items'])} rows, {len(actual)} prefabs, {len(report['previewScenes'])} preview images, {len(used)} existing materials used, 0 new materials.")
     print(f"Visual triangles: {tri_sum:,}; maximum per prefab: {max(e['triangles'] for e in report['entries']):,}; UV edge error: {report['maxUvEdgeError']:.8f} m.")
     print(f"Historical detail increase: {report['triangleMultiplier']:.3f}x; all {len(original)} original prefabs >= 2x baseline; {len(added)} new prefabs meet their declared budgets.")
     if checked:

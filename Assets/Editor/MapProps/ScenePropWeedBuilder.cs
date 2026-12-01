@@ -79,8 +79,8 @@ namespace Kocp.MapProps.Editor
             foreach (var pair in hashes)
                 if (!after.TryGetValue(pair.Key, out string value) || value != pair.Value) throw new InvalidOperationException("Material library changed: " + pair.Key);
             var scenes = existing.previewScenes.ToList();
-            scenes.Add(Output + "/Preview/WeedPrototype.unity");
-            scenes.Add(Output + "/Preview/WeedPatch.unity");
+            scenes.Add(Output + "/Preview/WeedPrototype.png");
+            scenes.Add(Output + "/Preview/WeedPatch.png");
             WriteReport(catalog, scenes);
             Debug.Log("WEED_PROTOTYPE_OK single=22 tuft=220 leaves=10 material=Foliage_Green uvError=" + info.maxUvEdgeError);
         }
@@ -90,7 +90,7 @@ namespace Kocp.MapProps.Editor
             try
             {
                 Scene current = SceneManager.GetActiveScene();
-                if (string.IsNullOrEmpty(current.path)) EditorSceneManager.SaveScene(current, "Assets/MapPropBakeBootstrap.unity");
+                
                 BuildWeedPrototype();
                 EditorApplication.Exit(0);
             }
@@ -104,7 +104,7 @@ namespace Kocp.MapProps.Editor
             if (singleEntry == null || tuftEntry == null) return;
             Directory.CreateDirectory(Output + "/Preview/Detail");
             Scene old = SceneManager.GetActiveScene();
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(scene);
             try
             {
@@ -118,7 +118,7 @@ namespace Kocp.MapProps.Editor
                 Bounds overview = BoundsOf(single); overview.Encapsulate(BoundsOf(tuft)); overview.Expand(.12f);
                 Fit(camera, overview, 1.5f);
                 AssetDatabase.SaveAssets();
-                EditorSceneManager.SaveScene(scene, Output + "/Preview/WeedPrototype.unity");
+                
                 Render(camera, 1800, 1200, Output + "/Preview/WeedPrototype.png");
 
                 tuft.SetActive(false);
@@ -140,9 +140,9 @@ namespace Kocp.MapProps.Editor
                     Render(camera, 1440, 1200, Output + "/Preview/Detail/weedshort_A_Top" + pitch + ".png");
                 }
             }
-            finally { EditorSceneManager.CloseScene(scene, true); SceneManager.SetActiveScene(old); }
+            finally { EditorSceneManager.CloseScene(scene, true); if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old); }
 
-            scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(scene);
             try
             {
@@ -162,7 +162,7 @@ namespace Kocp.MapProps.Editor
                     positions.Add(point);
                     Place(tuftEntry, new Vector3(point.x, 0, point.y), Quaternion.Euler(0, (float)random.NextDouble() * 360, 0));
                 }
-                GameObject characterAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Characters/Prototype02/Prototype02.prefab");
+                GameObject characterAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Characters/Prototype03/Prototype03.prefab");
                 if (characterAsset)
                 {
                     var character = (GameObject)PrefabUtility.InstantiatePrefab(characterAsset);
@@ -174,13 +174,13 @@ namespace Kocp.MapProps.Editor
                 camera.transform.rotation = Quaternion.Euler(60, -15, 0);
                 Fit(camera, new Bounds(new Vector3(0, .7f, 0), new Vector3(3.7f, 1.9f, 3.1f)), 1.5f);
                 AssetDatabase.SaveAssets();
-                EditorSceneManager.SaveScene(scene, Output + "/Preview/WeedPatch.unity");
+                
                 Render(camera, 1800, 1200, Output + "/Preview/WeedPatch.png");
                 camera.transform.rotation = Quaternion.Euler(75, 0, 0);
                 Fit(camera, new Bounds(new Vector3(0, .7f, 0), new Vector3(3.7f, 1.9f, 3.1f)), 1.5f);
                 Render(camera, 1800, 1200, Output + "/Preview/Detail/weedshort_A_Patch75.png");
             }
-            finally { EditorSceneManager.CloseScene(scene, true); SceneManager.SetActiveScene(old); }
+            finally { EditorSceneManager.CloseScene(scene, true); if(old.IsValid() && old.isLoaded) SceneManager.SetActiveScene(old); }
             AssetDatabase.Refresh();
             AssetDatabase.SaveAssets();
         }

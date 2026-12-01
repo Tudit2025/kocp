@@ -24,7 +24,7 @@ namespace Kocp.Weapons.Editor
     public static class WeaponGameBuilder
     {
         public const string Output="Assets/Game/Weapons";
-        public const string ScenePath="Assets/Scenes/WeaponsGameplay.unity";
+        public const string ScenePath="Assets/Scenes/CharacterDemo.unity";
         public const string PlayerPath=Output+"/Player_Weapons.prefab";
         public const string CatalogPath=Output+"/WeaponCatalog.asset";
         static string SourceRoot
@@ -70,7 +70,7 @@ namespace Kocp.Weapons.Editor
             }
             catalog.weapons=definitions.ToArray();catalog.traceMaterial=Shared("Emissive_WarmWhite");catalog.Validate();EditorUtility.SetDirty(catalog);
             WeaponAudioBuilder.Build();
-            GameObject actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            GameObject actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             PrefabUtility.UnpackPrefabInstance(actor,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);actor.name="Player_Weapons";
             var animation=actor.GetComponent<ProceduralAnimator>();
             foreach(var effect in actor.GetComponents<MuzzleFlash>())UnityEngine.Object.DestroyImmediate(effect);
@@ -116,8 +116,7 @@ namespace Kocp.Weapons.Editor
             Light sun=new GameObject("Evening sun",typeof(Light)).GetComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.5f;sun.color=new Color(1,.89f,.72f);sun.transform.rotation=Quaternion.Euler(28,-35,0);sun.shadows=LightShadows.Soft;
             RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.55f,.62f,.72f);RenderSettings.ambientEquatorColor=new Color(.4f,.43f,.46f);RenderSettings.ambientGroundColor=new Color(.25f,.26f,.25f);
             RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.customReflectionTexture=AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Art/PixelMaterials/Preview/StudioReflection.asset");
-            AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(scene,ScenePath);
-            var scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath).ToList();scenes.Insert(0,new EditorBuildSettingsScene(ScenePath,true));EditorBuildSettings.scenes=scenes.ToArray();
+            AssetDatabase.SaveAssets();
             File.WriteAllText(Output+"/IntegrationCatalog.csv","id,capacity,reserve,mode,secondsPerShot,pellets,damage\n"+string.Join("\n",definitions.Select(d=>$"{d.id},{d.capacity},{d.initialReserve},{d.fireMode},{d.secondsPerShot},{d.pellets},{d.damage}")));
             CaptureReview(actor,camera,catalog);
             AssetDatabase.Refresh();AssetDatabase.SaveAssets();

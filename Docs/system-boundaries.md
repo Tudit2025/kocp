@@ -1,5 +1,21 @@
 # 系统边界与接入约定
 
+## 场景用途与角色标准
+
+项目只保存以下三个 `.unity` 场景，Build Settings 与此清单保持一致。
+
+| 入口 | 用途 | 覆盖功能 |
+| --- | --- | --- |
+| `Assets/Scenes/ParkPrototype03.unity` | 公园实战 | 玩家移动、三名巡逻 AI、掩体与导航、视野提示、动态草、受击和布娃娃、快速换装 |
+| `Assets/Scenes/CharacterDemo.unity` | 角色与武器训练 | 12 件武器、四个换弹演示台、命中与护甲、对射、动作和换装；F4 切换投掷训练，保留轨迹、引信、遮挡和复位演示 |
+| `Assets/Scenes/AppearanceWardrobe.unity` | 外观审查 | Prototype03 服装、配色、头饰、护具、背包、存档与多种动作预览 |
+
+Prototype03 是唯一导入的角色素体，Appearance03 是唯一服装目录。基础动画预制体、武器玩家、训练场角色和投掷玩家均使用新版骨架绑定；旧 Prototype01、Prototype02、旧外观网格与目录已淘汰。共享的角色移动、战斗、动画和外观代码继续由同一套模块提供。
+
+原 `ParkVisualReview` 被新版公园取代；`WeaponsGameplay`、`WeaponInteractionDemo`、独立投掷场及旧战术演示合入训练用途；模板 `SampleScene` 删除。材质、武器、地图物件、素体及视觉主题的展示场景不再持久化为 `.unity`，生成工具保留 PNG/HTML 审阅输出，需要时创建未保存的临时预览。选中预制体可用 `Assets > KOCP > Preview Selected Prefab (Unsaved)` 查看。
+
+角色构建直接读取 Prototype03；服装款式与配色由 `AppearanceCatalogDefaults` 定义，不再加载旧衣柜获取默认值。公园布局、AI 装配和新版角色表现按当前入口构建，不以已退休场景为前置输入。新增演示优先进入这三个入口；静态检查和 Unity 回归会拒绝第四个场景或旧素体重新进入 Assets。
+
 各核心系统只有一个状态所有者。角色、输入、AI、场景通过显式适配层组合核心功能；运行模块不引用 Samples、Editor 或 Tests。移动脚本和程序集时保留 `.meta` GUID，并用 `MovedFrom` 标记旧类型身份。
 
 | 模块 | 唯一职责和状态 | 项目内依赖 |
@@ -13,14 +29,15 @@
 | `Throwables/Animation` | 动画脱手事件转交同一个发射事务，不维护另一份库存或动作时钟 | Throwables、ProceduralAnimation |
 | `Throwables/Combat` | 爆炸伤害进入既有战斗状态 | Throwables、Combat |
 | `PlayerVisualHints/Runtime` | 每帧读取一份显示快照，分发给独立提示组件 | 无 |
-| `PlayerVisualHints/Vision` | 视野采样、投影和屏幕遮罩 | PlayerVisualHints、Unity UI |
+| `Vision` | 共用视锥几何与物理遮挡查询，不保存 AI 或 UI 状态 | 无 |
+| `PlayerVisualHints/Vision` | 视野采样、投影和屏幕遮罩 | Vision、PlayerVisualHints、Unity UI |
 | `PlayerVisualHints/Combat` | 只读生命和护甲，提供显示快照 | PlayerVisualHints、Combat |
 | `PlayerVisualHints/Throwables` | 投掷轨迹与落点提示，只读取投掷意图和发射配置 | PlayerVisualHints、Throwables |
 | `WeaponAssets` | 武器资产标记与共享动作数据 | 无 |
 | `WeaponGameplay` | 武器定义、弹药、换弹会话、概率命中与射击结果；不依赖角色动画 | WeaponAssets、Combat |
 | `WeaponGameplay/Characters` | 装备实例、角色持枪、射击执行顺序和武器反馈 | WeaponGameplay、WeaponAssets、Combat、ProceduralAnimation |
 | `PlayerControl/Runtime` | 现有玩家的键鼠命令和角色接入 | CharacterMotion、WeaponGameplay 及角色层、WeaponAssets、Combat、ProceduralAnimation、Input System |
-| `AI/Runtime` | 通过 `IAiActor` 决策、感知和导航 | 无 |
+| `AI/Runtime` | 通过 `IAiActor` 决策、感知和导航 | Vision |
 | `AI/Characters` | 接管现有角色，向同一移动和武器入口提交命令 | AI、角色相关运行模块 |
 | `Appearance/Runtime` | 外观网格、材质和轮廓；不写骨骼姿态 | URP |
 | `Vegetation` | 交互体和风的数据、GPU 上传 | 无 |
@@ -63,3 +80,5 @@ powershell -ExecutionPolicy Bypass -File Tools/Architecture/verify-builds.ps1
 隔离构建统一使用 `Tools/Unity/StageProject.ps1`，只允许同步到工作区 `Temp` 下的专用目录，并清除副本中已移动或删除的旧脚本。生成器检查会在副本里主动调整姿态、换弹、后坐参数及握点，然后分别执行玩法和武器库生成：玩法生成不得改写武器几何和动作配置，武器库重建须保留动作调参。两个 Unity 检查共用验证目录，应顺序执行。
 
 2026-11-30 整理验证：Unity 6000.3.29f1 的完整 EditMode 回归 300/300 通过；39 个程序集边界检查通过；两套武器生成流程对 12 份配置的参数保留检查通过，玩法生成保留 12 个武器预制体。隔离目录同步回归及 13 个 PowerShell 入口语法检查通过。
+
+2026-12-01 场景整理：Assets 内场景由 37 个收敛到 3 个；Prototype03 是唯一导入素体。完整 Unity 回归 390/390 通过，资源迁回后另跑场景边界和训练模式切换 9/9 通过。衣柜、训练场、公园和武器预览的隔离重建成功，仍只保留三个场景；43 个程序集静态边界检查通过，全部序列化资产无退休 GUID 引用。地图物件 468 个预制体及 19 张预览、材质库 73 个变体和当前素体几何检查通过。完整报告位于本地 `Logs/SceneConsolidation`，迁回验证位于 `Logs/Architecture`。

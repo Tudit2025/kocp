@@ -15,7 +15,7 @@ namespace Kocp.ProceduralAnimation.Tests
         static AnimationInput Crouch => new AnimationInput { Grounded = true, Crouch = 1, Weapon = 1, AimPoint = new Vector3(0, 1.1f, 10) };
         static GameObject Actor(out ProceduralAnimator animation, bool left = false, float scale = 1)
         {
-            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             animation = actor.GetComponent<ProceduralAnimator>(); animation.Profile = Object.Instantiate(animation.Profile);
             animation.Profile.Settings.Kneeling.LeftKneeDown = left;
             actor.transform.localScale = Vector3.one * scale;

@@ -62,7 +62,7 @@ namespace Kocp.PlayerVisualHints.Throwables
                     if (launch.IsValid) preview = launch;
                 }
             }
-            state = new PlayerVisualState(basis.FeetPosition, basis.IsSelected, basis.Vitals, basis.Forward, preview);
+            state = new PlayerVisualState(basis.FeetPosition, basis.IsSelected, basis.Vitals, basis.Forward, preview, basis.Crosshair);
             return true;
         }
         static bool Available(object value) => value != null && (!(value is Object obj) || obj) &&

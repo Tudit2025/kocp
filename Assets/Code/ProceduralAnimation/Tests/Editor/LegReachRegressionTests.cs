@@ -20,7 +20,7 @@ namespace Kocp.ProceduralAnimation.Tests
         [TearDown] public void Cleanup() { Object.DestroyImmediate(actor); Object.DestroyImmediate(profile); }
         void Create(float scale = 1, float slope = 0)
         {
-            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab"));
+            actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             actor.transform.localScale = Vector3.one * scale;
             animation = actor.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false;
             profile = Object.Instantiate(animation.Profile); animation.Profile = profile;
@@ -66,7 +66,7 @@ namespace Kocp.ProceduralAnimation.Tests
                 Vector3 direction = mode == "strafe" ? Vector3.right : mode == "backward" ? Vector3.back : Vector3.forward;
                 if (mode == "reverse" && t % 2 > 1) direction = -direction;
                 if (mode == "turn") direction = Quaternion.Euler(0, t * 140, 0) * direction;
-                float speed = crouch > 0 ? .65f : sprint > 0 ? 2.8f : 1.25f;
+                float speed = crouch > 0 ? .65f : sprint > 0 ? 4.2f : 1.25f;
                 if (mode == "startstop" && t % 1.6f < .35f) speed = 0;
                 if (mode == "pivot") speed = 0;
                 Vector3 velocity = direction * speed * scale;

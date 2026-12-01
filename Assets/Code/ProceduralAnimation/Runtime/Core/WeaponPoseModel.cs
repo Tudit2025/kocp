@@ -23,7 +23,7 @@ namespace Kocp.ProceduralAnimation
             float aimPitch = Mathf.Clamp(-Mathf.Atan2(localAim.y, new Vector2(localAim.x, localAim.z).magnitude) * Mathf.Rad2Deg,
                 -settings.MaximumPitch, settings.MaximumPitch);
             float targetYaw = Mathf.Lerp(aimYaw, d.CarryYaw, carry);
-            float targetPitch = Mathf.Lerp(aimPitch + settings.ReadyPitch * (1 - input.Aim), d.CarryPitch, carry);
+            float targetPitch = Mathf.Lerp(Mathf.Lerp(settings.ReadyPitch, aimPitch, input.Aim), d.CarryPitch, carry);
             if (!initialized) { yaw = targetYaw; pitch = targetPitch; initialized = true; }
             float response = Mathf.Lerp(12, 35, input.Aim);
             yaw = AnimationMath.Damp(yaw, targetYaw, response, dt); pitch = AnimationMath.Damp(pitch, targetPitch, response, dt);
@@ -36,6 +36,12 @@ namespace Kocp.ProceduralAnimation
         {
             Vector3 shoulder = m.RightShoulder + new Vector3(-Mathf.Sign(m.RightShoulder.x) * .035f, -.045f, -.02f) * m.Size;
             return frame.Point(PoseComposer.ArmPoint(HandSide.Right, shoulder, m, pose));
+        }
+        public static Quaternion ReadyRotation(CharacterFrame frame, float downwardPitch, Vector3 aimDirection)
+        {
+            Vector3 horizontal = Vector3.ProjectOnPlane(aimDirection, frame.Up);
+            Quaternion facing = horizontal.sqrMagnitude > .0001f ? Quaternion.LookRotation(horizontal, frame.Up) : frame.Rotation;
+            return facing * Quaternion.Euler(downwardPitch, 0, 0);
         }
         public void Reset() { initialized = false; carry = yaw = pitch = 0; inertia = Vector3.zero; }
     }

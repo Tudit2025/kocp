@@ -33,6 +33,7 @@ namespace Kocp.Appearance
                 if (bones.Length != Catalog.boneNames.Length) throw new InvalidOperationException("Appearance skeleton size mismatch.");
                 for (int i = 0; i < bones.Length; i++)
                     if (!bones[i] || bones[i].name != Catalog.boneNames[i]) throw new InvalidOperationException("Appearance bone order mismatch.");
+                if (Catalog.bodyProfile) Catalog.bodyProfile.CheckMesh(Target.sharedMesh);
                 Restore();
                 capturedTarget = Target; capturedCatalog = Catalog; originalMesh = Target.sharedMesh;
                 originalMaterials = Target.sharedMaterials; originalBounds = Target.localBounds;
@@ -54,9 +55,10 @@ namespace Kocp.Appearance
         {
             try
             {
+                if (!Catalog) throw new InvalidOperationException("Assign appearance catalog before loading a save.");
                 if (string.IsNullOrWhiteSpace(json)) throw new ArgumentException("Appearance save is empty.");
                 var loaded = JsonUtility.FromJson<AppearanceSelection>(json);
-                Apply(loaded); error = null; return true;
+                Apply(Catalog.MigrateSelection(loaded)); error = null; return true;
             }
             catch (Exception e) when (e is ArgumentException || e is InvalidOperationException)
             { error = e.Message; return false; }

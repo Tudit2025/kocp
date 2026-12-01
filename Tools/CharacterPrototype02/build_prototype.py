@@ -240,6 +240,7 @@ def export(skin, normals, report):
 
 
 def main():
+    raise SystemExit('Prototype02 authoring is retired. Use Tools/CharacterPrototype03/build_prototype.py; shared geometry helpers remain available.')
     OUT.mkdir(parents=True, exist_ok=True)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     build_geometry()

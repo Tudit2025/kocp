@@ -4,7 +4,7 @@ Shader "KOCP/UI/Player Vision Hatch"
     {
         [PerRendererData] _MainTex ("UI Texture", 2D) = "white" {}
         _VisibilityTex ("Vision distances", 2D) = "white" {}
-        _HatchColor ("Hatch", Color) = (.8, .82, .84, .38)
+        _HatchColor ("Hatch", Color) = (.8, .8, .8, .16)
     }
     SubShader
     {
@@ -52,7 +52,8 @@ Shader "KOCP/UI/Player Vision Hatch"
                 float phase = frac((pixel.x - pixel.y) * .70710678 / _Hatch.x) * _Hatch.x;
                 float edge = min(phase, _Hatch.x - phase);
                 float stripe = 1 - smoothstep(_Hatch.y * .5 - .6, _Hatch.y * .5 + .6, edge);
-                float alpha = lerp(_Hatch.z, _HatchColor.a, stripe) * (1 - Visible(i.uv));
+                // Only the stripes tint the scene; the gaps are fully transparent.
+                float alpha = _HatchColor.a * stripe * (1 - Visible(i.uv));
                 return fixed4(_HatchColor.rgb, alpha);
             }
             ENDCG

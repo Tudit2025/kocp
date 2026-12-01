@@ -2,7 +2,7 @@
 ============================
 
 开始使用
-1. 打开 Assets/Game/ProceduralAnimation/Preview/TacticalAnimation_Demo.unity，按 Play。
+1. 打开 Unity 菜单 Tools > KOCP > Animation > Build Tactical Animation Demo 生成的临时场景，按 Play。
 2. WASD 移动，Shift 奔跑，Ctrl 或 C 蹲伏；鼠标定位，右键瞄准，左键射击表现。
    Tab 收起/拿出武器，E 与橙色按钮互动，需要进入手臂可达范围。
 3. 后排六个角色自动展示行走、奔跑、射击、蹲伏、蹲伏移动和伸手互动。
@@ -10,6 +10,14 @@
 4. 步行、横移和静止时始终朝向鼠标；只有实际奔跑时朝向移动方向，停跑后恢复鼠标朝向。
    按住 L 可指定独立注视；B 切换装饰性动作细节，射击后坐力和受击仍然生效。
    行走示例展示自由摆臂；奔跑示例每五秒切换空手与携枪；蹲伏示例展示独立观察。
+
+抵肩静息 / 瞄准
+---------------
+AnimationSettings.ReadyPitch 默认 45°，现有 TacticalProfile 同步为 45°。
+持枪且未瞄准时，保留朝向目标的水平转向，以水平线为基准下压枪口，枪托保持肩部接触，双手保持握点。
+该角度不叠加鼠标目标的俯仰；Aim 从 0 到 1 时平滑切换到真实目标方向。
+实际武器的 WeaponPoseDriver 复用骨骼系统 ReadyPitch；射击意图同样抬枪，
+冲刺、换弹、投掷和收枪继续使用原状态覆盖。动画核心仍不依赖枪械或玩家输入。
 
 蹲伏静息 / 半跪
   静止蹲伏默认进入右膝着地、左脚向前支撑的半跪；后脚收回，脚趾支撑，躯干保持较直。
@@ -57,10 +65,10 @@
   呼吸随运动强度变化，停下后缓慢恢复；精确瞄准/互动时减小幅度。
   VariationSeed 控制每个角色可复现的呼吸相位和待机观察差异。
   摆动脚加入脚掌转动和脚趾弯曲；支撑脚继续保持原有世界位置锁定。
-  没有增加网格面数，Prototype02 仍是 986 三角面。
+  没有增加网格面数，Prototype03 仍是 3,284 三角面。
 
 可复用资产
-  Assets/Game/ProceduralAnimation/Prefabs/Prototype02_Tactical.prefab
+  Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab
     仅骨架、程序化动画和示例武器，不绑定输入或移动方式。
   Assets/Game/ProceduralAnimation/Profiles/TacticalProfile.asset
     步幅、抬脚、蹲伏、瞄准、持枪位置和后坐力参数。
@@ -72,8 +80,8 @@
   WeaponRig.LeftCurl/RightCurl 控制示例武器；游戏武器使用 WeaponAssetProfile.supportHandCurl/primaryHandCurl。
   换弹阶段使用 ReloadStageSetting.handCurl；InteractionRequest.Curl / InteractionProfile.Curl 指定互动手型。
   武器/互动先确定最终手目标，再由 UpperBodyModel.FinalizeHands 统一平滑，TransformPoseWriter 统一输出。
-  Prototype02 使用 GripCurl_L/R 四级渐进 BlendShape，保持 22 根骨骼、986 三角面；支持左右手独立变化。
-  Tools / KOCP / Animation / Build Prototype02 Hand Shapes 可重建形变；重建角色时也会调用同一作者工具。
+  Prototype03 使用 GripCurl_L/R 四级渐进 BlendShape，保持 22 根骨骼、3,284 三角面；支持左右手独立变化。
+  Tools / KOCP / Animation / Build Prototype03 Hand Shapes 可重建形变；重建角色时也会调用同一作者工具。
   运行时只设置各 Renderer 的权重，不修改共享 Mesh；更换 sharedMesh 时重新识别通道。
   其他模型可采用相同通道约定；合并或裁切换装网格时必须同时保留并重映射 BlendShape 顶点增量。
   没有这些通道的模型仍可运行手腕 IK，但不会产生整体握曲。
@@ -196,7 +204,7 @@
   双手通过武器的 RightGrip / LeftGrip 跟随；StockContact 定义枪托接触点。
   基础原型的默认枪托位置兼容旧资产；米制武器从 WeaponAssetBinding 传入真实标记。
   MatchCharacterSize 启用时按腿长适配，否则保留米制尺寸。
-  默认武器偏移为当前 Prototype02 配置；另一骨架的左右朝向、比例和武器可能需要调整。
+  默认武器偏移为当前 Prototype03 配置；另一骨架的左右朝向、比例和武器可能需要调整。
   若要接入 Animation Rigging，可实现另一个 ICharacterPoseSink，将目标传入约束；
   当前版本无需安装该包，使用解析双骨 IK，不会新增包依赖。
 
@@ -247,4 +255,4 @@ HumanoidRagdoll owns a single animation-to-physics handoff through ProceduralAni
 
 Procedural throwing
 -------------------
-ThrowMotionModel is the single owner of throw phases and skeletal trajectories. BeginThrow composes torso/arms with existing locomotion, kneeling and weapon poses; ThrowReleased is emitted after the single TransformPoseWriter applies IK. ProceduralThrowAdapter only forwards that event to the existing throwable spawn/stock transaction. No coroutines, duplicate animation clocks or secondary bone writers are used. Throwing blocks reload/fire/equip/interaction conflicts and is cancelled by ragdoll, disable or reset. Settings: AnimationProfile.Settings.Throwing. Full setup: Docs/procedural-throw-animation.md. Playable scene: Assets/Game/Throwables/Preview/ThrowableSample.unity.
+ThrowMotionModel is the single owner of throw phases and skeletal trajectories. BeginThrow composes torso/arms with existing locomotion, kneeling and weapon poses; ThrowReleased is emitted after the single TransformPoseWriter applies IK. ProceduralThrowAdapter only forwards that event to the existing throwable spawn/stock transaction. No coroutines, duplicate animation clocks or secondary bone writers are used. Throwing blocks reload/fire/equip/interaction conflicts and is cancelled by ragdoll, disable or reset. Settings: AnimationProfile.Settings.Throwing. Full setup: Docs/procedural-throw-animation.md. Playable scene: Assets/Scenes/CharacterDemo.unity（F4 切换投掷训练）.

@@ -50,10 +50,10 @@ with (out / 'GunplayCatalog.csv').open(encoding='utf-8-sig', newline='') as f:
     tuning = {r['id']: r for r in csv.DictReader(f)}
 check(len(tuning) == 12, 'Expected twelve gunplay definitions')
 for name in ('bm4', 'm500'):
-    for key, value in {'damage': 10, 'penetration': 1, 'accuracy': .65, 'range': 12, 'pellets': 7, 'spacing': 3, 'bloom': .1, 'recovery': .15, 'suppression': .2}.items():
+    for key, value in {'damage': 10, 'penetration': 1, 'accuracy': .65, 'range': 12, 'pellets': 7, 'spacing': 3, 'bloom': .15, 'recovery': .30, 'suppression': .2, 'unaimedMultiplier': .6}.items():
         check(float(tuning[name][key]) == value, f'{name}: wrong v0.2 proposed {key}')
 for p in (ROOT / 'Assets/Game/Weapons/Definitions').glob('*.asset'):
-    check('gunplayVersion: 1' in p.read_text(), f'Unmigrated definition {p.name}')
+    check('gunplayVersion: 3' in p.read_text(), f'Unmigrated definition {p.name}')
 for name in ('Overview.png', 'Gunplay.png', 'GunplayRuntime.png', 'Station_1.png', 'Station_2.png', 'Station_3.png', 'Station_4.png'):
     p = out / 'Preview' / name
     check(p.exists() and p.stat().st_size > 1000, f'Missing preview {name}')

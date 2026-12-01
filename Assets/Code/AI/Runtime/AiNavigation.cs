@@ -27,7 +27,7 @@ namespace Kocp.AI
             Agent.autoTraverseOffMeshLink = false;
             Agent.agentTypeID = AgentTypeId;
             Agent.radius = actor.Radius + .04f; Agent.height = actor.Height;
-            Agent.acceleration = 12; Agent.autoBraking = true; Agent.stoppingDistance = .35f;
+            Agent.acceleration = Mathf.Max(.01f, actor.BrakingAcceleration); Agent.autoBraking = true; Agent.stoppingDistance = .35f;
             Agent.avoidancePriority = 35 + Mathf.Abs(GetInstanceID() % 30);
             Status = AiNavigationStatus.Idle; requested = false;
         }
@@ -58,14 +58,24 @@ namespace Kocp.AI
             if (!Ready()) { Status = AiNavigationStatus.OffNavMesh; return Vector3.zero; }
             Agent.radius = actor.Radius + .04f; Agent.height = actor.Height;
             Agent.speed = Mathf.Max(.05f, actor.Speed(run, crouch));
+            float braking = Mathf.Max(.01f, actor.BrakingAcceleration);
+            Agent.acceleration = braking;
             if (Agent.pathPending) { Status = AiNavigationStatus.Pending; return Vector3.zero; }
+            float distance = Vector3.ProjectOnPlane(Destination - actor.Position, Vector3.up).magnitude;
+            if ((!Agent.hasPath || Agent.remainingDistance <= Agent.stoppingDistance + .08f) &&
+                distance <= Agent.stoppingDistance + .15f && Mathf.Abs(Destination.y - actor.Position.y) < .5f)
+            {
+                Agent.isStopped = true;
+                // Reaching the radius starts braking; arrival means the actual motor has settled.
+                Status = Vector3.ProjectOnPlane(actor.Velocity, Vector3.up).sqrMagnitude < .01f ?
+                    AiNavigationStatus.Arrived : AiNavigationStatus.Moving;
+                return Vector3.zero;
+            }
             if (!Agent.hasPath || Agent.pathStatus != NavMeshPathStatus.PathComplete)
             { var status = Agent.hasPath ? AiNavigationStatus.Partial : AiNavigationStatus.Unreachable; Stop(); Status = status; return Vector3.zero; }
             // The prototype has continuous walkable surfaces; unsupported links fail explicitly.
             if (Agent.isOnOffMeshLink) { Stop(); Status = AiNavigationStatus.Unreachable; return Vector3.zero; }
-            float distance = Vector3.ProjectOnPlane(Destination - actor.Position, Vector3.up).magnitude;
-            if (Agent.remainingDistance <= Agent.stoppingDistance + .08f && distance <= Agent.stoppingDistance + .15f && Mathf.Abs(Destination.y - actor.Position.y) < .5f)
-            { Agent.isStopped = true; Status = AiNavigationStatus.Arrived; return Vector3.zero; }
+            Agent.isStopped = false;
             if (Vector3.ProjectOnPlane(actor.Position - progressPosition, Vector3.up).sqrMagnitude > .0225f)
             { progressPosition = actor.Position; lastProgress = now; retries = 0; }
             else if (now - lastProgress > StuckSeconds)
@@ -75,7 +85,10 @@ namespace Kocp.AI
                 Agent.SetDestination(Destination); Status = AiNavigationStatus.Pending; return Vector3.zero;
             }
             Status = AiNavigationStatus.Moving;
-            return Vector3.ClampMagnitude(Vector3.ProjectOnPlane(Agent.desiredVelocity, Vector3.up) / Agent.speed, 1);
+            // Limit requested speed to what the motor can brake before the end of the path.
+            float stoppingSpeed = Mathf.Sqrt(2 * braking * Mathf.Max(0, Agent.remainingDistance - Agent.stoppingDistance));
+            Vector3 velocity = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(Agent.desiredVelocity, Vector3.up), Mathf.Min(Agent.speed, stoppingSpeed));
+            return velocity / Agent.speed;
         }
         public void Stop()
         {

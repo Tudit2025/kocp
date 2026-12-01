@@ -5,16 +5,16 @@ using UnityEngine;
 
 namespace Kocp.ProceduralAnimation.Editor
 {
-    // Prototype02's connected mitten topology has no finger bones. Author progressive shapes
+    // Prototype03's connected mitten topology has no finger bones. Author progressive shapes
     // once; the normal pose sink controls them without changing the skeleton or triangle count.
     public static class HandCurlAuthoring
     {
-        const string Prototype = "Assets/Art/Characters/Prototype02/Prototype02.prefab";
+        const string Prototype = "Assets/Art/Characters/Prototype03/Prototype03.prefab";
         sealed class Frame
         {
             public string Name; public float Weight; public Vector3[] Vertices, Normals, Tangents;
         }
-        [MenuItem("Tools/KOCP/Animation/Build Prototype02 Hand Shapes")]
+        [MenuItem("Tools/KOCP/Animation/Build Prototype03 Hand Shapes")]
         public static void BuildPrototype()
         {
             var skin = AssetDatabase.LoadAssetAtPath<GameObject>(Prototype).GetComponentInChildren<SkinnedMeshRenderer>();
@@ -33,7 +33,7 @@ namespace Kocp.ProceduralAnimation.Editor
             int lowerLeft = Array.FindIndex(bones, t => t.name == "LowerArm_L");
             int lowerRight = Array.FindIndex(bones, t => t.name == "LowerArm_R");
             if (Mathf.Min(left, right, lowerLeft, lowerRight) < 0)
-                throw new ArgumentException("Prototype02 hand and forearm bones are required.");
+                throw new ArgumentException("Prototype03 hand and forearm bones are required.");
             int count = mesh.vertexCount;
             var retained = new List<Frame>();
             for (int shape = 0; shape < mesh.blendShapeCount; shape++)

@@ -38,12 +38,12 @@ MonoBehaviour:
     GroundProbeAbove: 0.6
     GroundProbeBelow: 1.2
     CrouchDrop: 0.43
-    StandingDrop: 0.15
-    StandingLean: 30
     RunLean: 10
     CrouchLean: 13
     BodyResponse: 12
     StanceResponse: 9
+    StandingDrop: 0.15
+    StandingLean: 30
     WalkBob: 0.012
     RunFlightLift: 0.035
     RunCompression: 0.025
@@ -51,10 +51,10 @@ MonoBehaviour:
     MaximumPitch: 55
     AimResponse: 14
     WeaponOffset: {x: -0.12, y: 0.02, z: 0.25}
-    ReadyPitch: 0
+    ReadyPitch: 45
     WeaponBlendResponse: 12
-    RecoilFrequency: 22
     VisualRecoilMultiplier: 1.5
+    RecoilFrequency: 22
     RecoilImpulse: 1.25
     RecoilPitch: 105
     MaximumRecoil: 0.075
@@ -113,3 +113,11 @@ MonoBehaviour:
       HipsBack: 0.045
       StepLift: 0.065
       RearFootPitch: 65
+    Throwing:
+      WindupSeconds: 0.24
+      SwingSeconds: 0.18
+      FollowThroughSeconds: 0.16
+      RecoverSeconds: 0.3
+      WindupYaw: 24
+      FollowThroughYaw: 26
+      PalmOffset: {x: 0, y: -0.015, z: 0.07}
