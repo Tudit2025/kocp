@@ -16,6 +16,8 @@ for path in CODE.rglob('*.asmdef'):
     assemblies[name] = (path, definition.get('references', []))
 
 allowed = {
+    'Kocp.WorldMap': set(),
+    'Kocp.WorldMap.Combat': {'Kocp.WorldMap', 'Kocp.Combat'},
     'Kocp.Combat': set(),
     'Kocp.CharacterMotion': set(),
     'Kocp.ProceduralAnimation': set(),
@@ -96,6 +98,7 @@ for path in (ROOT / 'Assets/Art/Weapons/Profiles').glob('*.asset'):
         errors.append(f'Invalid supported poses: {path.relative_to(ROOT)}')
 
 expected_scenes = {
+    'Assets/Scenes/WorldMapDemo.unity',
     'Assets/Scenes/ParkPrototype03.unity',
     'Assets/Scenes/CharacterDemo.unity',
     'Assets/Scenes/AppearanceWardrobe.unity',

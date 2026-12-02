@@ -11,7 +11,8 @@ namespace Kocp.SceneManagement.Editor
         public const string Park = "Assets/Scenes/ParkPrototype03.unity";
         public const string Training = "Assets/Scenes/CharacterDemo.unity";
         public const string Wardrobe = "Assets/Scenes/AppearanceWardrobe.unity";
-        public static readonly string[] Paths = { Park, Training, Wardrobe };
+        public const string WorldMap = "Assets/Scenes/WorldMapDemo.unity";
+        public static readonly string[] Paths = { Park, Training, Wardrobe, WorldMap };
         public static void ConfigureBuildSettings() => EditorBuildSettings.scenes = Paths
             .Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
 
@@ -21,6 +22,8 @@ namespace Kocp.SceneManagement.Editor
         static void OpenTraining() => Open(Training);
         [MenuItem("Tools/KOCP/Scenes/03 Appearance Wardrobe")]
         static void OpenWardrobe() => Open(Wardrobe);
+        [MenuItem("Tools/KOCP/Scenes/04 World Map Lab")]
+        static void OpenWorldMap() => Open(WorldMap);
         static void Open(string path)
         { if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(path); }
 

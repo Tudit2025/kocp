@@ -2,24 +2,27 @@
 
 ## 场景用途与角色标准
 
-项目只保存以下三个 `.unity` 场景，Build Settings 与此清单保持一致。
+项目保存以下四个 `.unity` 场景，Build Settings 与此清单保持一致。分块地图新增独立运行用例，以验证完整地图范围与边界交互。
 
 | 入口 | 用途 | 覆盖功能 |
 | --- | --- | --- |
 | `Assets/Scenes/ParkPrototype03.unity` | 公园实战 | 玩家移动、三名巡逻 AI、掩体与导航、视野提示、动态草、受击和布娃娃、快速换装 |
 | `Assets/Scenes/CharacterDemo.unity` | 角色与武器训练 | 12 件武器、四个换弹演示台、命中与护甲、对射、动作和换装；F4 切换投掷训练，保留轨迹、引信、遮挡和复位演示 |
 | `Assets/Scenes/AppearanceWardrobe.unity` | 外观审查 | Prototype03 服装、配色、头饰、护具、背包、存档与多种动作预览 |
+| `Assets/Scenes/WorldMapDemo.unity` | 有界分块地图验证 | 200 单位地块拼装、四边和角落越界、复制体表现与交互转发、去重、移动物体与相机连续性 |
 
 Prototype03 是唯一导入的角色素体，Appearance03 是唯一服装目录。基础动画预制体、武器玩家、训练场角色和投掷玩家均使用新版骨架绑定；旧 Prototype01、Prototype02、旧外观网格与目录已淘汰。共享的角色移动、战斗、动画和外观代码继续由同一套模块提供。
 
 原 `ParkVisualReview` 被新版公园取代；`WeaponsGameplay`、`WeaponInteractionDemo`、独立投掷场及旧战术演示合入训练用途；模板 `SampleScene` 删除。材质、武器、地图物件、素体及视觉主题的展示场景不再持久化为 `.unity`，生成工具保留 PNG/HTML 审阅输出，需要时创建未保存的临时预览。选中预制体可用 `Assets > KOCP > Preview Selected Prefab (Unsaved)` 查看。
 
-角色构建直接读取 Prototype03；服装款式与配色由 `AppearanceCatalogDefaults` 定义，不再加载旧衣柜获取默认值。公园布局、AI 装配和新版角色表现按当前入口构建，不以已退休场景为前置输入。新增演示优先进入这三个入口；静态检查和 Unity 回归会拒绝第四个场景或旧素体重新进入 Assets。
+角色构建直接读取 Prototype03；服装款式与配色由 `AppearanceCatalogDefaults` 定义，不再加载旧衣柜获取默认值。公园布局、AI 装配和新版角色表现按当前入口构建，不以已退休场景为前置输入。新增演示优先进入现有入口；地图系统按需求增加专用验证场景。静态检查和 Unity 回归约束以上四个场景，并拒绝旧素体重新进入 Assets。
 
 各核心系统只有一个状态所有者。角色、输入、AI、场景通过显式适配层组合核心功能；运行模块不引用 Samples、Editor 或 Tests。移动脚本和程序集时保留 `.meta` GUID，并用 `MovedFrom` 标记旧类型身份。
 
 | 模块 | 唯一职责和状态 | 项目内依赖 |
 | --- | --- | --- |
+| `WorldMap/Runtime` | 环绕几何、地块实例、权威实体身份、复制体表现和交互转发 | 无 |
+| `WorldMap/Combat` | 地图交互转交既有战斗生命状态 | WorldMap、Combat |
 | `Combat/Runtime` | `DamageableTarget` 管理生命、护甲、压制与伤害事件，`CombatMath` 统一计算伤害拆分 | 无 |
 | `Combat/Presentation` | 靶子的倒地旋转及自身表现复位 | Combat |
 | `Combat/ProceduralAnimation` | 将死亡、复位事件转交布娃娃 | Combat、ProceduralAnimation |

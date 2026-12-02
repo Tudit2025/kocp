@@ -37,9 +37,9 @@ namespace Kocp.Architecture.Tests
             Assert.That(script, Is.Not.Null, path);
             Assert.That(script.GetClass(), Is.EqualTo(type), path);
         }
-        [Test] public void OnlyThreeCurrentScenesAndNoRetiredBodiesAreShipped()
+        [Test] public void OnlyCurrentScenesAndNoRetiredBodiesAreShipped()
         {
-            var expected = new[] { "Assets/Scenes/AppearanceWardrobe.unity", "Assets/Scenes/CharacterDemo.unity", "Assets/Scenes/ParkPrototype03.unity" };
+            var expected = new[] { "Assets/Scenes/AppearanceWardrobe.unity", "Assets/Scenes/CharacterDemo.unity", "Assets/Scenes/ParkPrototype03.unity", "Assets/Scenes/WorldMapDemo.unity" };
             var scenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToArray();
             Assert.That(scenes, Is.EqualTo(expected));
             Assert.That(EditorBuildSettings.scenes.Select(scene => scene.path), Is.EquivalentTo(expected));
@@ -62,6 +62,7 @@ namespace Kocp.Architecture.Tests
         [TestCase("Assets/Scenes/CharacterDemo.unity")]
         [TestCase("Assets/Scenes/ParkPrototype03.unity")]
         [TestCase("Assets/Scenes/AppearanceWardrobe.unity")]
+        [TestCase("Assets/Scenes/WorldMapDemo.unity")]
         public void PlayableScenesHaveNoMissingScripts(string path)
         {
             try
