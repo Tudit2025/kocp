@@ -49,8 +49,7 @@ namespace Kocp.MapProps.Editor
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath); UnityEngine.Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
 
-            materials = AssetDatabase.FindAssets("t:Material", new[] { MaterialRoot + "/Materials" }).Select(AssetDatabase.GUIDToAssetPath)
-                .Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m => m.name.Substring(2), m => m);
+            materials = MapSurfaceLibrary.LoadPixelPalette();
             Scene old = SceneManager.GetActiveScene();
             Scene scene = Kocp.SceneManagement.Editor.PreviewScenes.Create();
             SceneManager.SetActiveScene(scene);

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace Kocp.CharacterMotion
 {
@@ -24,6 +25,24 @@ namespace Kocp.CharacterMotion
         bool sprint, crouch;
         float vertical;
         readonly Collider[] overlaps = new Collider[24];
+        readonly List<ICharacterSpeedModifier> speedModifiers = new List<ICharacterSpeedModifier>();
+        public float SpeedMultiplier
+        {
+            get
+            {
+                float result = 1;
+                foreach (var modifier in speedModifiers)
+                {
+                    float value = modifier.SpeedMultiplier;
+                    if (float.IsFinite(value) && value >= 0) result *= value;
+                }
+                return result;
+            }
+        }
+        public void RegisterSpeedModifier(ICharacterSpeedModifier modifier)
+        { if (modifier != null && !speedModifiers.Contains(modifier)) speedModifiers.Add(modifier); }
+        public void UnregisterSpeedModifier(ICharacterSpeedModifier modifier) => speedModifiers.Remove(modifier);
+        public float Speed(bool run, bool duck) => (duck ? CrouchSpeed : run ? RunSpeed : WalkSpeed) * SpeedMultiplier;
         public static Vector3 ResolveFacing(Vector3 movement, Vector3 aimDirection, bool running) =>
             running && movement.sqrMagnitude > .001f ? movement : aimDirection;
         public void SetCommand(Vector3 movement, Vector3 facingDirection, bool run, bool duck)
@@ -41,7 +60,7 @@ namespace Kocp.CharacterMotion
             Crouch = Mathf.MoveTowards(Crouch, duck ? 1 : 0, dt * 4);
             capsule.height = Mathf.Lerp(StandingHeight, CrouchedHeight, Crouch);
             capsule.center = Vector3.up * capsule.height * .5f;
-            float speed = Mathf.Lerp(sprint ? RunSpeed : WalkSpeed, CrouchSpeed, Crouch);
+            float speed = Mathf.Lerp(sprint ? RunSpeed : WalkSpeed, CrouchSpeed, Crouch) * SpeedMultiplier;
             Vector3 targetVelocity = direction * speed;
             bool steering = targetVelocity.sqrMagnitude > .001f && horizontalVelocity.sqrMagnitude > .001f &&
                 Vector3.Dot(horizontalVelocity.normalized, targetVelocity.normalized) < .99f;

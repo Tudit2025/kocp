@@ -12,18 +12,62 @@ namespace Kocp.Appearance
     [Flags] public enum AttachmentLocation { None = 0, Front = 1, Back = 2, Waist = 4 }
 
     [Serializable]
+    public sealed class AppearanceFitVariant
+    {
+        public string withItem;
+        public Mesh mesh;
+    }
+
+    [Serializable]
+    public sealed class AppearanceSurfaceOption
+    {
+        public string id, displayName;
+        public Material[] materials;
+    }
+
+    [Serializable]
     public sealed class AppearanceItem
     {
         public string id, displayName;
         public AppearanceCategory category;
         public int coloredRegions, footwearRegions, hiddenRegions;
         public AttachmentLocation occupies;
-        [Tooltip("Optional mesh in the body's bind space, with the same bone order and bind poses. All submeshes use the item's selected material.")]
+        [Tooltip("Mesh in the body's bind space. Submesh 0 uses the selected palette; subsequent submeshes use detailMaterials when supplied.")]
         public Mesh mesh;
         [Tooltip("Optional lower-body detail mesh using the existing footwear palette; shares the body bind space.")]
         public Mesh footwearMesh;
         public Material[] materials = Array.Empty<Material>();
         public Material[] footwearMaterials = Array.Empty<Material>();
+        public Material[] detailMaterials = Array.Empty<Material>();
+        public Material[] footwearDetailMaterials = Array.Empty<Material>();
+        [Tooltip("Prebuilt fitting variants for selected torso layers, using the same material slots.")]
+        public AppearanceFitVariant[] fitVariants = Array.Empty<AppearanceFitVariant>();
+        public AppearanceSurfaceOption[] surfaces = Array.Empty<AppearanceSurfaceOption>();
+
+        public Mesh ResolveMesh(AppearanceSelection selection)
+        {
+            if (fitVariants != null && selection.additions != null)
+                foreach (var variant in fitVariants)
+                    foreach (var addition in selection.additions)
+                        if (addition.id == variant.withItem) return variant.mesh;
+            return mesh;
+        }
+
+        public Material ResolveMaterial(int submesh, int color, bool footwear = false, string surface = null)
+        {
+            var details = footwear ? footwearDetailMaterials : detailMaterials;
+            var palette = footwear ? footwearMaterials : materials;
+            if (!footwear && !string.IsNullOrEmpty(surface))
+            {
+                var option = surfaces == null ? null : Array.Find(surfaces, s => s.id == surface);
+                if (option == null) throw new InvalidOperationException("Unknown fabric: " + surface);
+                palette = option.materials;
+            }
+            if (submesh == 0 || details == null || details.Length == 0) return palette[color];
+            if (submesh > details.Length || !details[submesh - 1])
+                throw new InvalidOperationException("Missing clothing detail material: " + id);
+            return details[submesh - 1];
+        }
     }
 
     [Serializable]
@@ -31,7 +75,8 @@ namespace Kocp.Appearance
     {
         public string id;
         public int color, footwearColor;
-        public ItemSelection Copy() => new ItemSelection { id = id, color = color, footwearColor = footwearColor };
+        public string surface;
+        public ItemSelection Copy() => new ItemSelection { id = id, color = color, footwearColor = footwearColor, surface = surface };
     }
 
     [Serializable]
@@ -56,6 +101,7 @@ namespace Kocp.Appearance
     {
         public const int SaveVersion = 1;
         public AppearanceBodyProfile bodyProfile;
+        public AppearanceSurfaceLibrary surfaceLibrary;
         public int SelectionVersion => bodyProfile ? 2 : SaveVersion;
         public Mesh body;
         public string[] boneNames;
@@ -75,6 +121,7 @@ namespace Kocp.Appearance
         public void Validate()
         {
             if (bodyProfile) bodyProfile.Validate();
+            if (surfaceLibrary) surfaceLibrary.Validate();
             if (!body || body.subMeshCount != (bodyProfile ? bodyProfile.regionNames.Length : Enum.GetValues(typeof(SurfaceRegion)).Length) ||
                 boneNames == null || boneNames.Length != body.bindposes.Length)
                 throw new InvalidOperationException("Appearance body regions or skeleton are invalid.");
@@ -93,6 +140,16 @@ namespace Kocp.Appearance
                 if (item == null || string.IsNullOrWhiteSpace(item.id) || !ids.Add(item.id))
                     throw new InvalidOperationException("Appearance IDs must be nonempty and unique.");
                 Palette(item.materials);
+                var surfaceIds = new HashSet<string>(StringComparer.Ordinal);
+                if (item.surfaces != null) foreach (var surface in item.surfaces)
+                {
+                    if (surface == null || string.IsNullOrWhiteSpace(surface.id) || !surfaceIds.Add(surface.id) ||
+                        surface.materials == null || surface.materials.Length != item.materials.Length)
+                        throw new InvalidOperationException("Invalid independent fabric palette: " + item.id);
+                    Palette(surface.materials);
+                }
+                Details(item.mesh, item.detailMaterials);
+                Details(item.footwearMesh, item.footwearDetailMaterials);
                 if (item.footwearRegions != 0) Palette(item.footwearMaterials);
                 if (item.mesh && item.mesh.bindposes.Length != boneNames.Length)
                     throw new InvalidOperationException("Attachment must use the body's bind space: " + item.id);
@@ -107,8 +164,29 @@ namespace Kocp.Appearance
                     if (((item.hiddenRegions | item.coloredRegions | item.footwearRegions) & ~allowed) != 0)
                         throw new InvalidOperationException("Item uses an unknown body region: " + item.id);
                 }
+                var variantIds = new HashSet<string>(StringComparer.Ordinal);
+                if (item.fitVariants != null) foreach (var variant in item.fitVariants)
+                {
+                    var layer = variant == null ? null : Find(variant.withItem);
+                    if (variant == null || !variant.mesh || !meshCompatible(variant.mesh) || layer == null ||
+                        layer.id == item.id || layer.category != AppearanceCategory.TorsoAddon ||
+                        item.category != AppearanceCategory.TorsoAddon || (layer.occupies & item.occupies) != 0 ||
+                        !variantIds.Add(variant.withItem)) throw new InvalidOperationException("Invalid appearance fitting variant: " + item.id);
+                    Details(variant.mesh, item.detailMaterials);
+                    if (bodyProfile) bodyProfile.CheckMesh(variant.mesh);
+                }
             }
             CheckSelection(defaults);
+            bool meshCompatible(Mesh mesh) => mesh.bindposes.Length == boneNames.Length;
+        }
+
+        static void Details(Mesh mesh, Material[] details)
+        {
+            // Empty arrays retain compatibility with existing single-surface items.
+            if (details == null || details.Length == 0) return;
+            if (!mesh || details.Length != mesh.subMeshCount - 1)
+                throw new InvalidOperationException("Clothing detail slots do not match the mesh.");
+            Palette(details);
         }
 
         static void Palette(Material[] palette)
@@ -146,6 +224,9 @@ namespace Kocp.Appearance
             // Unknown/unadapted items fail CheckSelection instead of silently replacing clothing.
             if (bodyProfile && result.version == 1 && string.IsNullOrEmpty(result.bodyId))
             { result.version = SelectionVersion; result.bodyId = bodyProfile.bodyId; }
+            else if (bodyProfile && result.version == SelectionVersion && bodyProfile.migrateFromBodyIds != null &&
+                Array.IndexOf(bodyProfile.migrateFromBodyIds, result.bodyId) >= 0)
+                result.bodyId = bodyProfile.bodyId;
             CheckSelection(result);
             return result;
         }
@@ -154,6 +235,8 @@ namespace Kocp.Appearance
         {
             var item = pick == null ? null : Find(pick.id);
             if (item == null || item.category != category) throw new ArgumentException("Invalid appearance item or category.");
+            if (!string.IsNullOrEmpty(pick.surface) && (item.surfaces == null || !Array.Exists(item.surfaces, s => s.id == pick.surface)))
+                throw new ArgumentException("Invalid appearance fabric.");
             if (pick.color < 0 || pick.color >= item.materials.Length || pick.footwearColor < 0 ||
                 (item.footwearRegions != 0 && pick.footwearColor >= item.footwearMaterials.Length))
                 throw new ArgumentException("Appearance palette index is invalid.");

@@ -23,7 +23,7 @@ namespace Kocp.Appearance.Editor
         [Serializable] sealed class Report
         {
             public string bodyId = "Prototype03", status = "PASS";
-            public int items, combinations, maximumTriangles, maximumMaterials, triangleBudget = 6000;
+            public int items, combinations, maximumTriangles, maximumMaterials, triangleBudget = 6000, materialBudget = 9;
             public bool sourceAndLegacyUnchanged, sharedMaterialsUnchanged, metricUV = true, bindPosesValidated = true;
         }
 
@@ -55,7 +55,7 @@ namespace Kocp.Appearance.Editor
             var clothes = new Prototype03Clothing(source.sharedMesh, names);
             var details = new AppearanceDetails(source.sharedMesh, names);
             var profile = LoadOrCreate<AppearanceBodyProfile>(Game + "/BodyProfile03.asset");
-            profile.bodyId = "Prototype03"; profile.revision = 1; profile.referenceBody = source.sharedMesh;
+            profile.bodyId = "Prototype03"; profile.revision = 2; profile.referenceBody = source.sharedMesh;
             profile.boneNames = names; profile.regionNames = Enum.GetNames(typeof(SurfaceRegion)); EditorUtility.SetDirty(profile);
             var catalog = LoadOrCreate<AppearanceCatalog>(CatalogPath);
             var legacy = AppearanceCatalogDefaults.Create();
@@ -88,6 +88,9 @@ namespace Kocp.Appearance.Editor
                     mesh.vertices = vertices; mesh.RecalculateNormals();
                     item.mesh = Save(clothes.Merge(item.id + "03", mesh)); Object.DestroyImmediate(mesh);
                 }
+                Material Shared(string id) => AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/PixelMaterials/Materials/Character/M_" + id + ".mat");
+                if (item.mesh) item.detailMaterials = new[] { Shared("Webbing_Black"), Shared("Rubber_HardBlack") };
+                if (item.footwearMesh) item.footwearDetailMaterials = new[] { Shared("Rubber_HardBlack") };
                 return item;
             }).ToArray();
             catalog.defaults = catalog.MigrateSelection(legacy.defaults);
@@ -107,8 +110,11 @@ namespace Kocp.Appearance.Editor
                 try { report.combinations++; report.maximumTriangles = Math.Max(report.maximumTriangles, entry.Mesh.triangles.Length / 3); report.maximumMaterials = Math.Max(report.maximumMaterials, entry.Materials.Length); }
                 finally { AppearanceMeshCache.Release(entry); }
             }
-            if (report.maximumTriangles > report.triangleBudget || report.maximumMaterials > 7) throw new InvalidOperationException("Prototype03 outfit budget exceeded.");
-            CreateActor(original, catalog); CreateScene(); AssetDatabase.SaveAssets();
+            if (report.maximumTriangles > report.triangleBudget || report.maximumMaterials > report.materialBudget) throw new InvalidOperationException("Prototype03 outfit budget exceeded.");
+            CreateActor(original, catalog);
+            // Legacy gameplay assets can still be rebuilt without downgrading the current wardrobe scene.
+            if (!AssetDatabase.LoadAssetAtPath<AppearanceCatalog>(Body05AppearanceBuilder.CatalogPath)) CreateScene();
+            AssetDatabase.SaveAssets();
             Capture(catalog);
             report.sourceAndLegacyUnchanged = before == Hash(protectedRoots);
             report.sharedMaterialsUnchanged = materialsBefore == Hash(new[] { "Assets/Art/PixelMaterials/Materials" });
@@ -159,7 +165,7 @@ namespace Kocp.Appearance.Editor
         sealed class Ground : IGroundProbe
         { public bool Sample(Vector3 p, Vector3 up, float above, float below, out GroundContact contact) { contact = new GroundContact(new Vector3(p.x, 0, p.z), Vector3.up); return true; } }
 
-        static void Capture(AppearanceCatalog catalog)
+        public static void Capture(AppearanceCatalog catalog)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); GroundAndLight();
             bool previousAsync = ShaderUtil.allowAsyncCompilation; ShaderUtil.allowAsyncCompilation = false;
@@ -205,7 +211,7 @@ namespace Kocp.Appearance.Editor
 
         static T LoadOrCreate<T>(string path) where T : ScriptableObject
         { var asset = AssetDatabase.LoadAssetAtPath<T>(path); if (!asset) { asset = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(asset, path); } return asset; }
-        static Mesh Save(Mesh mesh)
+        public static Mesh Save(Mesh mesh)
         {
             string path = Art + "/Meshes/" + mesh.name + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);

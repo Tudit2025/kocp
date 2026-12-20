@@ -36,28 +36,23 @@ namespace Kocp.PlayerVisualHints.Throwables
                 aim.Direction.sqrMagnitude > .000001f)
             {
                 float radius = FallbackRadius, lifetime = FallbackLifetime;
+                Vector3 gravity = Physics.gravity;
                 int flightMask = ~0, releaseMask = ~0;
                 bool valid = true;
-                if (Launcher.Spawner is RigidbodyThrowableSpawner spawner)
+                if (Launcher.Spawner is IThrowableLaunchSource launchSource)
                 {
-                    valid = spawner.isActiveAndEnabled && spawner.Prefab;
-                    var shell = valid ? spawner.Prefab.GetComponent<SphereCollider>() : null;
-                    valid &= shell && shell.enabled && !shell.isTrigger && shell.center.sqrMagnitude <= .000001f && spawner.Prefab.enabled;
+                    valid = launchSource.TryGetLaunchParameters(out var parameters);
                     if (valid)
                     {
-                        Vector3 scale = spawner.Prefab.transform.localScale;
-                        radius = shell.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
-                        lifetime = spawner.Prefab.FuseSeconds;
-                        releaseMask = spawner.ObstructionMask;
-                        int layer = spawner.Prefab.gameObject.layer;
-                        for (int i = 0; i < 32; i++) if (Physics.GetIgnoreLayerCollision(layer, i)) flightMask &= ~(1 << i);
+                        radius = parameters.Radius; lifetime = parameters.Lifetime; gravity = parameters.Gravity;
+                        flightMask = parameters.CollisionMask; releaseMask = parameters.ReleaseMask;
                     }
                 }
                 if (valid)
                 {
                     var anchor = actor.position; anchor.y = aim.Origin.y;
                     var launch = new PlayerThrowPreviewState(aim.Origin,
-                        Launcher.Definition.LaunchVelocity(aim.Direction, aim.InheritedVelocity), Physics.gravity,
+                        Launcher.PreviewVelocity(aim.Origin, aim.Direction, aim.InheritedVelocity), gravity,
                         radius, lifetime, anchor, flightMask, releaseMask);
                     if (launch.IsValid) preview = launch;
                 }

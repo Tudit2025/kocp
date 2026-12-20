@@ -26,6 +26,11 @@ Shader "KOCP/Visual Themes/Fractured Glass"
         _TintStrength("Tint strength", Range(0,1)) = 0.24
         _Motion("Facet motion", Range(0,1)) = 0.28
         _Speed("Motion speed", Range(0,2)) = 0.4
+        _PatternFlow("Shard volume flow (world units/sec)", Vector) = (0,0,0,0)
+        _PulseStrength("Crack light pulse", Range(0,1)) = 0
+        _PulseSpeed("Crack pulse speed", Range(0,4)) = 1
+        _PhaseOffset("Animation phase offset (seconds)", Float) = 0
+        [HideInInspector] _WorldPeriod("Periodic map width/depth", Vector) = (0,0,0,0)
         [Toggle(_DEPTH_GUARD)] _DepthGuard("Reject foreground refraction (needs depth texture)", Float) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Face culling", Float) = 2
     }
@@ -71,6 +76,9 @@ Shader "KOCP/Visual Themes/Fractured Glass"
                 half _Motion, _Speed, _DepthGuard, _Cull;
                 half _TintStrength;
                 half _BoundaryWidth, _BoundaryStrength;
+                float4 _PatternFlow, _WorldPeriod;
+                float _PhaseOffset;
+                half _PulseStrength, _PulseSpeed;
             CBUFFER_END
             struct Attributes
             {
@@ -110,6 +118,7 @@ Shader "KOCP/Visual Themes/Fractured Glass"
                 normal *= IS_FRONT_VFACE(facing, 1, -1);
                 half3 facetNormal;
                 half seed;
+                float effectTime = _Time.y + _PhaseOffset;
                 float edgeDistance, crackWidth, boundaryWidth, bevelInner, bevelOuter, aa;
                 #if defined(_MESH_UV)
                 half4 shard = SAMPLE_TEXTURE2D(_ShardMap, sampler_ShardMap, input.uv);
@@ -117,7 +126,7 @@ Shader "KOCP/Visual Themes/Fractured Glass"
                 half3 bitangent = normalize(cross(normal, tangent)) * input.tangentWS.w;
                 seed = shard.b;
                 half phase = seed * 6.283185;
-                half drift = sin(_Time.y * _Speed + phase) * _Motion * .16;
+                half drift = sin(effectTime * _Speed + phase) * _Motion * .16;
                 half2 slope = (shard.rg * 2 - 1) * _FacetTilt;
                 slope += half2(drift, drift * .53);
                 facetNormal = normalize(normal + tangent * slope.x + bitangent * slope.y);
@@ -131,10 +140,16 @@ Shader "KOCP/Visual Themes/Fractured Glass"
                 float shardSize = max(.05, _ShardSize);
                 // The periodic volume contains four cells along each axis. Do not frac
                 // coordinates here: the repeat sampler must see continuous derivatives.
-                float3 worldUVW = (GetAbsolutePositionWS(input.positionWS) - _WorldOrigin.xyz) / (4 * shardSize);
+                float3 patternPosition = GetAbsolutePositionWS(input.positionWS) - _WorldOrigin.xyz;
+                float3 frequency = 1 / (4 * shardSize);
+                // Whole volume repeats across each map axis keep the animation identical
+                // on both sides of a wrap, including translated presentation images.
+                if (_WorldPeriod.x > 0) frequency.x = max(1, round(_WorldPeriod.x * frequency.x)) / _WorldPeriod.x;
+                if (_WorldPeriod.y > 0) frequency.z = max(1, round(_WorldPeriod.y * frequency.z)) / _WorldPeriod.y;
+                float3 worldUVW = (patternPosition + _PatternFlow.xyz * effectTime) * frequency;
                 half4 shard = SAMPLE_TEXTURE3D(_WorldShardMap, sampler_WorldShardMap, worldUVW);
                 seed = frac(dot(shard.rgb, half3(13.37, 7.19, 3.11)));
-                half drift = sin(_Time.y * _Speed + seed * 6.283185) * _Motion * .16;
+                half drift = sin(effectTime * _Speed + seed * 6.283185) * _Motion * .16;
                 half3 grain = shard.rgb * 2 - 1;
                 grain += half3(drift, drift * .53, -drift * .37);
                 // World-space perturbation is independent of UVs and mesh tangents,
@@ -185,6 +200,8 @@ Shader "KOCP/Visual Themes/Fractured Glass"
                 half boundary = (1 - smoothstep(boundaryWidth, boundaryWidth + aa, edgeDistance))
                     * step(.00001, boundaryWidth);
                 color = lerp(color, _BoundaryColor.rgb, boundary * _BoundaryStrength * _BoundaryColor.a);
+                half pulse = .5 + .5 * sin(effectTime * _PulseSpeed + seed * 6.283185);
+                color += _BoundaryColor.rgb * boundary * _PulseStrength * pulse;
                 return half4(color, 1);
             }
             ENDHLSL

@@ -123,7 +123,7 @@ namespace Kocp.PlayerVisualHints.Tests
         {
             var source = new Source(); var system = System(source);
             var health = system.gameObject.AddComponent<PlayerHealthHint>(); system.Register(health); system.Tick();
-            Assert.That(health.DisplayText, Is.EqualTo("生命 80   头甲 5   躯干甲 20"));
+            Assert.That(health.DisplayText, Is.EqualTo("生命 80/100   护甲 5/20"));
             source.State = new PlayerVisualState(Vector3.zero, true, new PlayerVitals(0, 100)); system.Tick();
             Assert.That(health.Vitals.HasValue, Is.True); Assert.That(health.Vitals.Value.HealthFraction, Is.Zero);
             source.State = new PlayerVisualState(Vector3.zero); system.Tick();
@@ -134,9 +134,19 @@ namespace Kocp.PlayerVisualHints.Tests
         public void InvalidVitalsAreBoundedAtPresentationBoundary()
         {
             var value = new PlayerVitals(200, 100, -1, float.PositiveInfinity);
-            Assert.That(value.HealthFraction, Is.EqualTo(1)); Assert.That(value.HeadArmor, Is.Zero); Assert.That(value.TorsoArmor, Is.Zero);
+            Assert.That(value.HealthFraction, Is.EqualTo(1)); Assert.That(value.Armor, Is.Zero); Assert.That(value.MaximumArmor, Is.Zero);
             value = new PlayerVitals(float.NaN, float.NaN);
             Assert.That(value.Health, Is.Zero); Assert.That(value.HealthFraction, Is.Zero);
+        }
+
+        [Test]
+        public void DeferredDamageIsVisibleWithoutSubtractingItFromActualHealth()
+        {
+            var source = new Source { State = new PlayerVisualState(Vector3.zero, true, new PlayerVitals(100, 100, 50, 90, 20, 120)) };
+            var system = System(source); var hint = system.gameObject.AddComponent<PlayerHealthHint>(); system.Register(hint); system.Tick();
+            Assert.That(hint.Vitals.Value.HealthFraction, Is.EqualTo(1)); Assert.That(hint.Vitals.Value.HasLethalDebt, Is.True);
+            Assert.That(hint.DisplayText, Does.Contain("临时甲 20")); Assert.That(hint.DisplayText, Does.Contain("待扣伤害 120"));
+            Assert.That(hint.DisplayText, Does.Contain("需要治疗"));
         }
 
         [Test]
@@ -152,18 +162,35 @@ namespace Kocp.PlayerVisualHints.Tests
         }
 
         [Test]
+        public void VitalsUseCurrentLifeLimitsUntilAnExplicitReset()
+        {
+            var actor = Create("Player");
+            var combatant = actor.AddComponent<DamageableTarget>();
+            combatant.HealthConfiguration.TemporaryArmorLimit = 30;
+            combatant.ResetTarget();
+            var source = Create("Source").AddComponent<CombatPlayerVisualSource>();
+            source.Actor = actor.transform; source.Combatant = combatant;
+            combatant.HealthConfiguration.TemporaryArmorLimit = 60;
+            Assert.That(source.TryGetVisualState(out var before), Is.True);
+            Assert.That(before.Vitals.Value.MaximumTemporaryArmor, Is.EqualTo(30));
+            combatant.ResetTarget();
+            Assert.That(source.TryGetVisualState(out var after), Is.True);
+            Assert.That(after.Vitals.Value.MaximumTemporaryArmor, Is.EqualTo(60));
+        }
+
+        [Test]
         public void WeaponAdapterObservesDamageArmorDeathAndResetWithoutChangingGameplay()
         {
             var actor = Create("Player"); var combatant = actor.AddComponent<DamageableTarget>();
-            combatant.MaximumHealth = 100; combatant.MaximumTorsoArmor = 20;  combatant.ResetTarget();
+            combatant.MaximumHealth = 100; combatant.MaximumArmor = 20;  combatant.ResetTarget();
             var system = System(null); var source = system.gameObject.AddComponent<CombatPlayerVisualSource>();
             source.Actor = actor.transform; source.Combatant = combatant; system.Bind(source);
             var health = system.gameObject.AddComponent<PlayerHealthHint>(); system.Register(health);
             combatant.ApplyHit(HitZone.UpperChest, 50, 0); system.Tick();
-            Assert.That(health.Vitals.Value.Health, Is.EqualTo(70)); Assert.That(health.Vitals.Value.TorsoArmor, Is.Zero);
+            Assert.That(health.Vitals.Value.Health, Is.EqualTo(70)); Assert.That(health.Vitals.Value.Armor, Is.Zero);
             combatant.ApplyDamage(1000); system.Tick(); Assert.That(health.Vitals.Value.Health, Is.Zero);
             combatant.ResetTarget(); system.Tick(); Assert.That(health.Vitals.Value.Health, Is.EqualTo(100));
-            Assert.That(health.Vitals.Value.TorsoArmor, Is.EqualTo(20)); Assert.That(combatant.HitCount, Is.Zero);
+            Assert.That(health.Vitals.Value.Armor, Is.EqualTo(20)); Assert.That(combatant.HitCount, Is.Zero);
             combatant.enabled = false; system.Tick(); Assert.That(health.Vitals.HasValue, Is.False);
             Assert.That(system.CurrentState.HasValue, Is.True, "The ring can exist without vitals");
             actor.SetActive(false); system.Tick(); Assert.That(system.CurrentState.HasValue, Is.False);

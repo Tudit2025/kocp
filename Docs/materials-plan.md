@@ -1,42 +1,35 @@
-# 项目材质及必要变体清单
+# Shared material standard
 
-## 场景材质
+`Tools/PixelMaterials/materials.json` defines the 73 legacy palette IDs and world surface recipes. Character surfaces now use `Tools/CharacterSurfaces/surfaces.json` and the [character pixel surface contract](character-pixel-surfaces.md). Use the shared Scene, Character and Props material groups under `Assets/Art/PixelMaterials/Materials`. Do not create private copies for individual map props, weapons or clothing.
 
-| 材质 | 拟定变体 |
+## Surface contract
+
+| Property | Required value |
 | --- | --- |
-| 草地 | 普通草地绿、林缘深绿、修剪草坪浅绿 |
-| 泥土与砂砾 | 棕色泥土、灰褐砂砾、浅色沙地 |
-| 沥青 | 深灰路面、浅灰路面 |
-| 混凝土 | 浅灰混凝土、深灰混凝土 |
-| 砖石建筑 | 红砖、浅色墙砖、深色屋瓦 |
-| 木材 | 浅色原木、深色木材、涂漆木材 |
-| 树皮 | 棕色树皮、灰褐树皮 |
-| 树叶与灌木 | 草绿、深绿、黄绿 |
-| 天然石与雕像 | 灰色粗石、浅色雕像石 |
-| 球场涂层 | 砖红、柔和绿、柔和蓝、白色标线 |
+| World units | 1 Unity unit = 1 metre |
+| Texture period | 3.2 metres |
+| Albedo | 32 x 32, 10 pixels/metre, sRGB |
+| Normal | 64 x 64, 20 pixels/metre, linear Normal Map |
+| UV0 | One UV unit per metre along the surface |
+| Material tiling | 0.3125 on both axes |
+| Import | Point, Repeat, mipmaps enabled, anisotropy disabled, uncompressed |
 
-## 角色与服装材质
+Use `PixelMaterialMetricUV` for static geometry. Recompute metric UVs after changing baked dimensions. The static UV replacement menu must not process skinned characters; their UVs are authored in rest space with valid skinning. Surface density is measured at the highest detail mip and does not imply seamless plaid across every curved seam.
 
-| 材质 | 拟定变体 |
-| --- | --- |
-| 皮肤 | 浅肤色、中等肤色、深肤色；沿用现有材质，纯色无光照着色 |
-| 毛发 | 黑色、棕色、灰色 |
-| 皮革 | 黑色皮革、棕色皮革 |
-| 棉布与格子布 | 纯色棉布（米白、灰、深蓝）、格子布（红黑、蓝白） |
-| 牛仔布 | 深蓝、浅蓝、黑色 |
-| 运动面料 | 纯色（黑、灰、深蓝）、对比色拼接、侧边条纹 |
-| 战术尼龙 | 军绿、沙色、深灰 |
-| 织带 | 军绿、沙色、黑色 |
-| 橡胶 | 黑色硬橡胶、深灰软橡胶 |
+Natural materials use the archived Poly Haven source set documented in `Tools/PixelMaterials/sources.json`. Downsample albedo in linear space before palette mapping. Resize OpenGL normal data separately and renormalize; do not derive normal maps from albedo brightness. Procedural cloth, stripes, webbing and other patterns use deterministic rules and independent height functions.
 
-角色描边为独立的可选屏幕效果：全项目共用一个淡红效果材质，宽度默认 2 px，不新增服装表面变体或贴图。皮肤与描边的例外规则详见 `Tools/PixelMaterials/README.md`。
+## Explicit exceptions
 
-## 武器装备与设施材质
+Map props use the shared [map visual profile](map-visual-quality.md) under `Assets/Art/MapSurfaces`. It retains palette IDs and metric UVs while using archived 1K source surfaces, material-specific texture periods, filtered normals and procedural reflectance variation. This supersedes the pixel density rule for MapProps only; the original library remains unchanged.
 
-| 材质 | 拟定变体 |
-| --- | --- |
-| 喷漆金属 | 深灰、军绿、沙色、设施彩漆（红、黄、蓝）、支援箱等级色（数量及配色待定） |
-| 裸露金属 | 深色枪械钢、银灰金属、黄铜、雕像青铜 |
-| 硬塑料 | 黑色、军绿、米白、消耗品识别色（按物品清单确定） |
-| 玻璃 | 无色透明、浅蓝灰着色 |
-| 发光表面 | 绿色自发光（荧光棒、设备灯）、暖白自发光（场景灯） |
+Authored ground may use the shared [layered ground system](ground-surface-system.md): existing pixel albedo plus 512 x 512 trilinear, mipmapped normals, RNM detail, macro variation and an authored soil/dryness mask. Its assets live under `Assets/Art/GroundSurfaces`; the original pixel library stays generator-owned and unchanged. The ground builder also binds the same variation mask to the existing dynamic grass material.
+
+Characters use the shared [pixel surface system](character-pixel-surfaces.md): neutral fabric patterns, independent normals and response masks, separate diffuse palette, and quantized lighting. It supersedes the baked-color clothing and flat-skin rules. Existing material GUIDs and palette IDs are retained; textures are shared by profile and density is 64/128 pixels per metre. Body05 uses a neutral anatomical pixel atlas. Emissive surfaces use `KOCP/Pixel Emissive`; visible emission does not supply scene lighting.
+
+`Effects/M_CharacterOutline.mat` is one shared screen effect, default pale red and 2 pixels wide. It is not a clothing surface or a per-character material. Dynamic grass may use a deformation material under `Assets/Game/Vegetation`, retaining the original textures and surface parameters. Particle and fractured-glass materials belong to their explicitly separate rendering systems.
+
+## Maintenance
+
+Update the shared recipe, regenerate only the affected group, preserve GUIDs and verify dimensions, importer settings, references and material parameters. Generation can overwrite hand edits to generated settings; retain intentional custom assets outside generator-owned output. Supply-crate tier colors remain a design decision. Consumable identification colors are recorded in [consumables](consumables.md); bands use property blocks on shared Props materials, without private variants.
+
+See [material tools](../Tools/PixelMaterials/README.md) for commands and [asset maintenance](asset-maintenance.md) for disposable captures.

@@ -71,15 +71,43 @@ namespace Kocp.Weapons.Editor
         }
         static void Galil(WeaponGeometry g)
         {
-            g.Part("Receiver",206,103,()=>{g.Poly(.037f,151,90,162,84,263,85,277,92,275,114,252,122,218,119,210,126,181,121,153,116);g.Box(205,86,91,4,.039f);foreach(int x in new[]{166,193,241,261})g.Screw(x,105,.038f);});
-            g.Part("Stock",151,104,()=>{g.Box(30,123,6,49,.026f);g.Rod(34,100,149,99,.005f);g.Rod(34,145,148,106,.005f);g.Box(149,105,8,23,.034f);g.Pin(149,104,.005f,.038f);});
-            g.Part("Grip",169,125,()=>{g.Poly(.030f,154,119,178,122,181,133,171,164,154,161,158,139);g.GripRibs(170,135,163,157,.030f);});
-            g.Part("Trigger",203,122,()=>g.Guard(179,120,38,22));
-            g.Part("Magazine",239,120,()=>{g.Poly(.026f,219,119,255,116,264,178,231,185);for(int i=0;i<3;i++)g.Beam(227+i*10,128,235+i*10,176,2,.027f);g.Beam(231,181,263,175,4,.030f);});
-            g.Part("Handguard",311,102,()=>{g.Poly(.042f,279,90,344,89,350,104,341,114,280,111);for(int i=0;i<8;i++)g.Box(285+i*8,103,2,18,.043f);});
-            g.Part("Barrel",414,99,()=>{g.Rod(344,99,465,99,.010f);g.Muzzle(462,482,99,.012f);g.Rod(267,86,378,86,.007f);g.Beam(369,87,381,98,5,.021f);});
-            g.Part("Sights",266,86,()=>{g.Sight(266,86,75,.022f,true);g.Sight(379,96,74,.022f);});
-            g.Part("Bolt",234,92,()=>{g.Box(237,94,39,6,.039f);g.Pin(252,92,.004f,.058f);g.Dark(()=>g.Rod(252,91,252,82,.004f,.025f));});
+            // User reference ab8c6e73: classic ARM, extended stock, folded bipod and carry handle.
+            g.Part("Receiver",206,103,()=>{g.Poly(.037f,151,97,160,91,166,86,268,85,277,91,275,114,253,117,219,115,213,123,184,123,178,119,153,117);g.Box(216,87,103,4,.039f);foreach(int x in new[]{166,193,241,261})g.Screw(x,105,.038f);g.Beam(181,107,207,112,2,.039f);});
+            g.Part("Stock",151,104,()=>{g.Poly(.025f,27,103,33,103,36,150,32,155,27,153);g.Rod(34,105,143,101,.005f);g.Rod(34,147,92,111,.005f);g.Rod(92,111,143,109,.005f);g.Box(145,108,9,18,.033f);g.Pin(149,107,.006f,.038f);g.Box(117,107,4,7,.019f);});
+            g.Part("Grip",169,125,()=>{g.Poly(.030f,160,120,178,120,178,132,163,167,143,172,148,161);g.GripRibs(168,137,156,163,.030f);});
+            g.Part("Trigger",203,122,()=>g.Guard(179,119,38,15));
+            g.Part("Magazine",239,115,()=>{
+                g.Poly(.027f,220,114,247,115,250,138,255,161,263,184,268,192,244,201,236,188,229,166,224,141);
+                for(int side=-1;side<=1;side+=2)for(int rib=0;rib<3;rib++){
+                    float x=226+rib*8,offset=side*.014f;
+                    g.Beam(x,119,x+4,142,1.7f,.0015f,offset);g.Beam(x+4,142,x+9,165,1.7f,.0015f,offset);g.Beam(x+9,165,x+17,188,1.7f,.0015f,offset);
+                }
+                g.Beam(244,199,267,191,3,.030f);
+            });
+            g.Part("Handguard",311,102,()=>{
+                g.Poly(.048f,278,90,344,90,346,94,346,116,341,119,279,118,276,114,276,94);
+                // Long horizontal reliefs follow the reference's wooden panels on both sides.
+                for(int side=-1;side<=1;side+=2)for(int row=0;row<4;row++)g.Rod(287,96+row*5,335,96+row*5,.0015f,side*.024f,12);
+                foreach(int x in new[]{282,340})foreach(int y in new[]{95,103})g.Screw(x,y,.048f);
+            });
+            g.Part("HandguardBands",276,102,()=>{g.Box(275,103,4,31,.051f);g.Box(347,103,4,29,.051f);});
+            g.Part("Barrel",414,99,()=>{g.Rod(346,99,465,99,.006f);g.Muzzle(461,482,99,.010f);g.Rod(269,87,388,87,.007f);g.Box(389,96,9,21,.025f);g.Rod(382,99,395,99,.010f);});
+            g.Part("Sights",266,86,()=>{g.Sight(166,86,72,.023f,true);g.Sight(389,87,68,.022f);g.Box(392,73,6,5,.018f);});
+            g.Part("Bolt",234,92,()=>{g.Box(237,94,39,6,.039f);g.Pin(265,91,.004f,.058f);g.Dark(()=>g.Rod(265,91,265,80,.004f,.025f));});
+            g.Part("Bipod",389,108,()=>{
+                g.Pin(389,108,.006f,.061f);
+                for(int side=-1;side<=1;side+=2){float depth=side*.029f;
+                    g.Rod(388,111,350,116,.003f,depth);g.Rod(350,116,278,119,.003f,depth);
+                    g.Beam(278,118,270,122,4,.008f,depth);g.Box(270,121,5,9,.012f,depth);
+                    g.Box(386,113,9,5,.009f,depth);g.Box(388,116,4,9,.008f,depth);
+                }
+            });
+            g.Part("CarryHandle",275,93,()=>{
+                // Folded handle follows the underside outline of the supplied catalog photo.
+                g.Pin(275,94,.0045f,.059f);g.Rod(275,96,272,121,.003f,-.032f);
+                g.Rod(272,121,284,123,.003f,-.032f);g.Rod(284,123,300,123,.003f,-.032f);
+                g.Dark(()=>g.Rod(285,123,303,123,.005f,-.032f));
+            });
         }
         static void HK416(WeaponGeometry g)
         {

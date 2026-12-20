@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: HealingArea
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: HEALING SPRAY
+  Id: consumable_healing_area
+  Family: 6
+  Payload: {fileID: 11400000, guid: 9d268daf974d24948bb8ffc6f441d80d, type: 2}
+  HudIcon: {fileID: 2800000, guid: 1c66de3b68a5b0948b40a3994b85c6ad, type: 2}
+  EffectLabel: HEAL ALLIES
+  Motion: 0
+  Radius: 0.06
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0.35
+  BodyPrefab: {fileID: 0}
+  TrailPrefab: {fileID: 0}
+  ExplosionPrefab: {fileID: 2459364153604901553, guid: b7df3819fb125e448bc638344ce4c613, type: 3}
+  EffectScale: 1
+  ShowWarning: 1
+  WarningColor: {r: 0.20784314, g: 0.76862746, b: 0.68235296, a: 1}
+  VisualSource: 

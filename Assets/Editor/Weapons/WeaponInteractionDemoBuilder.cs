@@ -93,9 +93,9 @@ namespace Kocp.Weapons.Editor
             var practice=new List<DamageableTarget>();
             for(int i=0;i<3;i++)
             {
-                var t=Target("PracticeTarget_"+(i+1),new Vector3((i-1)*.9f,0,.35f),400);
-                t.StableId=10+i;t.MaximumHeadArmor=i==0?0:60;t.MaximumTorsoArmor=i==0?0:140;
-                t.HeadArmorGrade=2;t.TorsoArmorGrade=3;t.Validate();PrefabUtility.RecordPrefabInstancePropertyModifications(t);practice.Add(t);
+                var t=Target("PracticeTarget_"+(i+1),new Vector3((i-1)*.9f,0,.35f),100);
+                t.StableId=10+i;t.HealthConfiguration=Kocp.Health.HealthSettings.ForArmor((Kocp.Health.ArmorClass)(i+1));
+                t.Validate();PrefabUtility.RecordPrefabInstancePropertyModifications(t);practice.Add(t);
             }
             var stations=new List<WeaponInteractionShowcase>();
             string[] ids={"300ss","m500","rambo","sscm"};
@@ -111,14 +111,15 @@ namespace Kocp.Weapons.Editor
                 var showcase=actor.AddComponent<WeaponInteractionShowcase>();showcase.Weapons=weapons;showcase.WeaponIndex=weapons.StartingWeapon;
                 showcase.Title=titles[i];showcase.ShotsPerCycle=i==1||i==3?2:4;showcase.DemonstrateInterruption=i==0;
                 showcase.Target=Target("DemoTarget_"+ids[i],new Vector3(xs[i],0,7.8f),1200);
-                showcase.Target.StableId=200+i;showcase.Target.MaximumHeadArmor=100;showcase.Target.MaximumTorsoArmor=250;PrefabUtility.RecordPrefabInstancePropertyModifications(showcase.Target);
+                // These high-health targets demonstrate complete reload cycles, not PvP durability.
+                showcase.Target.StableId=200+i;showcase.Target.MaximumArmor=130;showcase.Target.ArmorGrade=4;PrefabUtility.RecordPrefabInstancePropertyModifications(showcase.Target);
                 weapons.Animation.StateSource=showcase;stations.Add(showcase);
             }
             Place("Park/P_bench_Backrest.prefab",new Vector3(-6.7f,0,-8),Quaternion.identity);
             Place("Park/P_bench_Backrest.prefab",new Vector3(6.7f,0,-8),Quaternion.identity);
             Place("Park/P_broadcast_ModernTwin.prefab",new Vector3(-11,0,9.6f),Quaternion.identity);
             foreach(float x in new[]{-13.3f,13.3f})foreach(float z in new[]{-6.8f,8.6f})Place("Nature/P_tree_SmallRound.prefab",new Vector3(x,-.04f,z),Quaternion.identity);
-            Camera camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();camera.tag="MainCamera";camera.orthographic=true;camera.nearClipPlane=.05f;camera.farClipPlane=100;
+            Camera camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();camera.tag="MainCamera";camera.orthographic=false;camera.nearClipPlane=.05f;camera.farClipPlane=100;
             camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.14f,.19f,.21f);
             var director=new GameObject("Interaction Demo",typeof(WeaponInteractionDemo)).GetComponent<WeaponInteractionDemo>();director.Camera=camera;director.Player=input;director.Stations=stations.ToArray();director.PracticeTargets=practice.ToArray();director.InitialView=0;
             var opponentObject=(GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);PrefabUtility.UnpackPrefabInstance(opponentObject,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
@@ -144,8 +145,8 @@ namespace Kocp.Weapons.Editor
             AssetDatabase.Refresh();AssetDatabase.SaveAssets();
             if(!baseline.SequenceEqual(Hashes("Assets/Art/PixelMaterials")))throw new InvalidOperationException("Shared material library changed");
             File.WriteAllText(Output+"/BuildReport.json",JsonUtility.ToJson(new Report{scene=ScenePath,weapons=catalog.weapons.Length,automaticStations=4,practiceTargets=3,sharedMaterialFiles=baseline.Length},true));
-            File.WriteAllText(Output+"/GunplayCatalog.csv","id,damage,penetration,accuracy,range,pellets,spacing,bloom,recovery,recoil,suppression,unaimedMultiplier\n"+
-                string.Join("\n",catalog.weapons.Select(d=>FormattableString.Invariant($"{d.id},{d.damage},{d.penetration},{d.baseAccuracy},{d.range},{d.pellets},{d.pelletSpacingDegrees},{d.bloomPerShot},{d.bloomRecovery},{d.recoilPerShot},{d.suppressionEfficiency},{d.unaimedAccuracyMultiplier}"))));
+            File.WriteAllText(Output+"/GunplayCatalog.csv","id,damage,penetration,aimedHalfAngleDegrees,range,pellets,spacing,bloomPerShotDegrees,spreadRecoveryRate,recoil,suppression,unaimedHalfAngleDegrees,maxHalfAngleDegrees\n"+
+                string.Join("\n",catalog.weapons.Where(d=>d.slot==WeaponSlot.Primary).Select(d=>FormattableString.Invariant($"{d.id},{d.damage},{d.penetration},{d.aimedHalfAngleDegrees},{d.range},{d.pellets},{d.pelletSpacingDegrees},{d.bloomPerShotDegrees},{d.spreadRecoveryRate},{d.recoilPerShot},{d.suppressionEfficiency},{d.unaimedHalfAngleDegrees},{d.maxHalfAngleDegrees}"))));
             File.WriteAllText(WeaponGameBuilder.Output+"/IntegrationCatalog.csv","id,capacity,reserve,mode,secondsPerShot,pellets,damage\n"+
                 string.Join("\n",catalog.weapons.Select(d=>FormattableString.Invariant($"{d.id},{d.capacity},{d.initialReserve},{d.fireMode},{d.secondsPerShot},{d.pellets},{d.damage}"))));
             AssetDatabase.Refresh();Debug.Log("WEAPON_INTERACTION_DEMO_OK scene="+ScenePath);

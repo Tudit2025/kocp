@@ -15,6 +15,14 @@ namespace Kocp.ProceduralAnimation
         Vector3 restHipsWorld, kneeWorld;
         float settled, elapsed, weight, exitStart, footPitch, rearProgress;
         public KneelingPhase Phase { get; private set; }
+        public void TranslateWorld(Vector3 delta)
+        {
+            if (Phase == KneelingPhase.None) return;
+            anchor = new CharacterFrame(anchor.Position + delta, anchor.Rotation, anchor.Scale);
+            startLeft = startLeft.Translated(delta); startRight = startRight.Translated(delta);
+            restLeft = restLeft.Translated(delta); restRight = restRight.Translated(delta);
+            restHipsWorld += delta; kneeWorld += delta;
+        }
         public KneelingPoseModel(SkeletonMetrics metrics, AnimationSettings settings, IGroundProbe ground)
         { this.metrics = metrics; this.settings = settings; this.ground = ground; }
 

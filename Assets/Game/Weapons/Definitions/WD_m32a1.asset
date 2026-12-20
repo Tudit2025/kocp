@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_m32a1
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: m32a1
+  displayName: M32A1
+  visualPrefab: {fileID: 6560034869806438749, guid: 34e524e85e7c96444a85d5960042c30f, type: 3}
+  animationProfile: {fileID: 11400000, guid: de5d9f0650a82034b88059d00f0b7c4a, type: 2}
+  fireMode: 0
+  slot: 2
+  delivery: 2
+  burstCount: 3
+  burstRecovery: 0.24
+  hudIcon: {fileID: 2800000, guid: fae60d40caa162b45a38887be2824b3d, type: 3}
+  projectileSpeed: 22
+  blastRadius: 3
+  projectileProfile: {fileID: 11400000, guid: d91a39feed7ecff45a10c13dfbee3f52, type: 2}
+  projectileLaunch:
+    Trigger: 2
+    FuseSeconds: 2.5
+    MaximumLifetime: 8
+    ArmingSeconds: 0
+  capacity: 6
+  initialReserve: 18
+  pellets: 1
+  secondsPerShot: 0.72
+  damage: 32
+  range: 95
+  manualCycle: 0
+  cycleSeconds: 0.52
+  gunplayVersion: 6
+  penetration: 4
+  aimedHalfAngleDegrees: 0.88
+  unaimedHalfAngleDegrees: 3.52
+  maxHalfAngleDegrees: 6.16
+  bloomPerShotDegrees: 0.53877551
+  spreadRecoveryRate: 6.7346939
+  rotationAccuracyMaxLoss: 0.21666667
+  recoilPerShot: 0.1
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  impactImpulsePerDamage: 1.1
+  shotAudio: {fileID: 11400000, guid: 4beef7aaa51349b4a8d899830b9f29c6, type: 2}
+  shotPitch: 1
+  shotGainDb: 0

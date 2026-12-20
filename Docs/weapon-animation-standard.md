@@ -1,80 +1,53 @@
-# 武器射击与换弹的程序化动画执行标准
+# Weapon animation contract
 
-统一采用 **武器标记点 + 姿态配置 + 动作事件** 三部分。程序化动画读取这些数据，弹药和射击判定由武器逻辑负责。
+Weapon animation consumes semantic markers, shared profiles and action events. Weapon logic owns ammunition and fire permission; the animation pipeline owns pose output.
 
-## 1. 坐标与标记约定
+## Coordinates and hand roles
 
-武器 Prefab 使用以下坐标约定：
+Weapon roots use metres, identity scale, +Z forward and +Y up. Every marker has position and rotation. Grips target the wrist, with +Z toward the fingers and +Y as the palm normal; the rig adapter converts world targets to bone axes.
 
-- 单位为米。
-- 根节点缩放为 `1, 1, 1`。
-- `+Z` 向前，`+Y` 向上。
-- 所有标记都提供位置和旋转。
-- 活动零件上的标记跟随对应零件。
+`WeaponHandRoles` defines anatomical right trigger hand, left support hand and right shoulder. Anatomical +X is right. Prototype03's historical Left rig slots lie on anatomical right; `ToRigSide` resolves bind-pose shoulder positions. Do not swap bones, weights or serialized names to compensate. Inspect both front and back views independently of slot names.
 
-## 2. 武器需要提供的标记与引用
+## Required data
 
-| 数据或标记 | 要求 | 用途 |
-| --- | --- | --- |
-| `AimFrame` 瞄准基准 | 必需 | 位置定义瞄准基点，局部 `+Z` 定义瞄准基线。 |
-| `Muzzle` 枪口 | 必需 | 定义射线或弹丸起点、枪口效果位置与方向；与瞄准基准分开。 |
-| `PrimaryGrip` 强手握点 | 必需 | 定义主控手的腕部目标位置与旋转。 |
-| `SupportGrip` 弱手握点 | 双手武器必需 | 定义支撑手的腕部目标；换弹时允许解除。 |
-| `StockContact` 枪托接触点 | 肩射武器建议 | 用于靠肩定位及限制武器与身体的距离。 |
-| `MagazineSocket` 弹匣安装位 | 弹匣式武器必需 | 定义弹匣装入后的完整姿态，以及拔出方向和距离。 |
-| `MagazineGrip` 弹匣握点 | 弹匣式武器必需 | 定义取出、持有和装入弹匣时的手腕目标，挂在弹匣物体上。 |
-| `ActionHandles` 操作点 | 按武器需要 | 拉柄、释放按钮等操作目标，包含接近姿态、操作方向和行程。 |
-| 活动零件引用 | 按武器需要 | 弹匣、枪机等独立对象及其运动轴、运动范围。 |
-
-**握点统一以手腕为定位目标**，不能直接放在枪柄几何中心。强手、弱手是动作角色，由角色的惯用手配置映射到左右手。左右手的轴向差异由骨架适配层校准。
-
-握持旋转统一采用 `+Z` 从手腕指向手指、`+Y` 为掌面法线的坐标框架。目标使用世界旋转，由骨架输出层转换为手骨参考轴；不能直接叠乘 T 姿势手骨旋转。腕部弯折需限制，旋前/旋后由前臂参与分担。
-
-## 3. 必要的动作配置
-
-| 配置 | 最少内容 |
+| Marker/data | Purpose |
 | --- | --- |
-| `WeaponPoseProfile` | 低姿、瞄准、奔跑携枪、换弹四种持枪姿态；双手握持权重、肘部方向、过渡时间。 |
-| `RecoilProfile` | 武器局部空间的位移与旋转冲量、恢复速度、连射累计上限、传递到肩胸的比例。 |
-| `ReloadProfile` | 换弹阶段、各阶段时长、执行哪只手、手部路径、握点释放权重、武器倾转姿态及事件时刻。 |
+| AimFrame | Aiming reference and local +Z baseline |
+| Muzzle | Shot/effect origin and direction |
+| PrimaryGrip / SupportGrip | Trigger/support wrist targets; support required for two-handed weapons |
+| StockContact | Shoulder placement for stocked weapons |
+| MagazineSocket / MagazineGrip | Installed magazine pose, extraction and hand carry |
+| LoadingPort / FeedTray | Tube/belt loading targets |
+| ActionHandles / movingParts | Stage targets, axes, travel and rotation |
 
-## 4. 换弹流程
+`WeaponAssetProfile` stores Aim/Sprint/Reload poses, hand weights, elbow hints, transitions, recoil and reload stages. No LowReady asset pose is required: `AnimationSettings.ReadyPitch` controls the default 45-degree shoulder-ready lowering. Aiming or firing intent raises the gun; sprinting, reloading and throwing use their own ownership.
 
-视觉后坐力由角色 `AnimationSettings.VisualRecoilMultiplier` 统一缩放，当前为 **1.5**。
-位移、角度、累计上限和肩胸响应在 `RecoilModel` 同时缩放一次；各枪配置保持基础值，避免在武器和躯干层重复乘倍率。
+Grips and StockContact are solved at original weapon scale (`MatchCharacterSize=false`). Move the whole weapon into arm reach; do not clamp wrist targets to hide an unreachable grip. The current stocked-weapon torso yaw is 30 degrees; stockless pistols use zero. Revalidate when replacing the rig or handedness.
 
-整体手型使用独立于握点旋转的 `0..1` 握曲量。`WeaponAssetProfile.primaryHandCurl` / `supportHandCurl`
-分别控制强弱手（默认 0.85 / 0.55），`ReloadStageSetting.handCurl` 控制阶段操作手（默认 0.7）。
-握点仍表示手腕位置，握曲不会移动握点或改变手臂长度。互动由 `InteractionRequest.Curl` 覆盖相应手型。
-所有权确定后统一平滑一次，再由同一个姿态输出器写入 `GripCurl_L` / `GripCurl_R` 渐进形变通道。
-Prototype03 提供整体手指弯曲与拇指内收，不提供逐指控制；新武器应结合握把粗细调校两手握曲量。
+The stock pocket sits in front of the anatomical right shoulder joint. Stocked reload tilts pivot about that same pocket; the profile's chest-relative reload offset must not move the butt across the chest. Standalone and equipped poses share the arm reach constraint. During reload this constraint follows the active weapon marker, including extraction travel and action handles; a body-space pouch target does not constrain weapon placement.
 
-1. 进入换弹姿态。
-2. 弱手脱离握点。
-3. 取出旧弹匣。
-4. 取得新弹匣。
-5. 插入新弹匣。
-6. 执行必要的机构操作。
-7. 回握。
-8. 恢复持枪。
+MagazineGrip is a wrist frame, not the magazine centre. The current rig's palm centre lies 65 mm along the canonical hand +Z axis. Magazine grips place that palm against the left face, with the palm normal into the magazine. Fingers point up for bottom-fed magazines and down for top-fed magazines; the repeating crossbow rolls its top magazine towards the support hand during reload. Both weapon generators use `WeaponLibraryBuilder.ConfigureMagazineGrip`; `WeaponGripCalibration.CalibrateBatch` updates only existing magazine wrist markers, preserving prefab identities.
 
-每种武器可以省略阶段，也可以分别配置“普通换弹”和“空仓换弹”。
+## Pose and event order
 
-## 5. 执行与职责规则
+Prepare body rotation, solve head/arms, apply the external weapon pose modifier and interaction overrides, then perform one IK/bone write. `SetWeapon` updates bindings without resetting gait. `TransformPoseWriter` remains the animation writer; ragdoll takes explicit ownership.
 
-- **新弹匣的来源点属于角色装备系统**，例如胸挂或腰包，由角色提供，武器不能写死。
-- 弹匣在“武器安装位、手部携带、脱离角色”之间切换时，明确物体归属并保持世界姿态连续。
-- 实际开火通过 `ShotFired` 驱动后坐力；补弹确认和恢复开火权限由武器逻辑处理，事件必须避免重复执行。
-- 每个换弹阶段声明是否可中断；中断后按当前弹匣、弹药和握持状态恢复，避免重置造成重复补弹或物体瞬移。
+Accepted shots submit one RecoilImpulse to the shared RecoilModel. `VisualRecoilMultiplier` scales displacement, rotation, limits and shoulder response once. Accuracy/cursor recoil remains in weapon gameplay. `primaryHandCurl`, `supportHandCurl` and stage `handCurl` control progressive GripCurl blend shapes independently of grip transforms; smooth once after resolving ownership.
 
-## 6. 当前项目的实现与验收
+## Reload transactions
 
-上述三组配置统一序列化于 `WeaponAssetProfile`，标记和活动件由 `WeaponAssetBinding` 引用。`WeaponPoseDriver` 消费抵肩、奔跑、换弹姿态、肘方向、阶段手角色、路径、权重和机构行程。当前战术控制器的默认准备姿态为抵肩，未使用的 `LowReady` 配置已移除。手动循环读取 `CycleAction` 阶段的手角色和目标，不按武器 ID 特判。`WeaponReloadSession` 消费事件并保证每阶段至多提交一次；每个角色的 `WeaponState` 持有弹药，`GameWeaponController` 负责开火权限及切枪装配。
+Stages declare duration, hand role, target, path, weights, weapon tilt, event time and interruptibility. Character equipment supplies AmmunitionSource and AmmunitionCarry. Preserve world pose while reparenting a magazine. `WeaponReloadSession` commits each stage event at most once, including low-frame-rate crossings.
 
-`IWeaponPoseModifier` 明确外部武器所有权，接入后跳过内置武器求解。控制器先调用 `PrepareBody` 准备持枪转体，再求解头颈和手臂，调用 `ModifyPose` 生成武器目标，最后应用互动手覆盖并执行一次 IK/骨骼输出。更换武器使用 `SetWeapon` 更新握点，不重置步态。米制武器设置 `WeaponRig.MatchCharacterSize=false`，保留原始尺寸。
+AmmunitionSource is authored in the character's rest frame on the anatomical support side (negative X). The pose driver resolves legacy side placement and transforms this reference through the current torso pose, so crouching and leaning do not leave the pouch target in its standing position. AmmunitionCarry remains a visual parent; it does not own rounds.
 
-接受射击后只向动画核心提交一次 `RecoilImpulse`，武器位移/旋转和肩胸反应共用 `RecoilModel`；枪械层读取结果，不保留另一份视觉后坐力状态。`WeaponState.RecoilOffset` 用于命中判定和准星，职责与视觉后坐力分开。受击方向经 `TargetHit.Direction` 传给 `ProceduralAnimator.Hit`，不新增骨骼写入者。
+Magazine reloads detach/request/insert and optionally cycle. Tube reloads repeat shell request/insertion. Belt reloads open/request/seat/close. Cylinder, Launcher and Crossbow profiles add OpenAction, CloseAction, LoadCylinder or LoadRound through the same session. Manual cycling reads CycleAction hand/target data, not a hard-coded weapon ID.
 
-当前为右手强手适配。CROSS 操作枪机使用强手，其余已配置阶段使用支撑手；M500 泵柄操作点与支撑腕一致。更换骨架或主手必须重新校准。站立、步行和半跪均通过 `StockContact` 抵肩；奔跑携枪和换弹阶段允许离肩，上身转角与整体武器可达性调整共同保证固定握点可达。
+Interruptible stages stop immediately; noninterruptible commits complete once before safe recovery. Never undo committed rounds or restore ammunition on switch/disable. Visual completion does not commit ammunition. Disable releases pose ownership and restores moving-part hierarchy while preserving gameplay state.
 
-交付需检查低姿、瞄准、奔跑、蹲姿和完整空仓换弹，不只检查静止瞄准。实际手腕与动作目标误差上限为 4 cm。普通/空仓换弹、逐发装填、事件去重、弹匣/供弹盖中断恢复均由运行测试覆盖。入口、接口、重建和验收细则见[武器进入游戏规范](weapon-game-integration-standard.md)。
+## Back carry and acceptance
+
+`WeaponBackCarry` renders the primary and heavy selections in the chest bind frame without writing bones. Hide the matching copy while equipped; disable all carry colliders. Weapon +Z aligns with torso +Y and weapon -Y points backward. Fixed offsets are primary `(-0.18,-0.07,-0.11)` and heavy `(0.18,-0.06,-0.11)` metres; Z locates the nearest model surface. Tilt defaults to zero and is limited to ±10 degrees. The same offsets apply to every outfit.
+
+Verify ready, aimed, walking, running, kneeling, full/partial/empty reload, cancellation, cycling, switching and ragdoll. Wrist error must remain within 4 cm along the complete action, not only in a still image. Check shoulder side, reach, curls, material identity and ammunition conservation. See [weapon tools](../Tools/Weapons/README.md).
+
+`TacticalWeaponRegressionTests` checks every catalog weapon against anatomical shoulder/torso axes, including standing and crouched empty reloads and actual palm-to-magazine distance. `ShoulderReloadReview.ExportBatch` renders front, rear and side views and records complete reload traces in `output/ShoulderReload` (override with `KOCP_HAND_REVIEW_OUTPUT`). Inspect those views as well as marker errors; marker agreement alone cannot validate an incorrectly authored contact.

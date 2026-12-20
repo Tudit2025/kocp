@@ -19,7 +19,7 @@ namespace Kocp.MapProps.Editor
         [Serializable] public class Catalog { public int version; public Item[] items; }
         [Serializable] public class Item { public string category,id,source; public string[] variants; public int minTriangles,maxTriangles; }
         [Serializable] public class Entry { public int index,triangles,renderers,colliders,previousTriangles; public string category,id,source,variant,prefab,mesh; public Vector3 size; public string[] materials; public float maxUvEdgeError,triangleMultiplier; }
-        [Serializable] public class Report { public int sourceRows,prefabs,materialLibraryCount,newMaterials,detailLevel=2,totalTriangles,previousTotalTriangles,baselinePrefabs,addedPrefabs,baselineTriangles,addedTriangles; public string units="1 unit = 1 metre",status="Detailed low-poly static library"; public float albedoPixelsPerMetre=10,normalPixelsPerMetre=20,maxUvEdgeError,triangleMultiplier,minPrefabTriangleMultiplier; public Entry[] entries; public string[] previewScenes; }
+        [Serializable] public class Report { public int sourceRows,prefabs,materialLibraryCount,newMaterials,detailLevel=2,totalTriangles,previousTotalTriangles,baselinePrefabs,addedPrefabs,baselineTriangles,addedTriangles; public string units="1 unit = 1 metre",status="Static map library",surfaceProfile="PixelMaterials"; public float albedoPixelsPerMetre=10,normalPixelsPerMetre=20,maxUvEdgeError,triangleMultiplier,minPrefabTriangleMultiplier; public Entry[] entries; public string[] previewScenes; }
         static Dictionary<string,Material> materials;
         static List<Entry> entries;
         static string Root {get{string[] a=Environment.GetCommandLineArgs();int n=Array.IndexOf(a,"-mapPropSourceRoot");return n>=0&&n+1<a.Length?a[n+1]:Path.GetFullPath("Tools/MapProps");}}
@@ -31,7 +31,7 @@ namespace Kocp.MapProps.Editor
             Catalog catalog=JsonUtility.FromJson<Catalog>(File.ReadAllText(Path.Combine(Root,"catalog.json"),Encoding.UTF8));
             if(catalog?.items==null||catalog.items.Length==0)throw new InvalidOperationException("Missing prop catalog");
             var hashes=HashLibrary();
-            materials=AssetDatabase.FindAssets("t:Material",new[]{MaterialRoot+"/Materials"}).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m=>m.name.StartsWith("M_")?m.name.Substring(2):m.name,m=>m);
+            materials = MapSurfaceLibrary.Load();
             if(materials.Count!=73)throw new InvalidOperationException("Expected the supplied 73-material library; refusing to substitute materials.");
             foreach(string path in new[]{Output,Output+"/Meshes",Output+"/Prefabs",Output+"/Preview",Output+"/Preview/Meshes"})Directory.CreateDirectory(path);
             foreach(string category in catalog.items.Select(x=>x.category).Distinct())Directory.CreateDirectory(Output+"/Prefabs/"+category);
@@ -46,6 +46,7 @@ namespace Kocp.MapProps.Editor
                     try
                     {
                         if(item.id=="weedblade"||item.id=="weedshort")foreach(MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>()){r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;}
+                        if(item.id.StartsWith("debris_",StringComparison.Ordinal))ConfigureDebris(root,item.id);
                         Entry entry=Validate(root);entry.index=entries.Count+1;entry.category=item.category;entry.id=item.id;entry.source=item.source;entry.variant=variant;entry.prefab=path;entry.mesh=mesh;entry.triangles=triangles;
                         PrefabUtility.SaveAsPrefabAsset(root,path);entries.Add(entry);
                     }
@@ -61,9 +62,13 @@ namespace Kocp.MapProps.Editor
             CaptureDetailPreviews(false);
             CaptureBroadcastPreview();scenes.Add(Output+"/Preview/BroadcastModernTwin.png");
             CaptureWeedPreviews();scenes.Add(Output+"/Preview/WeedPrototype.png");scenes.Add(Output+"/Preview/WeedPatch.png");
+            if(catalog.items.Any(i=>i.category=="Emercom")){CaptureEmercomPreviews();scenes.Add(Output+"/Preview/Emercom/CampAssembly.png");}
+            if(catalog.items.Any(i=>i.category=="Decoration")){CaptureDebrisPreviews();scenes.Add(DebrisPreview+"/Gallery.png");scenes.Add(DebrisPreview+"/Scatter.png");}
             var afterHashes=HashLibrary();foreach(var pair in hashes)if(!afterHashes.TryGetValue(pair.Key,out string value)||value!=pair.Value)throw new InvalidOperationException("Supplied material library was modified: "+pair.Key);
             if(Directory.GetFiles(Output,"*.mat",SearchOption.AllDirectories).Length!=0)throw new InvalidOperationException("New materials are forbidden");
             WriteReport(catalog,scenes);
+            if(catalog.items.Any(i=>i.category=="Emercom"))WriteEmercomReport(catalog);
+            if(catalog.items.Any(i=>i.category=="Decoration"))WriteDebrisReport(catalog);
         }
         static void ApplyDetailStandards(Catalog catalog)
         {
@@ -87,6 +92,14 @@ namespace Kocp.MapProps.Editor
         static void WriteReport(Catalog catalog,List<string> scenes)
         {
             var report=new Report{sourceRows=catalog.items.Length,prefabs=entries.Count,materialLibraryCount=materials.Count,newMaterials=0,entries=entries.ToArray(),maxUvEdgeError=entries.Max(x=>x.maxUvEdgeError),previewScenes=scenes.Distinct().ToArray()};
+            report.newMaterials = materials.Values.Count(m => AssetDatabase.GetAssetPath(m).StartsWith(MapSurfaceLibrary.Root + "/", StringComparison.Ordinal));
+            if (report.newMaterials > 0)
+            {
+                report.surfaceProfile = "MapSurfaces/Stylized-v1";
+                report.status = "Stylized palette surfaces, articulated foliage and modeled architectural detail";
+                // Density is material-specific in MapSurfaces/Library.json, not the legacy pixel grid.
+                report.albedoPixelsPerMetre = 0; report.normalPixelsPerMetre = 0;
+            }
             Entry[] original=entries.Where(e=>e.previousTriangles>0).ToArray();
             report.totalTriangles=entries.Sum(e=>e.triangles);report.previousTotalTriangles=original.Sum(e=>e.previousTriangles);report.baselineTriangles=original.Sum(e=>e.triangles);report.baselinePrefabs=original.Length;report.addedPrefabs=entries.Count-original.Length;report.addedTriangles=report.totalTriangles-report.baselineTriangles;report.triangleMultiplier=report.baselineTriangles/(float)report.previousTotalTriangles;report.minPrefabTriangleMultiplier=original.Min(e=>e.triangleMultiplier);
             File.WriteAllText(Output+"/BuildReport.json",JsonUtility.ToJson(report,true),new UTF8Encoding(false));
@@ -95,7 +108,7 @@ namespace Kocp.MapProps.Editor
             File.WriteAllText(Output+"/AssetCatalog.csv",csv.ToString(),new UTF8Encoding(true));AssetDatabase.Refresh();AssetDatabase.SaveAssets();
             var comparison=new StringBuilder("Index,Source,Variant,PreviousTriangles,Triangles,Multiplier\n");foreach(Entry e in entries)comparison.AppendLine(string.Join(",",new[]{e.index.ToString(),e.source,e.variant,e.previousTriangles>0?e.previousTriangles.ToString():"",e.triangles.ToString(),e.previousTriangles>0?e.triangleMultiplier.ToString("F3",System.Globalization.CultureInfo.InvariantCulture):""}));
             File.WriteAllText(Output+"/DetailComparison.csv",comparison.ToString(),new UTF8Encoding(true));AssetDatabase.Refresh();
-            Debug.Log("MAP_PROPS_OK sourceRows="+report.sourceRows+" prefabs="+report.prefabs+" newMaterials=0 maxUvError="+report.maxUvEdgeError);
+            Debug.Log("MAP_PROPS_OK sourceRows="+report.sourceRows+" prefabs="+report.prefabs+" sharedMapMaterials="+report.newMaterials+" maxUvError="+report.maxUvEdgeError);
         }
         public static void BuildBatch()
         {

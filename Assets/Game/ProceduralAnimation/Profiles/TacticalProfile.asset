@@ -17,12 +17,13 @@ MonoBehaviour:
     RunStep: 1.12
     CrouchStep: 0.34
     WalkLift: 0.09
-    RunLift: 0.24
+    RunLift: 0.38
     CrouchLift: 0.055
     GaitSpeedMultiplier: 1.5
+    RunGaitSpeedMultiplier: 0.9375
     MaximumStepsPerSecond: 3.2
     WalkDutyFactor: 0.62
-    RunDutyFactor: 0.36
+    RunDutyFactor: 0.32
     WalkStepWidth: 0.14
     RunStepWidth: 0.1
     CrouchStepWidth: 0.18
@@ -30,6 +31,7 @@ MonoBehaviour:
     IdleStepStagger: 0.42
     MinimumKneeBend: 30
     MaximumFootTrail: 0.43
+    RunMaximumFootTrail: 0.65
     FootReleaseLookAhead: 0.1
     MaximumPlantedTurn: 55
     LandingRetargetSpeed: 2
@@ -38,7 +40,9 @@ MonoBehaviour:
     GroundProbeAbove: 0.6
     GroundProbeBelow: 1.2
     CrouchDrop: 0.43
-    RunLean: 10
+    RunLean: 37
+    RunPelvisLean: 23.5
+    RunDrop: 0.125
     CrouchLean: 13
     BodyResponse: 12
     StanceResponse: 9
@@ -46,7 +50,7 @@ MonoBehaviour:
     StandingLean: 30
     WalkBob: 0.012
     RunFlightLift: 0.035
-    RunCompression: 0.025
+    RunCompression: 0.035
     MaximumYaw: 65
     MaximumPitch: 55
     AimResponse: 14
@@ -91,9 +95,13 @@ MonoBehaviour:
       ElbowResponse: 15
       AimOffset: {x: 0, y: 0.025, z: -0.015}
       CarryOffset: {x: 0.025, y: -0.09, z: -0.025}
-      CarryPitch: 42
-      CarryYaw: 12
-      CarryRoll: 8
+      CarryPitch: 20
+      CarryYaw: 50
+      CarryRoll: 15
+      CarryStepPitch: 2.5
+      RunArmSwingWeight: 1
+      CarryStepYaw: 1.2
+      CarryMotionResponse: 18
       BodyRecoilImpulse: 75
       BodyRecoilFrequency: 10
       InteractionLean: 7

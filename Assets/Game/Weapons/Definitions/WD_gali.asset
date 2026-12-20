@@ -13,31 +13,52 @@ MonoBehaviour:
   m_Name: WD_gali
   m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
   id: gali
-  displayName: Galil AR
+  displayName: Galil ARM
   visualPrefab: {fileID: 7007847833250321569, guid: f18ad657e1c0fc3489acedb9ac1ee9c5, type: 3}
   animationProfile: {fileID: 11400000, guid: 5ece0cb1b90f0f54fa67fbc502e6ba3d, type: 2}
   fireMode: 1
-  capacity: 25
-  initialReserve: 75
+  slot: 0
+  delivery: 0
+  burstCount: 3
+  burstRecovery: 0.24
+  hudIcon: {fileID: 2800000, guid: 6bc72ae812224295baa93efa8ab70080, type: 3}
+  projectileSpeed: 28
+  blastRadius: 3
+  projectileProfile: {fileID: 0}
+  projectileLaunch:
+    Trigger: 2
+    FuseSeconds: 2.5
+    MaximumLifetime: 8
+    ArmingSeconds: 0
+  capacity: 50
+  initialReserve: 150
   pellets: 1
   secondsPerShot: 0.14
-  damage: 28
+  damage: 21
   range: 80
-  spreadDegrees: 0.4
   manualCycle: 0
   cycleSeconds: 0.55
-  gunplayVersion: 3
+  gunplayVersion: 6
   penetration: 2
-  baseAccuracy: 0.8
-  unaimedAccuracyMultiplier: 0.6
-  bloomPerShot: 0.0675
-  bloomRecovery: 0.44
+  aimedHalfAngleDegrees: 0.88
+  unaimedHalfAngleDegrees: 3.52
+  maxHalfAngleDegrees: 6.16
+  bloomPerShotDegrees: 0.7425
+  spreadRecoveryRate: 5.5
+  baseAccuracy: 0.96
+  unaimedAccuracyMultiplier: 0.5
+  bloomPerShot: 0.135
+  bloomRecovery: 0.88
+  accuracyRecoveryElasticity: 6
+  rotationAccuracyFreeSpeed: 15
+  rotationAccuracyMaxSpeed: 360
+  rotationAccuracyMaxLoss: 0.21666667
   recoilPerShot: 0.12
   recoilRecovery: 0.65
   maximumRecoil: 1.2
   pelletSpacingDegrees: 3
   suppressionEfficiency: 0.2
   impactImpulsePerDamage: 1.1
-  shotAudio: {fileID: 11400000, guid: e4006e8fa986fb348b6de31abd307ba4, type: 2}
+  shotAudio: {fileID: 11400000, guid: 03ace325c6eaafd4f9b7b3fea3403c60, type: 2}
   shotPitch: 1
   shotGainDb: 0

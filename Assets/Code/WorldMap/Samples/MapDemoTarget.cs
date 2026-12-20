@@ -15,7 +15,7 @@ namespace Kocp.WorldMap.Samples
         MaterialPropertyBlock block;
         void OnEnable() { block = new MaterialPropertyBlock(); health = GetComponent<DamageableTarget>(); health.Damaged += OnHit; }
         void OnDisable() { if (health) health.Damaged -= OnHit; }
-        void OnHit(TargetHit hit) { if (Sparks) { Sparks.Play(false); Sparks.Emit(20); } }
+        void OnHit(TargetHit hit) { if (!hit.Periodic && Sparks) { Sparks.Play(false); Sparks.Emit(20); } }
         void Update()
         {
             if (Moving && health.Alive) transform.position += Direction.normalized * Speed * Time.deltaTime;

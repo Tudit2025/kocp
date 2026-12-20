@@ -15,14 +15,19 @@ namespace Kocp.WeaponGameplay
         public bool Reloading { get; internal set; }
         public float NextShotTime { get; private set; }
         public int ShotCount { get; private set; }
-        public float Bloom {get;private set;}
+        public float BloomDegrees {get;private set;}
         public WeaponAccuracyState AccuracyState {get;private set;} = WeaponAccuracyState.Unaimed;
-        public float AccuracyBaseline => Definition.baseAccuracy *
-            (AccuracyState == WeaponAccuracyState.Aimed ? 1 : Definition.unaimedAccuracyMultiplier);
-        // State loss remains above its new floor until recovery has earned the better accuracy.
-        public float StanceLoss {get;private set;}
-        public float AccuracyLoss => Mathf.Min(Definition.baseAccuracy, StanceLoss + Bloom);
-        public float Accuracy => Mathf.Max(0, Definition.baseAccuracy - AccuracyLoss);
+        public float StanceHalfAngleDegrees => AccuracyState == WeaponAccuracyState.Aimed
+            ? Definition.aimedHalfAngleDegrees : Definition.unaimedHalfAngleDegrees;
+        public float AimAngularSpeed {get;private set;}
+        public float TurnSpreadDegrees => (Definition.maxHalfAngleDegrees-StanceHalfAngleDegrees) * Definition.rotationAccuracyMaxLoss *
+            Mathf.InverseLerp(Definition.rotationAccuracyFreeSpeed,Definition.rotationAccuracyMaxSpeed,AimAngularSpeed);
+        public float RecoveryHalfAngleDegrees => StanceHalfAngleDegrees + TurnSpreadDegrees;
+        // Extra degrees above settled aim. Widen immediately and earn a tighter cone through recovery.
+        public float StanceSpreadDegrees {get;private set;}
+        public float SpreadHalfAngleDegrees => EffectiveHalfAngleDegrees(1);
+        public float EffectiveHalfAngleDegrees(float stability) =>
+            WeaponSpreadMath.HalfAngleDegrees(Definition,StanceSpreadDegrees,BloomDegrees,stability);
         public Vector3 RecoilOffset {get;private set;}
         public bool MechanismReady=>MagazineInstalled&&!CoverOpen&&!NeedsCycle;
         public WeaponState(WeaponDefinition definition,int rounds=-1,int reserve=-1)
@@ -30,36 +35,61 @@ namespace Kocp.WeaponGameplay
             Definition=definition??throw new ArgumentNullException(nameof(definition));
             Rounds=rounds<0?definition.capacity:rounds;Reserve=reserve<0?definition.initialReserve:reserve;
             if(Rounds<0||Rounds>definition.capacity||Reserve<0)throw new ArgumentOutOfRangeException(nameof(rounds));
-            StanceLoss=definition.baseAccuracy-AccuracyBaseline;
+            StanceSpreadDegrees=StanceHalfAngleDegrees-definition.aimedHalfAngleDegrees;
         }
         public void SetAccuracyState(WeaponAccuracyState value)
         {
             if(value!=WeaponAccuracyState.Unaimed&&value!=WeaponAccuracyState.Aimed)throw new ArgumentOutOfRangeException(nameof(value));
             AccuracyState=value;
-            StanceLoss=Mathf.Max(StanceLoss,Definition.baseAccuracy-AccuracyBaseline);
-            Bloom=Mathf.Min(Bloom,Mathf.Max(0,Definition.baseAccuracy-StanceLoss));
+            ApplySpreadFloor();
+        }
+        public void SetAimAngularSpeed(float degreesPerSecond)
+        {
+            if(!float.IsFinite(degreesPerSecond)||degreesPerSecond<0)throw new ArgumentOutOfRangeException(nameof(degreesPerSecond));
+            AimAngularSpeed=degreesPerSecond;
+            ApplySpreadFloor();
+        }
+        void ApplySpreadFloor()
+        {
+            StanceSpreadDegrees=Mathf.Max(StanceSpreadDegrees,RecoveryHalfAngleDegrees-Definition.aimedHalfAngleDegrees);
+            BloomDegrees=Mathf.Min(BloomDegrees,Mathf.Max(0,Definition.SpreadSpanDegrees-StanceSpreadDegrees));
         }
         public bool TryFire(float now,bool permitted)
         {
             if(!CanFire(now,permitted))return false;
             Rounds--;ShotCount++;NextShotTime=now+Definition.secondsPerShot;
-            if(Definition.manualCycle)NeedsCycle=true;
+            if(Definition.manualCycle||(Definition.animationProfile&&Definition.animationProfile.feedStyle==Kocp.WeaponAssets.FeedStyle.Crossbow))NeedsCycle=true;
             return true;
         }
         public bool CanFire(float now,bool permitted)=>float.IsFinite(now)&&permitted&&!Reloading&&MechanismReady&&Rounds>0&&now+1e-6f>=NextShotTime;
-        public void AddGunplayImpulse(Vector3 direction)
+        public void AddGunplayImpulse(Vector3 direction, uint seed = 1337, float suppression = 1, Vector3 right = default)
         {
-            Bloom=Mathf.Min(Mathf.Max(0,Definition.baseAccuracy-StanceLoss),Bloom+Definition.bloomPerShot);
-            RecoilOffset=Vector3.ClampMagnitude(RecoilOffset+direction.normalized*Definition.recoilPerShot,Definition.maximumRecoil);
+            float stability=1-Definition.SpreadFraction(EffectiveHalfAngleDegrees(suppression));
+            Vector3 kick=WeaponRecoilMath.AimKick(direction,right,Definition.recoilPerShot,stability,seed);
+            BloomDegrees=Mathf.Min(Mathf.Max(0,Definition.SpreadSpanDegrees-StanceSpreadDegrees),BloomDegrees+Definition.bloomPerShotDegrees);
+            RecoilOffset=Vector3.ClampMagnitude(RecoilOffset+kick,Mathf.Min(Definition.maximumRecoil,WeaponRecoilMath.MaximumAimDistance));
         }
         public void RecoverGunplay(float dt)
         {
             if(!float.IsFinite(dt)||dt<0)throw new ArgumentOutOfRangeException(nameof(dt));
-            float recovery=Definition.bloomRecovery*dt;
-            float recoveredBloom=Mathf.Min(Bloom,recovery);
-            Bloom-=recoveredBloom;
-            StanceLoss=Mathf.MoveTowards(StanceLoss,Definition.baseAccuracy-AccuracyBaseline,recovery-recoveredBloom);
+            float floor=RecoveryHalfAngleDegrees-Definition.aimedHalfAngleDegrees;
+            float excess=BloomDegrees+Mathf.Max(0,StanceSpreadDegrees-floor);
+            if(dt>0&&Definition.spreadRecoveryRate>0&&excess>0)
+            {
+                float remaining=excess*Mathf.Exp(-Definition.spreadRecoveryRate*dt);
+                if(remaining<=Definition.SpreadSpanDegrees*.001f)remaining=0;
+                // Spend the shared recovery on bloom first, then on the stance/turn penalty.
+                float stanceExcess=Mathf.Min(remaining,Mathf.Max(0,StanceSpreadDegrees-floor));
+                BloomDegrees=remaining-stanceExcess;
+                StanceSpreadDegrees=floor+stanceExcess;
+            }
             RecoilOffset=Vector3.MoveTowards(RecoilOffset,Vector3.zero,Definition.recoilRecovery*dt);
+        }
+        // A player cursor can absorb the impulse into its persistent aim position.
+        // Other hosts retain the ordinary recovering world-space offset.
+        public Vector3 ConsumeRecoilOffset()
+        {
+            Vector3 offset=RecoilOffset;RecoilOffset=Vector3.zero;return offset;
         }
         internal int Insert(int requested)
         {

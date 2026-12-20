@@ -24,7 +24,9 @@ namespace Kocp.Appearance
         {
             var s = new StringBuilder().Append(catalog.GetInstanceID()).Append('|').Append(value.skin).Append('|').Append(value.hair);
             if (catalog.bodyProfile) s.Append('|').Append(catalog.bodyProfile.bodyId).Append(':').Append(catalog.bodyProfile.revision);
-            void Add(ItemSelection item) => s.Append('|').Append(item.id.Length).Append(':').Append(item.id).Append(':').Append(item.color).Append(':').Append(item.footwearColor);
+            if (catalog.surfaceLibrary) s.Append("|surface:").Append(catalog.surfaceLibrary.GetInstanceID()).Append(':').Append(catalog.surfaceLibrary.revision);
+            void Add(ItemSelection item) => s.Append('|').Append(item.id.Length).Append(':').Append(item.id).Append(':').Append(item.color).Append(':').Append(item.footwearColor)
+                .Append(':').Append((item.surface ?? "").Length).Append(':').Append(item.surface ?? "");
             Add(value.upper); Add(value.lower); Add(value.head);
             var sorted = (ItemSelection[])value.additions.Clone();
             Array.Sort(sorted, (a, b) => string.CompareOrdinal(a.id, b.id));
@@ -57,6 +59,7 @@ namespace Kocp.Appearance
         {
             var vertices = new List<Vector3>(); var normals = new List<Vector3>();
             var uvs = new List<Vector2>(); var tangents = new List<Vector4>(); var weights = new List<BoneWeight>();
+            var restPositions = new List<Vector3>(); var restNormals = new List<Vector3>(); var surfaces = new List<Vector2>();
             var bodyVertices = new List<int>();
             var materials = new List<Material>(); var triangles = new List<List<int>>();
             int Bucket(Material m)
@@ -68,6 +71,7 @@ namespace Kocp.Appearance
             void Append(Mesh mesh, Func<int, Material> resolve)
             {
                 var p = mesh.vertices; var n = mesh.normals; var uv = mesh.uv; var t = mesh.tangents; var w = mesh.boneWeights;
+                var rp = new List<Vector3>(); var rn = new List<Vector3>(); mesh.GetUVs(1, rp); mesh.GetUVs(2, rn);
                 if (p.Length != n.Length || p.Length != uv.Length || p.Length != t.Length || p.Length != w.Length)
                     throw new InvalidOperationException("Appearance mesh is missing normals, metric UVs, tangents or skin weights.");
                 // Remove unused vertices as well as hidden faces, and preserve existing seams.
@@ -76,13 +80,17 @@ namespace Kocp.Appearance
                 {
                     Material material = resolve(sub); if (!material) continue;
                     var indices = mesh.GetTriangles(sub); if (indices.Length == 0) continue;
-                    var dest = triangles[Bucket(material)];
+                    if (catalog.surfaceLibrary) Array.Fill(map, -1); // Surface IDs are per corner at material seams.
+                    Vector2 surface = catalog.surfaceLibrary ? catalog.surfaceLibrary.Coordinates(material) : Vector2.zero;
+                    var dest = triangles[Bucket(catalog.surfaceLibrary ? catalog.surfaceLibrary.sharedMaterial : material)];
                     foreach (int source in indices)
                     {
                         if (map[source] < 0)
                         {
                             map[source] = vertices.Count; vertices.Add(p[source]); normals.Add(n[source]);
                             uvs.Add(uv[source]); tangents.Add(t[source]); weights.Add(w[source]);
+                            restPositions.Add(rp.Count == p.Length ? rp[source] : p[source]);
+                            restNormals.Add(rn.Count == p.Length ? rn[source] : n[source]); surfaces.Add(surface);
                             bodyVertices.Add(mesh == catalog.body ? source : -1);
                         }
                         dest.Add(map[source]);
@@ -109,14 +117,16 @@ namespace Kocp.Appearance
             foreach (var choice in choices)
             {
                 var item = catalog.Find(choice.id);
-                if (item.mesh) Append(item.mesh, _ => item.materials[choice.color]);
-                if (item.footwearMesh) Append(item.footwearMesh, _ => item.footwearMaterials[choice.footwearColor]);
+                var fitted = item.ResolveMesh(value);
+                if (fitted) Append(fitted, sub => item.ResolveMaterial(sub, choice.color, false, choice.surface));
+                if (item.footwearMesh) Append(item.footwearMesh, sub => item.ResolveMaterial(sub, choice.footwearColor, true));
             }
             var output = new Mesh { name = "Appearance (shared live outfit)", hideFlags = HideFlags.DontSave,
                 indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             try
             {
                 output.SetVertices(vertices); output.SetNormals(normals); output.SetUVs(0, uvs); output.SetTangents(tangents);
+                output.SetUVs(1, restPositions); output.SetUVs(2, restNormals); output.SetUVs(3, surfaces);
                 output.boneWeights = weights.ToArray(); output.bindposes = catalog.body.bindposes;
                 output.subMeshCount = materials.Count;
                 for (int i = 0; i < triangles.Count; i++) output.SetTriangles(triangles[i], i, false);

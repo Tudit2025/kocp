@@ -19,6 +19,8 @@ namespace Kocp.WorldMap
         MeshRenderer[] particleTrailViews;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         Vector3[] positions = Array.Empty<Vector3>();
+        readonly Dictionary<Transform, Transform> sources = new Dictionary<Transform, Transform>();
+        public Transform SourceTransform(Transform copy) => sources.TryGetValue(copy, out var original) ? original : source.transform;
 
         public static MapVisualSnapshot Create(MapEntity source, Transform parent)
         {
@@ -48,6 +50,7 @@ namespace Kocp.WorldMap
                 var snapshot = new MapVisualSnapshot { source = source, Root = root };
                 snapshot.originals = Owned<Transform>(source);
                 snapshot.copies = root.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < snapshot.copies.Length; i++) snapshot.sources.Add(snapshot.copies[i], snapshot.originals[i]);
                 snapshot.renderers = Owned<Renderer>(source); snapshot.rendererCopies = root.GetComponentsInChildren<Renderer>(true);
                 snapshot.colliders = Owned<Collider>(source); snapshot.colliderCopies = root.GetComponentsInChildren<Collider>(true);
                 snapshot.lights = Owned<Light>(source); snapshot.lightCopies = root.GetComponentsInChildren<Light>(true);
@@ -71,6 +74,42 @@ namespace Kocp.WorldMap
             }
             catch { if (root) UnityEngine.Object.DestroyImmediate(root); throw; }
             finally { UnityEngine.Object.DestroyImmediate(staging); }
+        }
+
+        /// <summary>Build only collider nodes and their parents. No renderer, script, audio, particle or rigidbody is cloned.</summary>
+        public static MapVisualSnapshot CreateContacts(MapEntity source, Transform parent)
+        {
+            var snapshot = new MapVisualSnapshot { source = source, colliders = Owned<Collider>(source) };
+            var needed = new HashSet<Transform> { source.transform };
+            foreach (var collider in snapshot.colliders)
+                for (var node = collider.transform; node && node.IsChildOf(source.transform); node = node.parent) needed.Add(node);
+            var owned = new List<Transform>();
+            foreach (var node in Owned<Transform>(source)) if (needed.Contains(node)) owned.Add(node);
+            snapshot.originals = owned.ToArray(); snapshot.copies = new Transform[owned.Count];
+            var copies = new Dictionary<Transform, Transform>();
+            try
+            {
+                for (int i = 0; i < owned.Count; i++)
+                {
+                    var original = owned[i]; var copy = new GameObject(original.name).transform;
+                    if (i == 0)
+                    {
+                        snapshot.Root = copy.gameObject; snapshot.Root.name += " [contacts]";
+                        snapshot.Root.SetActive(false); copy.SetParent(parent, false);
+                    }
+                    else copy.SetParent(copies[original.parent], false);
+                    copies.Add(original, copy); snapshot.copies[i] = copy; snapshot.sources.Add(copy, original);
+                }
+                snapshot.colliderCopies = new Collider[snapshot.colliders.Length];
+                for (int i = 0; i < snapshot.colliders.Length; i++)
+                {
+                    var original = snapshot.colliders[i];
+                    var type = original is CharacterController ? typeof(CapsuleCollider) : original.GetType();
+                    snapshot.colliderCopies[i] = (Collider)copies[original.transform].gameObject.AddComponent(type);
+                }
+                return snapshot;
+            }
+            catch { if (snapshot.Root) MapObjects.Release(snapshot.Root); throw; }
         }
 
         static T[] Owned<T>(MapEntity source) where T : Component
@@ -109,7 +148,7 @@ namespace Kocp.WorldMap
         }
         static bool Requires(Type type, Component component) => type != null && type.IsInstanceOfType(component);
 
-        public void Synchronize(Vector3 offset)
+        void SynchronizeTransforms(Vector3 offset)
         {
             if (!source) return;
             for (int i = 0; i < copies.Length; i++)
@@ -130,6 +169,11 @@ namespace Kocp.WorldMap
                 copies[i].gameObject.layer = originals[i].gameObject.layer;
                 copies[i].gameObject.SetActive(i == 0 ? source.isActiveAndEnabled : originals[i].gameObject.activeSelf);
             }
+        }
+
+        public void Synchronize(Vector3 offset)
+        {
+            SynchronizePhysics(offset);
             for (int i = 0; i < renderers.Length; i++)
             {
                 var from = renderers[i]; var to = rendererCopies[i];
@@ -165,17 +209,6 @@ namespace Kocp.WorldMap
                     trailCopy.colorGradient = trail.colorGradient; trailCopy.widthCurve = trail.widthCurve; trailCopy.widthMultiplier = trail.widthMultiplier;
                 }
             }
-            for (int i = 0; i < colliders.Length; i++)
-            {
-                var from = colliders[i]; var to = colliderCopies[i];
-                if (!from || !to) continue;
-                to.enabled = from.enabled; to.isTrigger = from.isTrigger; to.sharedMaterial = from.sharedMaterial;
-                if (from is BoxCollider box && to is BoxCollider boxCopy) { boxCopy.center = box.center; boxCopy.size = box.size; }
-                if (from is SphereCollider sphere && to is SphereCollider sphereCopy) { sphereCopy.center = sphere.center; sphereCopy.radius = sphere.radius; }
-                if (from is CapsuleCollider capsule && to is CapsuleCollider capsuleCopy) { capsuleCopy.center = capsule.center; capsuleCopy.radius = capsule.radius; capsuleCopy.height = capsule.height; capsuleCopy.direction = capsule.direction; }
-                if (from is CharacterController controller && to is CapsuleCollider controllerCopy) { controllerCopy.center = controller.center; controllerCopy.radius = controller.radius; controllerCopy.height = controller.height; }
-                if (from is MeshCollider mesh && to is MeshCollider meshCopy) { meshCopy.sharedMesh = mesh.sharedMesh; meshCopy.convex = mesh.convex; }
-            }
             for (int i = 0; i < lights.Length; i++)
             {
                 if (!lights[i] || !lightCopies[i]) continue;
@@ -183,6 +216,26 @@ namespace Kocp.WorldMap
                 lightCopies[i].intensity = lights[i].intensity; lightCopies[i].range = lights[i].range;
             }
             for (int i = 0; i < particles.Length; i++) SynchronizeParticles(i, offset);
+        }
+
+        public void SynchronizePhysics(Vector3 offset)
+        {
+            if (!source) return;
+            SynchronizeTransforms(offset);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                var from = colliders[i]; var to = colliderCopies[i];
+                if (!from || !to) continue;
+                to.enabled = from.enabled; to.isTrigger = from.isTrigger; to.sharedMaterial = from.sharedMaterial;
+                to.contactOffset = from.contactOffset;
+                to.includeLayers = from.includeLayers; to.excludeLayers = from.excludeLayers; to.layerOverridePriority = from.layerOverridePriority;
+                if (from is BoxCollider box && to is BoxCollider boxCopy) { boxCopy.center = box.center; boxCopy.size = box.size; }
+                if (from is SphereCollider sphere && to is SphereCollider sphereCopy) { sphereCopy.center = sphere.center; sphereCopy.radius = sphere.radius; }
+                if (from is CapsuleCollider capsule && to is CapsuleCollider capsuleCopy) { capsuleCopy.center = capsule.center; capsuleCopy.radius = capsule.radius; capsuleCopy.height = capsule.height; capsuleCopy.direction = capsule.direction; }
+                if (from is CharacterController controller && to is CapsuleCollider controllerCopy) { controllerCopy.center = controller.center; controllerCopy.radius = controller.radius; controllerCopy.height = controller.height; }
+                if (from is MeshCollider mesh && to is MeshCollider meshCopy) { meshCopy.sharedMesh = mesh.sharedMesh; meshCopy.convex = mesh.convex; }
+                if (from is TerrainCollider terrain && to is TerrainCollider terrainCopy) terrainCopy.terrainData = terrain.terrainData;
+            }
         }
 
         void SynchronizeParticles(int index, Vector3 offset)

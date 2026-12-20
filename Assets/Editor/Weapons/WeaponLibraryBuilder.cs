@@ -40,12 +40,15 @@ namespace Kocp.Weapons.Editor
         {get{string[] a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,"-weaponSourceRoot");return i>=0?a[i+1]:Path.GetFullPath("Tools/Weapons");}}
         [MenuItem("Tools/KOCP/Weapons/Rebuild Shared Material Weapon Batch")]
         public static void Build()
+        { BuildSelected(null); }
+        public static void BuildSelected(string onlyId)
         {
             var catalog=JsonUtility.FromJson<WeaponCatalog>(File.ReadAllText(Path.Combine(SourceRoot,"catalog.json")));
+            if(onlyId!=null&&!catalog.items.Any(i=>i.id==onlyId))throw new ArgumentException("Unknown weapon: "+onlyId);
             CheckNoPrivateSurfaces();var hashes=HashLibrary();var library=LoadLibrary();
             foreach(string folder in new[]{"Meshes","Prefabs","Profiles","Preview"})Directory.CreateDirectory(Output+"/"+folder);
             AssetDatabase.Refresh();var results=new List<WeaponReportEntry>();
-            foreach(WeaponItem item in catalog.items)
+            foreach(WeaponItem item in catalog.items.Where(i=>onlyId==null||i.id==onlyId))
             {
                 var materials=new Dictionary<string,Material>{{"Surface",library["PaintedMetal_Charcoal"]},{"Detail",library["Polymer_Black"]}};
                 var geo=new WeaponGeometry(item,materials);WeaponRecipes.Build(geo);
@@ -69,6 +72,11 @@ namespace Kocp.Weapons.Editor
             foreach(var material in library.Values)if(ShaderUtil.ShaderHasError(material.shader))throw new Exception("Shared material shader compilation failed");
             var after=HashLibrary();if(hashes.Count!=after.Count||hashes.Any(p=>!after.TryGetValue(p.Key,out string hash)||p.Value!=hash))throw new Exception("Shared material library was modified");
             CheckNoPrivateSurfaces();
+            if(onlyId!=null)
+            {
+                var previous=JsonUtility.FromJson<WeaponReport>(File.ReadAllText(Output+"/BuildReport.json"));
+                results=catalog.items.Select(i=>results.SingleOrDefault(e=>e.id==i.id)??previous.entries.Single(e=>e.id==i.id)).ToList();
+            }
             var report=new WeaponReport{count=results.Count,totalTriangles=results.Sum(e=>e.triangles),entries=results.ToArray(),sharedMaterialFilesUnchanged=hashes.Count,sharedMaterials=results.SelectMany(e=>e.materials).Distinct().OrderBy(m=>m).ToArray()};
             File.WriteAllText(Output+"/BuildReport.json",JsonUtility.ToJson(report,true));
             File.WriteAllText(Output+"/AssetCatalog.csv","id,name,length_m,triangles,prefab\n"+string.Join("\n",results.Select(e=>$"{e.id},{e.name},{e.targetLength:F3},{e.triangles},{e.prefab}")));
@@ -80,7 +88,7 @@ namespace Kocp.Weapons.Editor
             try{Scene start=SceneManager.GetActiveScene();Build();EditorApplication.Exit(0);}
             catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
         }
-        static Dictionary<string,string> HashLibrary()
+        internal static Dictionary<string,string> HashLibrary()
         {
             using(var sha=System.Security.Cryptography.SHA256.Create())
                 return Directory.GetFiles(MaterialRoot,"*",SearchOption.AllDirectories).ToDictionary(p=>p,p=>Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p))));
@@ -92,12 +100,12 @@ namespace Kocp.Weapons.Editor
             foreach(string pattern in new[]{"*.mat","*.shader","*.shadergraph"})
                 if(Directory.GetFiles(Output,pattern,SearchOption.AllDirectories).Length>0)throw new Exception("Weapons must reference the shared material library");
         }
-        static Dictionary<string,Material> LoadLibrary()
+        internal static Dictionary<string,Material> LoadLibrary()
         {
             var result=new Dictionary<string,Material>();
-            foreach(string key in new[]{"PaintedMetal_Charcoal","PaintedMetal_Sand","Metal_Gunmetal","Polymer_Black"})
+            foreach(string key in new[]{"PaintedMetal_Charcoal","PaintedMetal_Sand","Metal_Gunmetal","Polymer_Black","Wood_Natural"})
             {
-                var material=AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot+"/Materials/Props/M_"+key+".mat");
+                var material=AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot+"/Materials/"+(key=="Wood_Natural"?"Scene":"Props")+"/M_"+key+".mat");
                 if(!material)throw new Exception("Missing existing material: "+key);
                 Texture albedo=material.GetTexture("_BaseMap"),normal=material.GetTexture("_BumpMap");
                 Vector2 tiling=material.GetTextureScale("_BaseMap");
@@ -121,6 +129,11 @@ namespace Kocp.Weapons.Editor
         static string SurfaceFor(WeaponItem item,string part)
         {
             string id=item.id;
+            if(id=="gali")
+            {
+                if(part=="Handguard")return "Wood_Natural";
+                if(part=="Stock"||part=="HandguardBands"||part=="CarryHandle")return "PaintedMetal_Charcoal";
+            }
             switch(part)
             {
                 case "Barrel":case "Bolt":case "Trigger":case "Sights":case "Bipod":case "Heatshield":return "Metal_Gunmetal";
@@ -162,10 +175,15 @@ namespace Kocp.Weapons.Editor
             float sightY=i.axisY-14;
             switch(i.id){case "hka":sightY=49;break;case "hks":sightY=45;break;case "hkt":sightY=66;break;case "bcar":sightY=72;break;case "bm4":sightY=87;break;case "gali":sightY=78;break;case "rambo":sightY=90;break;case "m500":sightY=97;break;}
             binding.AimFrame=Fixed("AimFrame",geo.P(i.gripX,sightY));binding.Muzzle=Marker(Part("Barrel"),"Muzzle",geo.P(i.muzzle,i.axisY),default,root.transform);
+            Bounds receiverBounds=BoundsOf(Part("Receiver").gameObject);
+            Vector3 port=root.transform.InverseTransformPoint(receiverBounds.center);
+            port.x=(i.id=="gali"?receiverBounds.extents.x:i.width*.5f)+.005f;
+            binding.EjectionPort=Fixed("EjectionPort",port,new Vector3(0,90,0));
             // Wrist targets deliberately offset from the centers of the grip meshes; +Z is hand-forward.
             binding.PrimaryGrip=Fixed("PrimaryGrip",geo.P(i.gripX,i.gripY)+new Vector3(.012f,-.018f,-.030f),new Vector3(-12,0,-12));
             Transform supportParent=Part(i.id=="m500"?"Pump":i.id=="hkt"?"Foregrip":"Handguard");
-            binding.SupportGrip=Marker(supportParent,"SupportGrip",geo.P(i.supportX,i.supportY)+new Vector3(-.013f,-.027f,-.025f),new Vector3(8,0,30),root.transform);
+            // Prototype03 palm/socket centre is 65 mm forward of its wrist.
+            binding.SupportGrip=Marker(supportParent,"SupportGrip",geo.P(i.supportX,i.supportY)+new Vector3(-.013f,-.027f,-.065f),new Vector3(8,0,30),root.transform);
             binding.StockContact=Marker(Part("Stock"),"StockContact",geo.P(i.butt,i.stockY),default,root.transform);
             var moving=new List<WeaponMovingPart>();
             if(i.feed=="Magazine")
@@ -173,6 +191,7 @@ namespace Kocp.Weapons.Editor
                 binding.Magazine=Part("Magazine");binding.MagazineSocket=Fixed("MagazineSocket",binding.Magazine.localPosition);
                 Bounds magBounds=BoundsOf(binding.Magazine.gameObject);
                 binding.MagazineGrip=Marker(binding.Magazine,"MagazineGrip",root.transform.InverseTransformPoint(magBounds.center)+new Vector3(-.02f,-.02f,0),new Vector3(0,0,35),root.transform);
+                ConfigureMagazineGrip(binding);
                 binding.magazineWithdrawalDistance=Mathf.Clamp(magBounds.size.y+.02f,.06f,.20f);
                 moving.Add(new WeaponMovingPart{role="Magazine",part=binding.Magazine,handle=binding.MagazineGrip,localAxis=Vector3.down,visualTravel=binding.magazineWithdrawalDistance});
             }
@@ -196,9 +215,10 @@ namespace Kocp.Weapons.Editor
             profile.id=i.id;profile.displayName=i.name;profile.referenceLength=i.length;profile.dimensionSource=i.source;profile.dimensionNote=i.dimensionNote;profile.feedStyle=(FeedStyle)Enum.Parse(typeof(FeedStyle),i.feed);
             if(newProfile)
             {
+            profile.aimingTorsoYaw=30;
             profile.poses=new[]{
                 new WeaponPoseSetting{name="Aim",offset=new Vector3(-.12f,.02f,.25f),euler=Vector3.zero,transitionSeconds=.16f},
-                new WeaponPoseSetting{name="Sprint",offset=new Vector3(-.10f,-.07f,.15f),euler=new Vector3(55,-15,-15),supportWeight=.85f,transitionSeconds=.28f},
+                new WeaponPoseSetting{name="Sprint",offset=new Vector3(-.10f,-.07f,.15f),euler=new Vector3(20,-50,-15),supportWeight=1,transitionSeconds=.28f},
                 new WeaponPoseSetting{name="Reload",offset=new Vector3(-.06f,.10f,.23f),euler=new Vector3(-15,10,-25),supportWeight=0,transitionSeconds=.20f}};
             float kick=i.feed=="Tube"?.025f:i.id=="hkt"||i.id=="hks"?.009f:.016f;
             profile.recoil=new VisualRecoilSetting{positionImpulse=new Vector3(0,0,-kick),rotationImpulse=new Vector3(-kick*130,0,0),recoverySpeed=i.feed=="Tube"?12:18,maximumDistance=kick*3,maximumAngle=8,shoulderFraction=.25f};
@@ -216,9 +236,21 @@ namespace Kocp.Weapons.Editor
             if(i.id=="sscm")foreach(var stage in profile.reloadStages)if(stage.eventName=="CycleAction"){stage.hand="Primary";stage.supportWeight=1;}
             }
             EditorUtility.SetDirty(profile);binding.profile=profile;
-            var legacy=root.AddComponent<WeaponRig>();legacy.MatchCharacterSize=false;legacy.RightGrip=binding.PrimaryGrip;legacy.LeftGrip=binding.SupportGrip;legacy.Muzzle=binding.Muzzle;legacy.Visual=visual;
+            // Legacy rig Left/Right slots are opposite anatomical sides; equip resolves other rigs by bind pose.
+            var legacy=root.AddComponent<WeaponRig>();legacy.MatchCharacterSize=false;legacy.LeftGrip=binding.PrimaryGrip;legacy.RightGrip=binding.SupportGrip;legacy.LeftCurl=profile.primaryHandCurl;legacy.RightCurl=profile.supportHandCurl;legacy.StockContact=binding.StockContact;legacy.Muzzle=binding.Muzzle;legacy.Visual=visual;
         }
-        static Bounds BoundsOf(GameObject root)
+        internal static void ConfigureMagazineGrip(WeaponAssetBinding binding)
+        {
+            if(!binding.Magazine||!binding.MagazineGrip)return;
+            Bounds bounds=BoundsOf(binding.Magazine.gameObject);
+            // Support palm rests against the magazine's left face, with fingers up.
+            // The marker is a wrist: Prototype03's palm centre lies 65 mm ahead.
+            Vector3 fingers=binding.magazineWithdrawalAxis.y>0?Vector3.down:Vector3.up;
+            Quaternion rotation=binding.transform.rotation*Quaternion.LookRotation(fingers,Vector3.right);
+            Vector3 palm=bounds.center-binding.transform.right*(bounds.extents.x+.012f);
+            binding.MagazineGrip.SetPositionAndRotation(palm-rotation*Vector3.forward*.065f,rotation);
+        }
+        internal static Bounds BoundsOf(GameObject root)
         {Renderer[] rs=root.GetComponentsInChildren<Renderer>();Bounds b=rs[0].bounds;foreach(var r in rs.Skip(1))b.Encapsulate(r.bounds);return b;}
         static void AddColliders(GameObject root,GameObject visual)
         {
@@ -260,9 +292,9 @@ namespace Kocp.Weapons.Editor
         {
             RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.70f,.76f,.85f);RenderSettings.ambientEquatorColor=new Color(.48f,.50f,.54f);RenderSettings.ambientGroundColor=new Color(.30f,.32f,.37f);
             RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.customReflectionTexture=AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Art/PixelMaterials/Preview/StudioReflection.asset");RenderSettings.reflectionIntensity=.65f;
-            Light key=new GameObject("Key",typeof(Light)).GetComponent<Light>();key.type=LightType.Directional;key.intensity=1.25f;key.transform.rotation=Quaternion.Euler(35,-60,0);
-            Light fill=new GameObject("Fill",typeof(Light)).GetComponent<Light>();fill.type=LightType.Directional;fill.intensity=.85f;fill.transform.rotation=Quaternion.Euler(25,120,0);
-            Camera c=new GameObject("Camera",typeof(Camera)).GetComponent<Camera>();c.orthographic=true;c.clearFlags=CameraClearFlags.SolidColor;c.backgroundColor=new Color(.145f,.17f,.20f);c.nearClipPlane=.01f;c.farClipPlane=100;c.allowHDR=true;c.GetUniversalAdditionalCameraData().renderPostProcessing=false;return c;
+            Light key=new GameObject("Key",typeof(Light)).GetComponent<Light>();key.type=LightType.Directional;key.cullingMask=1<<31;key.intensity=1.25f;key.transform.rotation=Quaternion.Euler(35,-60,0);
+            Light fill=new GameObject("Fill",typeof(Light)).GetComponent<Light>();fill.type=LightType.Directional;fill.cullingMask=1<<31;fill.intensity=.85f;fill.transform.rotation=Quaternion.Euler(25,120,0);
+            Camera c=new GameObject("Camera",typeof(Camera)).GetComponent<Camera>();c.orthographic=true;c.cullingMask=1<<31;c.clearFlags=CameraClearFlags.SolidColor;c.backgroundColor=new Color(.145f,.17f,.20f);c.nearClipPlane=.01f;c.farClipPlane=100;c.allowHDR=true;c.GetUniversalAdditionalCameraData().renderPostProcessing=false;return c;
         }
         static void Fit(Camera c,Bounds b,float aspect,Vector3 direction)
         {
@@ -285,6 +317,7 @@ namespace Kocp.Weapons.Editor
                 foreach(var e in entries)
                 {
                     GameObject go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(e.prefab));objects.Add(go);Bounds b=BoundsOf(go);
+                    foreach(var t in go.GetComponentsInChildren<Transform>(true))t.gameObject.layer=31;
                     Fit(c,b,2,new Vector3(1,.32f,.24f));Render(c,Output+"/Preview/"+e.id+"_ThreeQuarter.png");
                     Fit(c,b,2,new Vector3(-1,.25f,-.22f));Render(c,Output+"/Preview/"+e.id+"_Reverse.png");
                     Fit(c,b,2,new Vector3(1,0,0));Render(c,Output+"/Preview/"+e.id+"_Side.png");

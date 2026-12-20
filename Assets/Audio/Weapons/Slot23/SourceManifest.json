@@ -1,0 +1,235 @@
+{
+  "recordings": [
+    {
+      "file": "X_39P.wav",
+      "model": "Walther PPQ",
+      "url": "https://raw.githubusercontent.com/buddingmonkey/FreeFirearmsSFXLibrary/beb2f4041f3d6740fa0aeaf0e71159bd65a78c1b/Prepared%20SFX/Walther%20PPQ/X_39P.wav",
+      "sha256": "d679a3cd87eae2898d984159f83544392932e6b77526045b672e3aaa9c2dda9f",
+      "bytes": 9069762,
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "V_27P.wav",
+      "model": "Smith & Wesson 642",
+      "url": "https://raw.githubusercontent.com/buddingmonkey/FreeFirearmsSFXLibrary/beb2f4041f3d6740fa0aeaf0e71159bd65a78c1b/Prepared%20SFX/Smith%20%26%20Wesson%20642/V_27P.wav",
+      "sha256": "dc9a11f7e6544139f38cadccf3373fed733f2e000caca1b2328575293838fc58",
+      "bytes": 6034334,
+      "license": "CC0-1.0"
+    }
+  ],
+  "sourceLicense": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary/blob/beb2f4041f3d6740fa0aeaf0e71159bd65a78c1b/LICENSE",
+  "authors": [
+    "Ben Jaszczak",
+    "Brian Nelson",
+    "Kevin Heras",
+    "Matthew Nanney"
+  ],
+  "adaptation": "Glock 18 and M9A3 use Pistol9 / Walther PPQ 9mm category recordings, not same-model recordings. Glock 18 playback uses pitch 1.08 and gain -1 dB, with one clip per accepted automatic shot. Revolver357 uses S&W 642 .38 Special. Launcher, grenade and crossbow are original synthesized game sounds.",
+  "proceduralLicense": "Original project-authored assets; no third-party samples.",
+  "clips": [
+    {
+      "bank": "Pistol9",
+      "file": "SG_Pistol9_01.wav",
+      "source": "X_39P.wav",
+      "seconds": 0.78,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -24.24,
+      "sha256": "576c29a26c31d44e1ac2ebb34758b0689c8a41a0fe73d3020f5f156f788c09d3"
+    },
+    {
+      "bank": "Pistol9",
+      "file": "SG_Pistol9_02.wav",
+      "source": "X_39P.wav",
+      "seconds": 0.78,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -24.66,
+      "sha256": "988b521f9a4917721856949bccac8f9f1e5b861c2a17cb3a4d8a72aad2f9925c"
+    },
+    {
+      "bank": "Pistol9",
+      "file": "SG_Pistol9_03.wav",
+      "source": "X_39P.wav",
+      "seconds": 0.78,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -25.98,
+      "sha256": "0be6c9450519a49d8daf4236b0315ea13d9b902476d22023e6580586d5ca7198"
+    },
+    {
+      "bank": "Revolver357",
+      "file": "SG_Revolver357_01.wav",
+      "source": "V_27P.wav",
+      "seconds": 0.78,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -26.49,
+      "sha256": "a8a649c2e9824ba2e6c2c3100f9b24f744d736d254f862c16964bf8051d5117a"
+    },
+    {
+      "bank": "Revolver357",
+      "file": "SG_Revolver357_02.wav",
+      "source": "V_27P.wav",
+      "seconds": 0.78,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -26.4,
+      "sha256": "2f4b42874b78a86e94c3d5b8533a0c5f78a6940bb5d6cb506b016bb6ab38f498"
+    },
+    {
+      "bank": "Launcher",
+      "file": "SG_Launcher_01.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 1.15,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -9.74,
+      "rms120msDbFS": -24.0,
+      "sha256": "3594a951050ee946432f416b30ae481888f0ba9293898d9e202f09f2985e0723"
+    },
+    {
+      "bank": "Launcher",
+      "file": "SG_Launcher_02.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 1.15,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -9.97,
+      "rms120msDbFS": -24.0,
+      "sha256": "b7be37ecd6ff21cf90b8b3dde06d1fbe00652ca04281cd73db6cc0e16e5a0814"
+    },
+    {
+      "bank": "Launcher",
+      "file": "SG_Launcher_03.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 1.15,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -10.0,
+      "rms120msDbFS": -24.0,
+      "sha256": "1fcfb38fdba09ed3b4ef3c0282512ea9d9d3858a38d0bc5c55541451e18d164f"
+    },
+    {
+      "bank": "Launcher",
+      "file": "SG_Launcher_04.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 1.15,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -10.33,
+      "rms120msDbFS": -24.0,
+      "sha256": "311aeac17c73471501513734d087a39d0fbf3c993439c0ca0c22bbf0127fe281"
+    },
+    {
+      "bank": "GrenadeLauncher",
+      "file": "SG_GrenadeLauncher_01.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -10.32,
+      "rms120msDbFS": -24.0,
+      "sha256": "9496e07a870e9e1d8ba585ad3afabee219b94590a2193956bbb680029cca8b89"
+    },
+    {
+      "bank": "GrenadeLauncher",
+      "file": "SG_GrenadeLauncher_02.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -9.51,
+      "rms120msDbFS": -24.0,
+      "sha256": "b9ad2a72555b3d4628dc006ea41a5dd6bd710a9eb3f9e90ae00f85fbf67c12f7"
+    },
+    {
+      "bank": "GrenadeLauncher",
+      "file": "SG_GrenadeLauncher_03.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -10.33,
+      "rms120msDbFS": -24.0,
+      "sha256": "994d29d197cb36f8300e6056c47ded554c506029430af3f1ba89d50dc3d8ea1e"
+    },
+    {
+      "bank": "GrenadeLauncher",
+      "file": "SG_GrenadeLauncher_04.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.8,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -10.94,
+      "rms120msDbFS": -24.0,
+      "sha256": "59c8aad66a9dcbabb2c7044e54d29e6699b38b9f2e952b8a4ce53e94c667c8a8"
+    },
+    {
+      "bank": "Crossbow",
+      "file": "SG_Crossbow_01.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.58,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.49,
+      "rms120msDbFS": -24.0,
+      "sha256": "e5c4311419c55eff765ef438621f84faaf47a926d15580086f3cc80eca1429ef"
+    },
+    {
+      "bank": "Crossbow",
+      "file": "SG_Crossbow_02.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.58,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -24.24,
+      "sha256": "73dcc15afa3d57a58a7de2dc89101897f24a45664a46e29612251a445ac7ce61"
+    },
+    {
+      "bank": "Crossbow",
+      "file": "SG_Crossbow_03.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.58,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.66,
+      "rms120msDbFS": -24.0,
+      "sha256": "97cfe0695edfbb27354b7a67aaa931a97b4e01f5b32bbc714a6d25f4407386dd"
+    },
+    {
+      "bank": "Crossbow",
+      "file": "SG_Crossbow_04.wav",
+      "source": "Original procedural synthesis; seed and recipe in prepare_slot23.py",
+      "seconds": 0.58,
+      "sampleRate": 48000,
+      "channels": 1,
+      "bits": 16,
+      "truePeakDbTP": -6.3,
+      "rms120msDbFS": -24.82,
+      "sha256": "9a1cce2deeffa67003ef7fbdd194dbb9397e6449a449ce0da5c67686358be2cf"
+    }
+  ]
+}

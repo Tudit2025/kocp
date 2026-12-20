@@ -48,7 +48,7 @@ namespace Kocp.Appearance.Tests
                 for (int i = 0; i < 20; i++) yield return null;
                 Assert.That(wardrobe.Animation.CurrentPose, Is.Not.Null);
                 Assert.That(appearance.Target.sharedMesh, Is.Not.Null);
-                Assert.That(appearance.Target.sharedMaterials.Length, Is.LessThanOrEqualTo(7));
+                Assert.That(appearance.Target.sharedMaterials.Length, Is.LessThanOrEqualTo(9));
             }
             string json = appearance.SaveJson();
             int rounds = wardrobe.Weapons.State.Rounds;

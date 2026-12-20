@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7192e4f19c6246d2b57c933693d75eef, type: 3}
+  m_Name: armor_repair
+  m_EditorClassIdentifier: Kocp.Consumables::Kocp.Consumables.ConsumableDefinition
+  Id: armor_repair
+  Label: "\u62A4\u7532\u7EF4\u4FEE\u5305"
+  Kind: 1
+  Color: {r: 0.39215687, g: 0.6627451, b: 1, a: 1}
+  Icon: {fileID: 2800000, guid: e0f66ca12b66e0043a6500a305e07f52, type: 2}
+  HeldPrefab: {fileID: 969499779909386207, guid: a55ef8d8e2b027244b3cf1ffa4f84cb1, type: 3}
+  ThrowablePrefab: {fileID: 0}
+  Projectile: {fileID: 0}
+  Width: 1
+  Height: 1
+  StackLimit: 2
+  BudgetCost: 4
+  ProvisionalPrice: 0
+  UseSeconds: 3
+  MovementMultiplier: 0.45
+  InterruptOnDamage: 1
+  InterruptOnMovement: 0
+  Motion: 0
+  ContactLocal: {x: 0.03, y: 1.27, z: 0.2}
+  ContactEuler: {x: 0, y: -35, z: 0}
+  Amount: 50
+  Duration: 8
+  Rate: 8
+  CompletionEffect: {fileID: 5474886857598249834, guid: ec3bd998ac9491a45adf833638a0073f, type: 3}
+  PrepareSound: {fileID: 11400000, guid: 88191bae8a5c8974c8d05983c49f491d, type: 2}
+  UseSound: {fileID: 11400000, guid: cd6bffc6095e8a14992d24c318359d2d, type: 2}
+  CompleteSound: {fileID: 11400000, guid: 25e03fa6c6bed8943bfe155d6fb43b66, type: 2}
+  CancelSound: {fileID: 11400000, guid: 876c5e5c06db7574daa60774793c2e84, type: 2}
+  DetonateSound: {fileID: 0}

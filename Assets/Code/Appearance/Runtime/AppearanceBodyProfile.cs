@@ -10,6 +10,8 @@ namespace Kocp.Appearance
         public int revision = 1;
         public Mesh referenceBody;
         public string[] boneNames, regionNames;
+        [Tooltip("Explicitly supported source body IDs for style/color migration. Geometry is never reused.")]
+        public string[] migrateFromBodyIds = Array.Empty<string>();
 
         public void Validate()
         {

@@ -10,7 +10,9 @@ $taskStage = [IO.Path]::GetFullPath((Join-Path $taskRoot $Stage))
 $taskLogs = Join-Path $taskRoot 'Logs/Architecture'
 New-Item -ItemType Directory -Force -Path $taskLogs | Out-Null
 . (Join-Path $PSScriptRoot '../Unity/StageProject.ps1')
-Sync-UnityProjectStage -WorkspaceRoot $taskRoot -StageRoot $taskStage
+Sync-UnityProjectStage -WorkspaceRoot $taskRoot -StageRoot $taskStage -RelativePaths @(
+    'Assets', 'Packages', 'ProjectSettings', 'Tools/MapPaths/catalog.json'
+)
 if ($StageOnly) { Write-Output "Staged: $taskStage"; exit 0 }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $results = Join-Path $taskLogs "Results-$stamp.xml"

@@ -93,10 +93,54 @@ namespace Kocp.SceneReview.Editor
             }
             review.PlayerPreview = demo.EditorPreviews[0].transform;
             review.SetView(0); EditorUtility.SetDirty(review);
+            ParkWorldMapBuilder.ConfigureCurrentScene();
             AssetDatabase.SaveAssets(); EditorSceneManager.SaveScene(scene, ScenePath);
             report.characterPrefabs = paths; report.sourceAssetsUnchanged = before == Hash(protectedPaths);
             if (!report.sourceAssetsUnchanged) throw new InvalidOperationException("A source park, body, outfit or material asset changed.");
             File.WriteAllText(Output + "/BuildReport.json", JsonUtility.ToJson(report, true) + "\n"); AssetDatabase.Refresh();
+        }
+
+        // Refresh only authored appearance previews; preserve gameplay and scene settings.
+        public static void RefreshAppearancePreviews(bool refreshWeaponPose = false)
+        {
+            var review = Object.FindFirstObjectByType<ParkVisualReview>();
+            var encounter = Object.FindFirstObjectByType<ParkAiEncounter>();
+            var demo = review.GetComponent<ParkPrototype03Demo>();
+            var actors = new[] { review.ScenePlayer.gameObject }.Concat(encounter.Guards.Select(g => g.gameObject)).ToArray();
+            string[] names = { "Alpha03_Player", "Bravo03_Patrol", "Charlie03_Patrol", "Delta03_Patrol" };
+            for (int i = 0; i < actors.Length; i++)
+            {
+                // Keep existing preview object IDs and weapon geometry. Only replace the dressed surface.
+                var fresh = Preview(actors[i], Output + "/Characters/" + names[i] + ".prefab", names[i], i == 2 ? .65f : .12f);
+                try
+                {
+                    var target = demo.EditorPreviews[i].transform.Find("Dressed body");
+                    var source = fresh.transform.Find("Dressed body");
+                    if (!target || !source) throw new InvalidOperationException("Park dressed body preview is missing.");
+                    target.GetComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+                    target.GetComponent<MeshRenderer>().sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials;
+                    EditorUtility.SetDirty(target.GetComponent<MeshRenderer>());
+                    if (refreshWeaponPose)
+                    {
+                        // Keep scene object IDs while updating the cached weapon to the newly baked arms.
+                        var remaining = demo.EditorPreviews[i].GetComponentsInChildren<MeshFilter>(true)
+                            .Where(f => f.transform.parent == demo.EditorPreviews[i].transform && f.name != "Dressed body").ToList();
+                        foreach (var part in fresh.GetComponentsInChildren<MeshFilter>())
+                        {
+                            if (part.name == "Dressed body") continue;
+                            var match = remaining.Find(f => f.sharedMesh == part.sharedMesh && f.name == part.name);
+                            if (!match) throw new InvalidOperationException("Cached park weapon preview does not match: " + part.name);
+                            remaining.Remove(match);
+                            match.transform.SetLocalPositionAndRotation(part.transform.localPosition, part.transform.localRotation);
+                            match.transform.localScale = part.transform.localScale;
+                            EditorUtility.SetDirty(match.transform);
+                        }
+                    }
+                    foreach (Transform child in demo.EditorPreviews[i].transform)
+                        if (child != target && child.name == "Dressed body") child.gameObject.SetActive(false);
+                }
+                finally { Object.DestroyImmediate(fresh); }
+            }
         }
 
         static void Migrate(GameObject actor, GameObject source, AppearanceCatalog catalog, AppearanceSelection selection, string name)
@@ -108,6 +152,8 @@ namespace Kocp.SceneReview.Editor
 
         static void SaveCharacter(GameObject actor, string path)
         {
+            foreach (Transform child in actor.transform)
+                if (child.name == "Editor Preview 03") child.gameObject.SetActive(false);
             var external = new List<(Component component, string property, Object value)>();
             foreach (var component in actor.GetComponentsInChildren<Component>(true))
             {
@@ -147,6 +193,9 @@ namespace Kocp.SceneReview.Editor
             var source = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath));
             try
             {
+                // Historical prefabs can contain an editor preview. Never bake a preview of that preview.
+                foreach (Transform child in source.transform)
+                    if (child.name == "Editor Preview 03") child.gameObject.SetActive(false);
                 var appearance = source.GetComponent<CharacterAppearance>(); appearance.Apply(appearance.Selection);
                 var animation = source.GetComponent<ProceduralAnimator>(); animation.AutomaticEvaluation = false; animation.StateSource = null;
                 var weapons = source.GetComponent<WeaponGameInput>().Weapons; weapons.Initialize(); animation.Initialize(new Ground());
@@ -182,6 +231,7 @@ namespace Kocp.SceneReview.Editor
             if (!existing) { AssetDatabase.CreateAsset(mesh, path); return mesh; }
             existing.Clear(false); existing.indexFormat = mesh.indexFormat;
             existing.vertices = mesh.vertices; existing.normals = mesh.normals; existing.uv = mesh.uv; existing.tangents = mesh.tangents;
+            for(int ch=1;ch<=3;ch++){var values=new System.Collections.Generic.List<Vector3>();mesh.GetUVs(ch,values);if(values.Count>0)existing.SetUVs(ch,values);}
             existing.boneWeights = mesh.boneWeights; existing.bindposes = mesh.bindposes; existing.subMeshCount = mesh.subMeshCount;
             for (int i = 0; i < mesh.subMeshCount; i++) existing.SetTriangles(mesh.GetTriangles(i), i, false);
             AppearanceBlendShapes.Copy(mesh, existing); existing.bounds = mesh.bounds;

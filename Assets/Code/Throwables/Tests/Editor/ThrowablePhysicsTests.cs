@@ -139,11 +139,11 @@ namespace Kocp.Throwables.Tests
         public void AdapterUsesExistingArmorDamageAndHitDirection()
         {
             var value = Create("Combat target"); var target = value.AddComponent<DamageableTarget>();
-            target.MaximumTorsoArmor = 100; target.ResetTarget(); var adapter = value.AddComponent<ThrowableDamageAdapter>();
+            target.MaximumArmor = 100; target.ResetTarget(); var adapter = value.AddComponent<ThrowableDamageAdapter>();
             int events = 0; target.Damaged += _ => events++;
             adapter.ReceiveHit(new ThrowableHit(null, Vector3.zero, Vector3.forward, 40));
             Assert.That(target.HitCount, Is.EqualTo(1)); Assert.That(events, Is.EqualTo(1));
-            Assert.That(target.TorsoArmor, Is.LessThan(100)); Assert.That(target.LastHit.Direction, Is.EqualTo(Vector3.forward));
+            Assert.That(target.Armor, Is.LessThan(100)); Assert.That(target.LastHit.Direction, Is.EqualTo(Vector3.forward));
         }
         [TestCase(90f)] [TestCase(0f)]
         public void BlastImpactReachesFatalCombatEventWithDistanceFalloffAndContactPoint(float impulse)
@@ -188,6 +188,21 @@ namespace Kocp.Throwables.Tests
             Physics.SyncTransforms();
             Assert.That(spawner.TrySpawn(new ThrowLaunch(owner, new Vector3(0, 1, 1), Vector3.forward)), Is.False);
             Assert.That(spawner.TrySpawn(new ThrowLaunch(owner, new Vector3(0, 1, 2), Vector3.forward)), Is.False);
+        }
+
+        [Test]
+        public void FailingSpawnObserverCannotProduceAnUnpaidProjectileOrSkipOtherObservers()
+        {
+            var prefab = Projectile(); prefab.gameObject.SetActive(false);
+            var spawner = Create("Spawner").AddComponent<RigidbodyThrowableSpawner>(); spawner.Prefab = prefab;
+            ThrowableProjectile accepted = null;
+            spawner.Spawned += _ => throw new System.InvalidOperationException("broken spawn observer");
+            spawner.Spawned += projectile => { accepted = projectile; objects.Add(projectile.gameObject); };
+            var session = new ThrowSession(1, .5f);
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("broken spawn observer"));
+            Assert.That(session.TryThrow(() => spawner.TrySpawn(new ThrowLaunch(null, Vector3.up * 3, Vector3.forward))), Is.True);
+            Assert.That(accepted, Is.Not.Null); Assert.That(accepted.Armed, Is.True);
+            Assert.That(session.Remaining, Is.Zero); Assert.That(session.CooldownRemaining, Is.EqualTo(.5f));
         }
     }
 }

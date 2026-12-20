@@ -7,7 +7,6 @@ namespace Kocp.WeaponGameplay
     {
         public static float BaseWeight(float distance,float inner,float outer)=>Mathf.Max(0,(outer-distance)/(outer-inner));
         public static float RangeFactor(float distance,float range)=>Mathf.Clamp01((2*range-distance)/range);
-        public static float Accuracy(float accuracy,float loss,float distance,float range,float suppression)=>Mathf.Max(0,accuracy-loss)*RangeFactor(distance,range)*suppression;
         public static float FanAngle(int pellet,int count,float spacing)=>(pellet-(count-1)*.5f)*spacing;
         public static Vector3 ShotUp(Vector3 direction)
         {

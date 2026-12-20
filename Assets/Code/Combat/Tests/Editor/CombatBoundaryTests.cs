@@ -20,7 +20,7 @@ namespace Kocp.Combat.Tests
         [Test] public void CombatAssemblyDoesNotDependOnWeaponsAnimationOrInput()
         {
             Assert.That(typeof(DamageableTarget).Assembly.GetReferencedAssemblies()
-                .Any(a => a.Name.StartsWith("Kocp.") || a.Name == "Unity.InputSystem"), Is.False);
+                .Any(a => (a.Name.StartsWith("Kocp.") && a.Name != "Kocp.Health") || a.Name == "Unity.InputSystem"), Is.False);
         }
         [Test] public void DamageAndResetNeverChangeActorTransformWithOrWithoutObservers()
         {

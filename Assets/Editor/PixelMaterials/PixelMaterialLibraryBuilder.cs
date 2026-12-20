@@ -31,7 +31,7 @@ namespace Kocp.PixelMaterials.Editor
         [Serializable] public class Definition
         {
             public string id, family, group, pattern, source, color, accent;
-            public float smoothness, normalStrength, metallic, alpha, emission;
+            public float smoothness, normalStrength, metallic, alpha, emission, variation;
         }
 
         [Serializable] public class BuildReport
@@ -43,15 +43,25 @@ namespace Kocp.PixelMaterials.Editor
         }
 
         [MenuItem("Tools/KOCP/Pixel Materials/Rebuild Library and Gallery")]
-        public static void Build()
+        public static void Build() => BuildSelection(false);
+
+        [MenuItem("Tools/KOCP/Pixel Materials/Rebuild Clothing Materials")]
+        public static void BuildClothing() => BuildSelection(true);
+
+        static void BuildSelection(bool clothingOnly)
         {
-            if (!Application.isBatchMode && string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
+            if (!clothingOnly && !Application.isBatchMode && string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
                 throw new InvalidOperationException("Save the current untitled scene before generating an additive material gallery.");
             sourceRoot = Path.Combine(Directory.GetCurrentDirectory(), "Tools/PixelMaterials");
             string[] arguments = Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < arguments.Length; i++)
                 if (arguments[i] == "-pixelMaterialSourceRoot") sourceRoot = arguments[i + 1];
             config = JsonUtility.FromJson<LibraryConfig>(File.ReadAllText(Path.Combine(sourceRoot, "materials.json")));
+            if (clothingOnly)
+            {
+                string[] families = { "Cloth", "Denim", "Tactical", "Webbing", "Leather", "Rubber", "Sportswear" };
+                config.materials = config.materials.Where(d => families.Contains(d.family)).ToArray();
+            }
             if (config.tileMetres <= 0 || config.materials.Length == 0)
                 throw new InvalidOperationException("Invalid material library configuration.");
             int colorSize = Mathf.RoundToInt(config.tileMetres * config.albedoPixelsPerMetre);
@@ -73,6 +83,8 @@ namespace Kocp.PixelMaterials.Editor
             {
                 foreach (Definition def in config.materials)
                 {
+                    var owned = AssetDatabase.LoadAssetAtPath<Material>(Output + "/Materials/" + def.group + "/M_" + def.id + ".mat");
+                    if (owned && owned.shader.name == "KOCP/Character Pixel Surface") { materials.Add(owned); continue; }
                     Shader materialShader = def.emission > 0 ? Shader.Find("KOCP/Pixel Emissive") : shader;
                     if (!materialShader || !materialShader.isSupported) throw new InvalidOperationException("Material shader is unavailable: " + def.id);
                     Texture2D albedo = BuildAlbedo(def, colorSize);
@@ -122,7 +134,7 @@ namespace Kocp.PixelMaterials.Editor
                     materials.Add(material);
                 }
                 AssetDatabase.SaveAssets();
-                BuildGallery(materials);
+                if (!clothingOnly) BuildGallery(materials);
                 Validate(materials, colorSize, normalSize);
                 var report = new BuildReport
                 {
@@ -133,7 +145,7 @@ namespace Kocp.PixelMaterials.Editor
                     sourceCredit = "Powered by Poly Haven; source assets CC0-1.0; see Tools/PixelMaterials/sources.json.",
                     materialIds = config.materials.Select(d => d.id).ToArray(), pending = config.pending
                 };
-                File.WriteAllText(Output + "/BuildReport.json", JsonUtility.ToJson(report, true) + "\n");
+                File.WriteAllText(Output + (clothingOnly ? "/ClothingReport.json" : "/BuildReport.json"), JsonUtility.ToJson(report, true) + "\n");
                 AssetDatabase.Refresh();
                 Debug.Log("PIXEL_MATERIAL_BUILD_OK: " + materials.Count + " materials; 32x32 / 64x64; 10 / 20 px per metre.");
             }
@@ -222,6 +234,7 @@ namespace Kocp.PixelMaterials.Editor
                     // Seven restrained shades retain large source forms without photographic noise.
                     float shade = Mathf.Round(value * 1.5f) / 1.5f;
                     float contrast = def.family == "Grass" || def.family == "Bark" || def.family == "Masonry" ? .16f : .10f;
+                    if (def.variation > 0) contrast = def.variation;
                     Color color = baseColor * (1 + shade * contrast);
                     color.a = 1;
                     pixels[i] = color;
@@ -250,7 +263,12 @@ namespace Kocp.PixelMaterials.Editor
                             break;
                         case "foliage": color *= .72f + .16f * Mathf.Round(noise * 4); break;
                         case "hair": color *= .85f + .09f * Mathf.Round((.5f + .5f * Mathf.Sin(u * 16 * Mathf.PI)) * 3); break;
-                        case "webbing": color *= y % 2 == 0 ? 1.04f : .93f; break;
+                        case "webbing": color *= y % 2 == 0 ? 1.14f : .86f; break;
+                        case "fabric":
+                            // Five broad, tileable shades at the library's real 10 px/m density.
+                            float amplitude = def.variation > 0 ? def.variation : .04f;
+                            color *= 1 + (Mathf.Round(noise * 4) / 2 - 1) * amplitude;
+                            break;
                         case "skin": color *= .98f + Mathf.Round(noise * 2) * .02f; break;
                         case "flat": break;
                         default: color *= .96f + Mathf.Round(noise * 2) * .04f; break;
@@ -281,9 +299,10 @@ namespace Kocp.PixelMaterials.Editor
                     return tileU < .06f || tileV < .06f ? -.035f : .025f * Mathf.Sin(tileU * Mathf.PI) + .018f * tileV;
                 case "foliage": return .03f * PeriodicNoise(u, v);
                 case "hair": return .006f * Mathf.Sin(u * 16 * Mathf.PI) + .002f * PeriodicNoise(u, v);
-                case "webbing": return .004f * Mathf.Cos(v * 32 * Mathf.PI);
+                case "webbing": return .006f * Mathf.Cos(v * 32 * Mathf.PI);
                 case "fabric": case "plaid": case "stripes": case "panels":
-                    return .002f * Mathf.Sin(2 * Mathf.PI * (u * 12 + v * 8));
+                    return .004f * Mathf.Sin(2 * Mathf.PI * (u * 12 + v * 8))
+                        + .002f * Mathf.Cos(2 * Mathf.PI * (u * 8 - v * 12));
                 case "brushed": return .001f * Mathf.Sin(u * 48 * Mathf.PI);
                 case "skin": return .0005f * PeriodicNoise(u, v);
                 default: return .003f * PeriodicNoise(u, v);
@@ -356,6 +375,12 @@ namespace Kocp.PixelMaterials.Editor
                 throw new InvalidOperationException("Duplicate material identifiers.");
             foreach (Material material in materials)
             {
+                if (material.shader.name == "KOCP/Character Pixel Surface")
+                {
+                    if (ShaderUtil.ShaderHasError(material.shader) || !material.GetTexture("_PatternAtlas") || !material.GetTexture("_ProfileData"))
+                        throw new InvalidOperationException("Invalid shared character surface: " + material.name);
+                    continue;
+                }
                 Texture albedo = material.GetTexture("_BaseMap"), normal = material.GetTexture("_BumpMap");
                 if (!albedo || albedo.width != colorSize || albedo.height != colorSize || !normal || normal.width != normalSize || normal.height != normalSize)
                     throw new InvalidOperationException("Texture density failure: " + material.name);

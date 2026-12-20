@@ -43,6 +43,8 @@ namespace Kocp.AI.ParkDemo
                 if (!sight) continue;
                 sight.ViewAngle = Mathf.Clamp(playerVision.ViewAngle, 1, 360);
                 sight.EyeHeight = Mathf.Max(0, playerVision.EyeHeight);
+                // Sync base distances only; each guard keeps its authored ViewDistanceRatio.
+                sight.RearViewDistance = Mathf.Max(0, playerVision.RearViewDistance);
                 sight.ViewDistance = playerVision.DistanceAt(brain.Actor != null ? brain.Actor.Position : brain.transform.position);
                 sight.OcclusionMask = playerVision.OccluderLayers;
             }

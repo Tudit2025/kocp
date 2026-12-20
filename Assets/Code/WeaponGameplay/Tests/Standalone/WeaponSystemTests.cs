@@ -21,7 +21,8 @@ namespace Kocp.WeaponGameplay.Tests
             {
                 Calls++; Context = context;
                 return GunplayResolver.Resolve(context.Definition, context.Origin, context.Cursor,
-                    context.Bloom, context.Suppression, Array.Empty<DamageableTarget>(), null, context.Seed, stanceLoss: context.StanceLoss);
+                    context.BloomDegrees, context.Suppression, Array.Empty<DamageableTarget>(), null, context.Seed, stanceSpreadDegrees: context.StanceSpreadDegrees,
+                    spreadRandom: context.SpreadRandom);
             }
         }
 
@@ -49,22 +50,42 @@ namespace Kocp.WeaponGameplay.Tests
         { foreach (var item in cleanup) if (item) Object.DestroyImmediate(item); cleanup.Clear(); }
 
         [Test]
-        public void ShotgunSnapshotsOldAccuracyAndCommitsOneShellWithoutCharacter()
+        public void ShotgunSnapshotsPreShotAngleAndCommitsOneShellWithoutCharacter()
         {
-            var definition = Definition(); definition.pellets = 7; definition.bloomPerShot = .15f;
+            var definition = Definition(); definition.pellets = 7; definition.bloomPerShotDegrees = .15f;
             var system = new WeaponSystem(new[] { definition }); var world = new ShotWorld();
             int shots = 0, resolutions = 0;
             system.ShotFired += _ => shots++;
             system.GunplayResolved += _ => resolutions++;
             Press(system); Assert.That(Fire(system, world), Is.True);
-            Assert.That(world.Context.Bloom, Is.Zero);
-            Assert.That(world.Context.StanceLoss, Is.EqualTo(.32f).Within(.00001f));
-            Assert.That(system.LastShot.Accuracy, Is.EqualTo(.384f).Within(.00001f));
+            Assert.That(world.Context.BloomDegrees, Is.Zero);
+            Assert.That(world.Context.StanceSpreadDegrees, Is.EqualTo(2.64f).Within(.00001f));
+            Assert.That(system.LastShot.SpreadHalfAngleDegrees, Is.EqualTo(4.048f).Within(.00001f));
             Assert.That(system.LastShot.Pellets.Length, Is.EqualTo(7));
-            Assert.That(system.State.Bloom, Is.EqualTo(.15f));
-            Assert.That(system.State.RecoilOffset.magnitude, Is.EqualTo(definition.recoilPerShot).Within(.00001f));
+            Assert.That(system.State.BloomDegrees, Is.EqualTo(.15f));
+            Assert.That(system.State.RecoilOffset.magnitude, Is.EqualTo(WeaponRecoilMath.AimKickDistance(definition.recoilPerShot,
+                1 - definition.SpreadFraction(system.LastShot.SpreadHalfAngleDegrees))).Within(.00001f));
             Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity - 1));
             Assert.That(shots, Is.EqualTo(1)); Assert.That(resolutions, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AngularDispersionUsesPreShotAccuracyWithoutMovingTheCursor()
+        {
+            var definition = Definition(); definition.pellets = 7;
+            var system = new WeaponSystem(new[] { definition }); var world = new ShotWorld();
+            Vector3 cursor = Vector3.forward * 10;
+            system.SetCommand(false, false, false, cursor, aiming: true); system.Tick(3);
+            system.SetCommand(true, true, false, cursor, aiming: true); system.Tick(0);
+            Assert.That(system.ProcessFire(world, Vector3.zero, Vector3.zero), Is.True);
+            Assert.That(system.LastShot.SpreadHalfAngleDegrees, Is.EqualTo(WeaponSpreadMath.MinimumHalfAngleDegrees));
+            foreach (var pellet in system.LastShot.Pellets)
+            {
+                Assert.That(pellet.AngularOffsetDegrees.magnitude, Is.LessThanOrEqualTo(WeaponSpreadMath.MinimumHalfAngleDegrees));
+                Assert.That(Vector3.Angle(pellet.NominalDirection, pellet.Direction), Is.LessThanOrEqualTo(WeaponSpreadMath.MinimumHalfAngleDegrees + .01f));
+            }
+            Assert.That(system.LastShot.Cursor, Is.EqualTo(cursor)); Assert.That(system.InputAimPoint, Is.EqualTo(cursor));
+            Assert.That(system.State.BloomDegrees, Is.EqualTo(definition.bloomPerShotDegrees));
         }
 
         [TestCase("permission")][TestCase("sprint")][TestCase("holster")]
@@ -81,7 +102,7 @@ namespace Kocp.WeaponGameplay.Tests
             Press(system, gate == "sprint");
             Assert.That(Fire(system, world, gate != "permission"), Is.False);
             Assert.That(world.Calls, Is.Zero); Assert.That(shots, Is.Zero);
-            Assert.That(system.State.Rounds, Is.EqualTo(rounds)); Assert.That(system.State.Bloom, Is.Zero);
+            Assert.That(system.State.Rounds, Is.EqualTo(rounds)); Assert.That(system.State.BloomDegrees, Is.Zero);
         }
 
         [Test]
@@ -112,15 +133,16 @@ namespace Kocp.WeaponGameplay.Tests
         [Test]
         public void SwitchingPreservesAmmoAndRecoversEachWeaponsBloomAndRecoil()
         {
-            var definition = Definition(); definition.bloomRecovery = .01f;
+            var definition = Definition(); definition.spreadRecoveryRate = .0625f;
             var system = new WeaponSystem(new[] { definition, definition }); var other = new WeaponSystem(new[] { definition });
             Press(system); Fire(system, new ShotWorld()); system.RequestEquip(1); system.Tick(.1f);
-            Assert.That(system.State.Bloom, Is.Zero); Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity));
+            Assert.That(system.State.BloomDegrees, Is.Zero); Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity));
             system.RequestEquip(0);
-            Assert.That(system.State.Bloom, Is.EqualTo(definition.bloomPerShot - .001f).Within(.00001f));
+            float response=definition.spreadRecoveryRate;
+            Assert.That(system.State.BloomDegrees, Is.EqualTo(definition.bloomPerShotDegrees*Mathf.Exp(-response*.1f)).Within(.00001f));
             Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity - 1));
-            Assert.That(other.State.Rounds, Is.EqualTo(definition.capacity)); Assert.That(other.State.Bloom, Is.Zero);
-            system.Tick(20); Assert.That(system.State.Bloom, Is.Zero); Assert.That(system.State.RecoilOffset, Is.EqualTo(Vector3.zero));
+            Assert.That(other.State.Rounds, Is.EqualTo(definition.capacity)); Assert.That(other.State.BloomDegrees, Is.Zero);
+            system.Tick(200); Assert.That(system.State.BloomDegrees, Is.Zero); Assert.That(system.State.RecoilOffset, Is.EqualTo(Vector3.zero));
         }
 
         [Test]
@@ -163,29 +185,36 @@ namespace Kocp.WeaponGameplay.Tests
         public void FasterBloomRemainsCappedAndFrameIndependent()
         {
             var definition = Definition();
-            Assert.That(definition.bloomPerShot, Is.EqualTo(.0675f));
+            Assert.That(definition.bloomPerShotDegrees, Is.EqualTo(.7425f));
             var a = new WeaponState(definition); var b = new WeaponState(definition);
             for (int i = 0; i < 100; i++) { a.AddGunplayImpulse(Vector3.forward); b.AddGunplayImpulse(Vector3.forward); }
-            Assert.That(a.AccuracyLoss, Is.EqualTo(definition.baseAccuracy));
+            Assert.That(a.SpreadHalfAngleDegrees, Is.EqualTo(definition.maxHalfAngleDegrees).Within(.00001f));
             for (int i = 0; i < 60; i++) a.RecoverGunplay(1f / 60);
             b.RecoverGunplay(1);
-            Assert.That(a.Bloom, Is.EqualTo(b.Bloom).Within(.00001f));
+            Assert.That(a.BloomDegrees, Is.EqualTo(b.BloomDegrees).Within(.00001f));
             Assert.That(a.RecoilOffset.magnitude, Is.EqualTo(b.RecoilOffset.magnitude).Within(.00001f));
         }
 
         [Test]
-        public void ShippedDefinitionsUseDoubleRecoveryAndSharedMovingUnaimedBaseline()
+        public void ShippedDefinitionsDoubleSpreadAndPreservePerWeaponRecoveryTime()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<WeaponGameCatalog>("Assets/Game/Weapons/WeaponCatalog.asset");
-            Assert.That(catalog.weapons.Length, Is.EqualTo(12));
-            foreach (var definition in catalog.weapons)
+            Assert.That(Array.FindAll(catalog.weapons,d=>d.slot==WeaponSlot.Primary).Length, Is.EqualTo(12));
+            foreach (var d in catalog.weapons)
             {
-                bool shotgun = definition.id == "bm4" || definition.id == "m500";
-                bool precision = definition.id == "sr25sr93j1" || definition.id == "sscm";
-                Assert.That(definition.gunplayVersion, Is.EqualTo(3), definition.id);
-                Assert.That(definition.bloomPerShot, Is.EqualTo(shotgun ? .15f : precision ? .18f : .0675f).Within(.00001f), definition.id);
-                Assert.That(definition.bloomRecovery, Is.EqualTo(shotgun ? .30f : .44f), definition.id);
-                Assert.That(definition.unaimedAccuracyMultiplier, Is.EqualTo(.6f), definition.id);
+                Assert.That(d.gunplayVersion, Is.EqualTo(6), d.id);
+                Assert.That(d.aimedHalfAngleDegrees, Is.EqualTo(.44f * 2), d.id);
+                Assert.That(d.unaimedHalfAngleDegrees, Is.EqualTo(1.76f * 2), d.id);
+                Assert.That(d.maxHalfAngleDegrees, Is.EqualTo(3.08f * 2), d.id);
+                bool shotgun = d.id == "bm4" || d.id == "m500";
+                bool precision = d.id == "sr25sr93j1" || d.id == "sscm";
+                bool primary = d.slot == WeaponSlot.Primary;
+                float oldBase = primary ? (shotgun ? .78f : precision ? 1.26f : .96f) :
+                    d.id == "glock18" ? .9f : d.slot == WeaponSlot.Secondary ? .97f : .98f;
+                float oldBloom = primary ? (shotgun ? .30f : precision ? .36f : .135f) : d.id == "glock18" ? .08f : .1f;
+                float oldRecovery = primary ? (shotgun ? .60f : .88f) : 1.1f;
+                Assert.That(d.bloomPerShotDegrees, Is.EqualTo(oldBloom * 5.28f / oldBase).Within(.00001f), d.id);
+                Assert.That(d.spreadRecoveryRate, Is.EqualTo(6 * oldRecovery / oldBase).Within(.00001f), d.id);
             }
         }
 
@@ -194,24 +223,25 @@ namespace Kocp.WeaponGameplay.Tests
         {
             var system = new WeaponSystem(new[] { Definition() });
             var state = system.State; Vector3 point = Vector3.forward * 10;
-            float low = state.Definition.baseAccuracy * state.Definition.unaimedAccuracyMultiplier;
-            Assert.That(state.Accuracy, Is.EqualTo(low).Within(.00001f));
+            float low = state.Definition.unaimedHalfAngleDegrees;
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f));
             system.SetCommand(false, false, false, point, aiming: true, moving: true);
             system.Tick(1);
             Assert.That(state.AccuracyState, Is.EqualTo(WeaponAccuracyState.Unaimed));
-            Assert.That(state.Accuracy, Is.EqualTo(low).Within(.00001f));
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f));
             system.SetCommand(false, false, false, point, aiming: true);
-            Assert.That(state.AccuracyBaseline, Is.EqualTo(state.Definition.baseAccuracy));
-            Assert.That(state.Accuracy, Is.EqualTo(low).Within(.00001f), "Pressing aim must not grant instant accuracy");
+            Assert.That(state.StanceHalfAngleDegrees, Is.EqualTo(state.Definition.aimedHalfAngleDegrees));
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f), "Pressing aim must not grant instant accuracy");
             system.Tick(.25f);
-            Assert.That(state.Accuracy, Is.EqualTo(low + .11f).Within(.00001f));
+            float response=state.Definition.spreadRecoveryRate;
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(state.StanceHalfAngleDegrees-(state.StanceHalfAngleDegrees-low)*Mathf.Exp(-response*.25f)).Within(.00001f));
             system.SetCommand(false, false, false, point, aiming: true);
             system.Tick(1);
-            Assert.That(state.Accuracy, Is.EqualTo(state.Definition.baseAccuracy).Within(.00001f));
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(state.Definition.aimedHalfAngleDegrees).Within(.00001f));
             system.SetCommand(false, false, false, point, aiming: true, moving: true);
-            Assert.That(state.Accuracy, Is.EqualTo(low).Within(.00001f), "Starting movement worsens accuracy immediately");
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f), "Starting movement worsens accuracy immediately");
             system.SetCommand(false, false, false, point);
-            Assert.That(state.Accuracy, Is.EqualTo(low).Within(.00001f));
+            Assert.That(state.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f));
         }
 
         [TestCase(30)][TestCase(60)][TestCase(120)]
@@ -219,16 +249,17 @@ namespace Kocp.WeaponGameplay.Tests
         {
             var definition = Definition(); var system = new WeaponSystem(new[] { definition });
             for (int i = 0; i < 3; i++) system.State.AddGunplayImpulse(Vector3.up);
-            float before = system.State.Accuracy;
+            float before = system.State.SpreadHalfAngleDegrees;
             system.SetCommand(false, false, false, Vector3.forward, aiming: true);
             for (int i = 0; i < fps; i++) system.Tick(.7f / fps);
-            Assert.That(system.State.Accuracy, Is.EqualTo(before + definition.bloomRecovery * .7f).Within(.00001f));
+            float response=definition.spreadRecoveryRate;
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(definition.aimedHalfAngleDegrees-(definition.aimedHalfAngleDegrees-before)*Mathf.Exp(-response*.7f)).Within(.00001f));
             var world = new ShotWorld();
             system.SetCommand(true, true, false, Vector3.forward, aiming: true); system.Tick(0);
-            float beforeShot = system.CurrentAccuracy(.8f);
+            float beforeShot = system.SpreadHalfAngleDegrees(.8f);
             Assert.That(Fire(system, world), Is.True);
-            Assert.That(system.LastShot.Accuracy, Is.EqualTo(beforeShot).Within(.00001f));
-            Assert.That(world.Context.AccuracyLoss, Is.EqualTo(definition.baseAccuracy - beforeShot / .8f).Within(.00001f));
+            Assert.That(system.LastShot.SpreadHalfAngleDegrees, Is.EqualTo(beforeShot).Within(.00001f));
+            Assert.That(world.Context.BloomDegrees + world.Context.StanceSpreadDegrees, Is.EqualTo((beforeShot - definition.maxHalfAngleDegrees * .2f) / .8f - definition.aimedHalfAngleDegrees).Within(.00001f));
         }
 
         [Test]
@@ -237,18 +268,18 @@ namespace Kocp.WeaponGameplay.Tests
             var definition = Definition(); var system = new WeaponSystem(new[] { definition, definition });
             system.SetCommand(false, false, false, Vector3.forward, aiming: true); system.Tick(2);
             system.State.AddGunplayImpulse(Vector3.up);
-            float bloom = system.State.Bloom;
+            float bloom = system.State.BloomDegrees;
             system.SetCommand(false, false, false, Vector3.forward);
-            float low = definition.baseAccuracy * definition.unaimedAccuracyMultiplier;
-            Assert.That(system.State.Bloom, Is.EqualTo(bloom));
-            Assert.That(system.State.Accuracy, Is.EqualTo(low - bloom).Within(.00001f));
+            float low = definition.unaimedHalfAngleDegrees;
+            Assert.That(system.State.BloomDegrees, Is.EqualTo(bloom));
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low + bloom).Within(.00001f));
             system.SetCommand(false, false, false, Vector3.forward, aiming: true);
             system.RequestEquip(1);
-            Assert.That(system.State.Accuracy, Is.EqualTo(low).Within(.00001f));
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f));
             system.RequestEquip(0);
-            Assert.That(system.State.Accuracy, Is.EqualTo(low - bloom).Within(.00001f));
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low + bloom).Within(.00001f));
             system.ToggleHolster(); system.Tick(2); system.ToggleHolster();
-            Assert.That(system.State.Accuracy, Is.EqualTo(low).Within(.00001f), "Holstering cannot pre-recover aimed accuracy");
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f), "Holstering cannot pre-recover aimed accuracy");
         }
 
         DamageableTarget Target()
@@ -264,7 +295,7 @@ namespace Kocp.WeaponGameplay.Tests
         [Test]
         public void PhysicsAdapterRespectsCoverAndTargetPoliciesWithoutAnimator()
         {
-            var target = Target(); var definition = Definition(); definition.baseAccuracy = 10;
+            var target = Target(); var definition = Definition();
             var world = new PhysicsWeaponShotWorld { Targets = new[] { target }, HitMask = 1 << 31 };
             var context = new WeaponFireContext(definition, Vector3.zero, Vector3.zero, target.transform.position, 0, 1, 42);
             Assert.That(world.Resolve(context).Hits, Is.EqualTo(1)); target.ResetTarget();
@@ -278,13 +309,13 @@ namespace Kocp.WeaponGameplay.Tests
             var shot = world.Resolve(context);
             Assert.That(shot.Hits, Is.Zero); Assert.That(shot.Threats, Is.Empty); Assert.That(shot.Pellets[0].End.z, Is.LessThan(2));
             wall.transform.localScale = new Vector3(.01f, .01f, .2f); Physics.SyncTransforms();
-            Assert.That(world.Resolve(context).Hits, Is.EqualTo(1), "An exposed silhouette sample permits AA");
+            Assert.That(world.Resolve(context).Hits, Is.EqualTo(1), "The dispersed ray passes beside the small cover");
         }
 
         [Test]
         public void BlockedBarrelConsumesShotButCannotDamageOrSuppress()
         {
-            var target = Target(); var definition = Definition(); definition.baseAccuracy = 10;
+            var target = Target(); var definition = Definition();
             var wall = GameObject.CreatePrimitive(PrimitiveType.Cube); cleanup.Add(wall);
             wall.layer = 31;
             wall.transform.position = Vector3.forward * .5f; wall.transform.localScale = new Vector3(5, 5, .2f); Physics.SyncTransforms();

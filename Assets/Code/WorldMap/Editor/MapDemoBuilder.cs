@@ -78,7 +78,7 @@ namespace Kocp.WorldMap.Editor
                 target.transform.position = targetPositions[i];
                 var visual = Shape(target.transform, "Target body", PrimitiveType.Cube, Vector3.up * 2.5f, new Vector3(5,5,5), accent);
                 Shape(target.transform, "Second hit collider", PrimitiveType.Sphere, new Vector3(0,5.5f,0), Vector3.one * 2, accent);
-                var health = target.AddComponent<DamageableTarget>(); health.MaximumHealth = 100; health.HeadArmorGrade = health.TorsoArmorGrade = 0; health.ResetTarget();
+                var health = target.AddComponent<DamageableTarget>(); health.MaximumHealth = 100; health.ArmorGrade = 0; health.ResetTarget();
                 target.AddComponent<MapDamageAdapter>(); target.GetComponent<MapEntity>().Bind(world);
                 targets[i] = target.AddComponent<MapDemoTarget>(); targets[i].Visual = visual.transform;
                 targets[i].Moving = i == 3; targets[i].Direction = Vector3.right; targets[i].Speed = 12;

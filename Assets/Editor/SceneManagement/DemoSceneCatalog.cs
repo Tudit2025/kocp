@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -12,9 +13,41 @@ namespace Kocp.SceneManagement.Editor
         public const string Training = "Assets/Scenes/CharacterDemo.unity";
         public const string Wardrobe = "Assets/Scenes/AppearanceWardrobe.unity";
         public const string WorldMap = "Assets/Scenes/WorldMapDemo.unity";
-        public static readonly string[] Paths = { Park, Training, Wardrobe, WorldMap };
-        public static void ConfigureBuildSettings() => EditorBuildSettings.scenes = Paths
-            .Where(File.Exists).Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+        [Serializable] public sealed class SceneEntry
+        {
+            public string path;
+            public bool inBuild;
+            public string purpose;
+        }
+        [Serializable] sealed class Inventory { public SceneEntry[] scenes; }
+        public static SceneEntry[] MaintainedScenes
+        {
+            get
+            {
+                var inventory = JsonUtility.FromJson<Inventory>(File.ReadAllText(
+                    Path.Combine(Application.dataPath, "../ProjectSettings/KocpSceneInventory.json")));
+                if (inventory?.scenes == null || inventory.scenes.Length == 0)
+                    throw new InvalidDataException("The maintained scene inventory is empty.");
+                var paths = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+                foreach (var scene in inventory.scenes)
+                {
+                    if (scene == null || string.IsNullOrWhiteSpace(scene.path) ||
+                        !scene.path.StartsWith("Assets/", StringComparison.Ordinal) ||
+                        !scene.path.EndsWith(".unity", StringComparison.Ordinal) ||
+                        scene.path.Contains("..") || string.IsNullOrWhiteSpace(scene.purpose) || !paths.Add(scene.path))
+                        throw new InvalidDataException("Invalid or duplicate maintained scene entry.");
+                }
+                return inventory.scenes;
+            }
+        }
+        public static string[] Paths => MaintainedScenes.Where(scene => scene.inBuild).Select(scene => scene.path).ToArray();
+        public static void ConfigureBuildSettings()
+        {
+            var paths = Paths;
+            foreach (var path in paths)
+                if (!File.Exists(path)) throw new FileNotFoundException("Cannot configure a missing build scene.", path);
+            EditorBuildSettings.scenes = paths.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
+        }
 
         [MenuItem("Tools/KOCP/Scenes/01 Park")]
         static void OpenPark() => Open(Park);

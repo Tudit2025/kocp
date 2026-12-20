@@ -94,7 +94,7 @@ namespace Kocp.Appearance.Editor
         public Mesh Shoes(int mask)
         {
             var shell = Shell("Shoe03_Surface", mask, .004f, true);
-            var g = new AppearanceGeometry(source.bindposes);
+            var g = new AppearanceGeometry(source.bindposes, 2) { CurrentGroup = 1 };
             foreach (int sign in new[] { -1, 1 })
             {
                 int foot = Array.IndexOf(bones, "Foot_" + (sign > 0 ? "L" : "R"));
@@ -114,15 +114,21 @@ namespace Kocp.Appearance.Editor
 
         public Mesh Merge(string name, params Mesh[] meshes)
         {
-            var g = new AppearanceGeometry(source.bindposes);
+            int groups = 1;
+            foreach (var mesh in meshes) groups = Math.Max(groups, mesh.subMeshCount);
+            var g = new AppearanceGeometry(source.bindposes, groups);
             foreach (var mesh in meshes)
             {
-                var vertices = mesh.vertices; var normals = mesh.normals; var skin = mesh.boneWeights; var indices = mesh.triangles;
-                for (int i = 0; i < indices.Length; i += 3)
+                var vertices = mesh.vertices; var normals = mesh.normals; var skin = mesh.boneWeights;
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
                 {
-                    int a = indices[i], b = indices[i + 1], c = indices[i + 2];
-                    bool arm = Mathf.Abs((vertices[a].x + vertices[b].x + vertices[c].x) / 3) > .20f && (vertices[a].y + vertices[b].y + vertices[c].y) / 3 > 1.3f;
-                    g.Triangle(vertices[a], vertices[b], vertices[c], skin[a], skin[b], skin[c], 0, normals[a], normals[b], normals[c], arm);
+                    var indices = mesh.GetTriangles(sub);
+                    for (int i = 0; i < indices.Length; i += 3)
+                    {
+                        int a = indices[i], b = indices[i + 1], c = indices[i + 2];
+                        bool arm = Mathf.Abs((vertices[a].x + vertices[b].x + vertices[c].x) / 3) > .20f && (vertices[a].y + vertices[b].y + vertices[c].y) / 3 > 1.3f;
+                        g.Triangle(vertices[a], vertices[b], vertices[c], skin[a], skin[b], skin[c], sub, normals[a], normals[b], normals[c], arm);
+                    }
                 }
             }
             return g.Finish(name);

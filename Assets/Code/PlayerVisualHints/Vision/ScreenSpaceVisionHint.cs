@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Kocp.Vision;
@@ -9,11 +11,18 @@ namespace Kocp.PlayerVisualHints.Vision
     {
         public Camera ViewCamera;
         public Transform IgnoreRoot;
+        [NonSerialized] public float DistanceMultiplier = 1;
         public LayerMask OccluderLayers = Physics.DefaultRaycastLayers;
         [Range(1, 360)] public float ViewAngle = HorizontalFieldOfView.DefaultAngle;
         [Min(0)] public float EyeHeight = HorizontalFieldOfView.DefaultEyeHeight;
-        [Tooltip("Zero covers the current camera viewport without an additional distance cutoff.")]
-        [Min(0)] public float ViewDistance;
+        [Tooltip("Maximum 15 metres. Zero uses the same 15 metre limit.")]
+        [Range(0, HorizontalFieldOfView.MaximumDistance)] public float ViewDistance = HorizontalFieldOfView.MaximumDistance;
+        [Tooltip("Short rear visibility and rounded sides of the fan. Zero restores the forward cone.")]
+        [Range(0, HorizontalFieldOfView.MaximumDistance)] public float RearViewDistance = HorizontalFieldOfView.DefaultRearDistance;
+        public Color FogColor = new Color(.48f, .53f, .55f, 1);
+        [Min(1)] public float FogFadeDistance = 10;
+        public Color EnemyOccludedColor = new Color(.32f, .025f, .035f, 1);
+        public Color FriendlyOccludedColor = new Color(.025f, .26f, .075f, 1);
         [Range(65, 4097)] public int RayCount = 1025;
         public Color HatchColor = new Color(.8f, .8f, .8f, .16f);
         [Min(2)] public float StripeSpacing = 16;
@@ -23,6 +32,15 @@ namespace Kocp.PlayerVisualHints.Vision
         public Canvas OverlayCanvas { get; private set; }
         public Material OverlayMaterial { get; private set; }
         public bool IsShowing => OverlayCanvas && OverlayCanvas.enabled;
+        public event Action<PlayerVisionModel> Updated;
+        public event Action Hidden;
+        public readonly List<VisionHighlight> Highlights = new List<VisionHighlight>();
+        static readonly List<ScreenSpaceVisionHint> active = new List<ScreenSpaceVisionHint>();
+        public static ScreenSpaceVisionHint ForCamera(Camera camera)
+        {
+            foreach (var hint in active) if (hint && hint.IsShowing && hint.ViewCamera == camera) return hint;
+            return null;
+        }
 
         readonly PhysicsVisionOcclusion physics = new PhysicsVisionOcclusion();
         IPlayerVisionOcclusion customOcclusion;
@@ -34,8 +52,14 @@ namespace Kocp.PlayerVisualHints.Vision
             Shader.PropertyToID("_Direction01"), Shader.PropertyToID("_Direction11") };
 
         public void BindOcclusion(IPlayerVisionOcclusion occlusion) => customOcclusion = occlusion;
-        public float DistanceAt(Vector3 feet) => ViewDistance > 0 ? ViewDistance :
-            ViewCamera ? PlayerVisionProjection.ScreenDistance(ViewCamera, feet) : 0;
+        public float DistanceAt(Vector3 feet) => HorizontalFieldOfView.LimitDistance(ViewDistance) * Mathf.Clamp(DistanceMultiplier, 1, 10);
+
+        public void ConfigureWorldMaterial(Material material)
+        {
+            material.SetVector("_VisionOrigin", Model.Feet);
+            material.SetColor("_FogColor", FogColor);
+            material.SetVector("_FogRange", new Vector4(Model.Distance, Mathf.Max(1, FogFadeDistance), 0, 0));
+        }
 
         public void Present(PlayerVisualState state)
         {
@@ -43,9 +67,9 @@ namespace Kocp.PlayerVisualHints.Vision
             { Hide(); return; }
             EnsureResources();
             physics.Layers = OccluderLayers; physics.IgnoreRoot = IgnoreRoot;
-            float distance = DistanceAt(state.FeetPosition);
-            Model.Rebuild(state, Mathf.Clamp(ViewAngle, 1, 360), Mathf.Max(0, EyeHeight), distance,
-                Mathf.Clamp(RayCount, 65, 4097), customOcclusion ?? physics);
+            float baseDistance = HorizontalFieldOfView.LimitDistance(ViewDistance);
+            Model.Rebuild(state, Mathf.Clamp(ViewAngle, 1, 360), Mathf.Max(0, EyeHeight), baseDistance,
+                Mathf.Clamp(RayCount, 65, 4097), customOcclusion ?? physics, Mathf.Max(0, RearViewDistance), Mathf.Clamp(DistanceMultiplier, 1, 10));
             if (!distances || distances.width != Model.samples.Length)
             {
                 Release(distances);
@@ -55,7 +79,7 @@ namespace Kocp.PlayerVisualHints.Vision
             distances.SetPixelData(Model.samples, 0);
             distances.Apply(false, false);
             OverlayMaterial.SetTexture("_VisibilityTex", distances);
-            OverlayMaterial.SetVector("_Vision", new Vector4(Model.Angle * Mathf.Deg2Rad, Model.Distance, Model.samples.Length, 0));
+            OverlayMaterial.SetVector("_Vision", new Vector4(PlayerVisionModel.SampleAngle * Mathf.Deg2Rad, Model.Distance, Model.samples.Length, 0));
             OverlayMaterial.SetVector("_Player", new Vector4(0, 0, Model.Forward.x, Model.Forward.z));
             OverlayMaterial.SetColor("_HatchColor", HatchColor);
             OverlayMaterial.SetVector("_Hatch", new Vector4(Mathf.Max(2, StripeSpacing), Mathf.Clamp(StripeWidth, .5f, Mathf.Max(2, StripeSpacing)), 0, 0));
@@ -74,6 +98,7 @@ namespace Kocp.PlayerVisualHints.Vision
             OverlayCanvas.targetDisplay = ViewCamera.targetDisplay;
             OverlayCanvas.sortingOrder = SortingOrder;
             OverlayCanvas.enabled = true;
+            Updated?.Invoke(Model);
         }
 
         void EnsureResources()
@@ -97,7 +122,12 @@ namespace Kocp.PlayerVisualHints.Vision
             // No GraphicRaycaster or EventSystem: the overlay cannot consume pointer input.
         }
 
-        public void Hide() { if (OverlayCanvas) OverlayCanvas.enabled = false; }
+        public void Hide()
+        {
+            if (OverlayCanvas) OverlayCanvas.enabled = false;
+            Highlights.Clear();
+            Hidden?.Invoke();
+        }
         public void ReleaseResources()
         {
             Hide();
@@ -105,12 +135,13 @@ namespace Kocp.PlayerVisualHints.Vision
             Release(OverlayMaterial); Release(distances);
             OverlayCanvas = null; OverlayMaterial = null; distances = null; image = null;
         }
-        static void Release(Object value)
+        static void Release(UnityEngine.Object value)
         {
             if (!value) return;
             if (Application.isPlaying) Destroy(value); else DestroyImmediate(value);
         }
-        void OnDisable() => ReleaseResources();
+        void OnEnable() { if (!active.Contains(this)) active.Add(this); }
+        void OnDisable() { active.Remove(this); ReleaseResources(); }
         void OnDestroy() => ReleaseResources();
     }
 }

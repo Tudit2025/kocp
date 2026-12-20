@@ -1,0 +1,628 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72cc5cf03331ac14fb276dcf0009c8af, type: 3}
+  m_Name: CharacterSurfaceLibrary
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.AppearanceSurfaceLibrary
+  revision: 1
+  profiles:
+  - {fileID: 11400000, guid: a8a33cd271bf7e049bb609a6f78050fa, type: 2}
+  - {fileID: 11400000, guid: 11329cf99ac20eb4288cf680e3f86307, type: 2}
+  - {fileID: 11400000, guid: d43176bab4c4c6a47ba6a0d5e639e8ef, type: 2}
+  - {fileID: 11400000, guid: 15849f37d8a6b9148b1b04970e94f943, type: 2}
+  - {fileID: 11400000, guid: 12faa4787bba9d34eada54eb5cf4ed25, type: 2}
+  - {fileID: 11400000, guid: 601ff7208f8044c458ba1217c36ab038, type: 2}
+  - {fileID: 11400000, guid: 5c9cc35142d69354b861fecac6ec7d46, type: 2}
+  - {fileID: 11400000, guid: 1db0e34b09bec434b83d9fc5cb254daf, type: 2}
+  - {fileID: 11400000, guid: 524b328a8c0ff52428037c44edb48c06, type: 2}
+  - {fileID: 11400000, guid: 66fcb3ba1bbdc17459162061f7f99020, type: 2}
+  colorIds:
+  - Skin_Light
+  - Skin_Medium
+  - Skin_Dark
+  - Hair_Black
+  - Hair_Brown
+  - Hair_Grey
+  - Leather_Black
+  - Leather_Brown
+  - Cloth_Ivory
+  - Cloth_Grey
+  - Cloth_Navy
+  - Cloth_PlaidRedBlack
+  - Cloth_PlaidBlueWhite
+  - Denim_DarkBlue
+  - Denim_LightBlue
+  - Denim_Black
+  - Sportswear_Black
+  - Sportswear_Grey
+  - Sportswear_Navy
+  - Sportswear_ColorBlock
+  - Sportswear_SideStripe
+  - Tactical_Olive
+  - Tactical_Sand
+  - Tactical_Charcoal
+  - Webbing_Olive
+  - Webbing_Sand
+  - Webbing_Black
+  - Rubber_HardBlack
+  - Rubber_SoftGrey
+  colors:
+  - {r: 0.81960785, g: 0.6313726, b: 0.49803922, a: 1}
+  - {r: 0.65882355, g: 0.45882353, b: 0.32941177, a: 1}
+  - {r: 0.40392157, g: 0.27450982, b: 0.19215687, a: 1}
+  - {r: 0.16078432, g: 0.15294118, b: 0.16470589, a: 1}
+  - {r: 0.38431373, g: 0.2627451, b: 0.1882353, a: 1}
+  - {r: 0.60784316, g: 0.60784316, b: 0.5686275, a: 1}
+  - {r: 0.1882353, g: 0.19215687, b: 0.2, a: 1}
+  - {r: 0.4392157, g: 0.27450982, b: 0.20392157, a: 1}
+  - {r: 0.7882353, g: 0.75686276, b: 0.6627451, a: 1}
+  - {r: 0.49019608, g: 0.5058824, b: 0.5058824, a: 1}
+  - {r: 0.23137255, g: 0.2901961, b: 0.38039216, a: 1}
+  - {r: 0.627451, g: 0.30588236, b: 0.26666668, a: 1}
+  - {r: 0.30588236, g: 0.44313726, b: 0.54509807, a: 1}
+  - {r: 0.23137255, g: 0.32156864, b: 0.42352942, a: 1}
+  - {r: 0.48235294, g: 0.59607846, b: 0.6627451, a: 1}
+  - {r: 0.20392157, g: 0.22745098, b: 0.25882354, a: 1}
+  - {r: 0.1882353, g: 0.20392157, b: 0.23137255, a: 1}
+  - {r: 0.5803922, g: 0.59607846, b: 0.5882353, a: 1}
+  - {r: 0.21176471, g: 0.3019608, b: 0.4, a: 1}
+  - {r: 0.23137255, g: 0.39607844, b: 0.49019608, a: 1}
+  - {r: 0.20784314, g: 0.3019608, b: 0.38431373, a: 1}
+  - {r: 0.36078432, g: 0.39215687, b: 0.27058825, a: 1}
+  - {r: 0.6901961, g: 0.6156863, b: 0.45490196, a: 1}
+  - {r: 0.24705882, g: 0.27058825, b: 0.2627451, a: 1}
+  - {r: 0.28235295, g: 0.31764707, b: 0.22352941, a: 1}
+  - {r: 0.5803922, g: 0.50980395, b: 0.3764706, a: 1}
+  - {r: 0.20392157, g: 0.22745098, b: 0.21176471, a: 1}
+  - {r: 0.14901961, g: 0.16862746, b: 0.1764706, a: 1}
+  - {r: 0.3254902, g: 0.34509805, b: 0.33333334, a: 1}
+  sharedMaterial: {fileID: 2100000, guid: 3071c40ec5755a84ca850aaa1bd1958d, type: 2}
+  variants:
+  - surfaceId: Canvas
+    colorId: Skin_Light
+    surfaceIndex: 0
+    colorIndex: 0
+    material: {fileID: 2100000, guid: 9be7ba81a0bef5e49a8b4bc81145a878, type: 2}
+  - surfaceId: Denim
+    colorId: Skin_Light
+    surfaceIndex: 1
+    colorIndex: 0
+    material: {fileID: 2100000, guid: 64f1549e2ecdf5a439589134c1124f8a, type: 2}
+  - surfaceId: Tactical
+    colorId: Skin_Light
+    surfaceIndex: 2
+    colorIndex: 0
+    material: {fileID: 2100000, guid: 6c9ff897540b51443b71664298bc6ed3, type: 2}
+  - surfaceId: Skin
+    colorId: Skin_Light
+    surfaceIndex: 7
+    colorIndex: 0
+    material: {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+  - surfaceId: Canvas
+    colorId: Skin_Medium
+    surfaceIndex: 0
+    colorIndex: 1
+    material: {fileID: 2100000, guid: 4b376da85b6d0eb42930b8eb56104cf9, type: 2}
+  - surfaceId: Denim
+    colorId: Skin_Medium
+    surfaceIndex: 1
+    colorIndex: 1
+    material: {fileID: 2100000, guid: d027b7411a363954ea9182781d1cc5fd, type: 2}
+  - surfaceId: Tactical
+    colorId: Skin_Medium
+    surfaceIndex: 2
+    colorIndex: 1
+    material: {fileID: 2100000, guid: bc60200ba314fa8429c410528f41ea19, type: 2}
+  - surfaceId: Skin
+    colorId: Skin_Medium
+    surfaceIndex: 7
+    colorIndex: 1
+    material: {fileID: 2100000, guid: d1938df3b5908ac45b1fb200dc516248, type: 2}
+  - surfaceId: Canvas
+    colorId: Skin_Dark
+    surfaceIndex: 0
+    colorIndex: 2
+    material: {fileID: 2100000, guid: 409bfde2da5461745a6f0ef52d49e375, type: 2}
+  - surfaceId: Denim
+    colorId: Skin_Dark
+    surfaceIndex: 1
+    colorIndex: 2
+    material: {fileID: 2100000, guid: 39d7209f3a9cba3449e810a27a31a2e9, type: 2}
+  - surfaceId: Tactical
+    colorId: Skin_Dark
+    surfaceIndex: 2
+    colorIndex: 2
+    material: {fileID: 2100000, guid: 99652fb664d82c241b2f0d408dcb7681, type: 2}
+  - surfaceId: Skin
+    colorId: Skin_Dark
+    surfaceIndex: 7
+    colorIndex: 2
+    material: {fileID: 2100000, guid: 1fcad63f0e7d9844dacb26667192d162, type: 2}
+  - surfaceId: Canvas
+    colorId: Hair_Black
+    surfaceIndex: 0
+    colorIndex: 3
+    material: {fileID: 2100000, guid: e4889f1ac25400a4489a6ed138c3ce57, type: 2}
+  - surfaceId: Denim
+    colorId: Hair_Black
+    surfaceIndex: 1
+    colorIndex: 3
+    material: {fileID: 2100000, guid: 4e86fa5c43e633a4b96e6e4eac17d5b2, type: 2}
+  - surfaceId: Tactical
+    colorId: Hair_Black
+    surfaceIndex: 2
+    colorIndex: 3
+    material: {fileID: 2100000, guid: dddfac14353557140831604b4cf76401, type: 2}
+  - surfaceId: Hair
+    colorId: Hair_Black
+    surfaceIndex: 8
+    colorIndex: 3
+    material: {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+  - surfaceId: Canvas
+    colorId: Hair_Brown
+    surfaceIndex: 0
+    colorIndex: 4
+    material: {fileID: 2100000, guid: 31161dcae44cb964c9f858adfce5558d, type: 2}
+  - surfaceId: Denim
+    colorId: Hair_Brown
+    surfaceIndex: 1
+    colorIndex: 4
+    material: {fileID: 2100000, guid: 9970d1a9024b6d64d8571c1a73c7ff30, type: 2}
+  - surfaceId: Tactical
+    colorId: Hair_Brown
+    surfaceIndex: 2
+    colorIndex: 4
+    material: {fileID: 2100000, guid: 4c2e9b5c31863644db649ca766d046ce, type: 2}
+  - surfaceId: Hair
+    colorId: Hair_Brown
+    surfaceIndex: 8
+    colorIndex: 4
+    material: {fileID: 2100000, guid: c2b5e311a36359445ba7dd119d037c52, type: 2}
+  - surfaceId: Canvas
+    colorId: Hair_Grey
+    surfaceIndex: 0
+    colorIndex: 5
+    material: {fileID: 2100000, guid: 44621fc81c8670f4d9d8ac921c5dfb4e, type: 2}
+  - surfaceId: Denim
+    colorId: Hair_Grey
+    surfaceIndex: 1
+    colorIndex: 5
+    material: {fileID: 2100000, guid: 1e771280e634abc40b023781be0acf2d, type: 2}
+  - surfaceId: Tactical
+    colorId: Hair_Grey
+    surfaceIndex: 2
+    colorIndex: 5
+    material: {fileID: 2100000, guid: ed71b398371b11d4f8abadce0fd456fa, type: 2}
+  - surfaceId: Hair
+    colorId: Hair_Grey
+    surfaceIndex: 8
+    colorIndex: 5
+    material: {fileID: 2100000, guid: 000421e0e94acca47b7a316c41485073, type: 2}
+  - surfaceId: Canvas
+    colorId: Leather_Black
+    surfaceIndex: 0
+    colorIndex: 6
+    material: {fileID: 2100000, guid: 56c0cccd2ac08af4fa4411cc83f7281c, type: 2}
+  - surfaceId: Denim
+    colorId: Leather_Black
+    surfaceIndex: 1
+    colorIndex: 6
+    material: {fileID: 2100000, guid: 8bcb6124a17bd9d46b682fe40376cb14, type: 2}
+  - surfaceId: Tactical
+    colorId: Leather_Black
+    surfaceIndex: 2
+    colorIndex: 6
+    material: {fileID: 2100000, guid: 10eac29f4d8628149a22a26b8f64e82f, type: 2}
+  - surfaceId: Leather
+    colorId: Leather_Black
+    surfaceIndex: 4
+    colorIndex: 6
+    material: {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+  - surfaceId: Canvas
+    colorId: Leather_Brown
+    surfaceIndex: 0
+    colorIndex: 7
+    material: {fileID: 2100000, guid: 0c46587ce25190a4597c71d5019aa529, type: 2}
+  - surfaceId: Denim
+    colorId: Leather_Brown
+    surfaceIndex: 1
+    colorIndex: 7
+    material: {fileID: 2100000, guid: 318b1cc4e2c4c1848b056fc3e9945111, type: 2}
+  - surfaceId: Tactical
+    colorId: Leather_Brown
+    surfaceIndex: 2
+    colorIndex: 7
+    material: {fileID: 2100000, guid: 9eeddefe344e27b43900bf9629beeb85, type: 2}
+  - surfaceId: Leather
+    colorId: Leather_Brown
+    surfaceIndex: 4
+    colorIndex: 7
+    material: {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+  - surfaceId: Canvas
+    colorId: Cloth_Ivory
+    surfaceIndex: 0
+    colorIndex: 8
+    material: {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+  - surfaceId: Denim
+    colorId: Cloth_Ivory
+    surfaceIndex: 1
+    colorIndex: 8
+    material: {fileID: 2100000, guid: 83cd5a383f234ee479a2492463c16cb5, type: 2}
+  - surfaceId: Tactical
+    colorId: Cloth_Ivory
+    surfaceIndex: 2
+    colorIndex: 8
+    material: {fileID: 2100000, guid: a2ac93af3a5634c40a2df173bbfe4bb8, type: 2}
+  - surfaceId: Canvas
+    colorId: Cloth_Grey
+    surfaceIndex: 0
+    colorIndex: 9
+    material: {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+  - surfaceId: Denim
+    colorId: Cloth_Grey
+    surfaceIndex: 1
+    colorIndex: 9
+    material: {fileID: 2100000, guid: e6ea3920ece88ed418ed9d3a1ca1a636, type: 2}
+  - surfaceId: Tactical
+    colorId: Cloth_Grey
+    surfaceIndex: 2
+    colorIndex: 9
+    material: {fileID: 2100000, guid: e120995b96092f0488edba62f63a0d5c, type: 2}
+  - surfaceId: Canvas
+    colorId: Cloth_Navy
+    surfaceIndex: 0
+    colorIndex: 10
+    material: {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+  - surfaceId: Denim
+    colorId: Cloth_Navy
+    surfaceIndex: 1
+    colorIndex: 10
+    material: {fileID: 2100000, guid: 07f8f12018b9d0843a412a53baea0da4, type: 2}
+  - surfaceId: Tactical
+    colorId: Cloth_Navy
+    surfaceIndex: 2
+    colorIndex: 10
+    material: {fileID: 2100000, guid: 174457940693fc340b540de1e6d35986, type: 2}
+  - surfaceId: Canvas
+    colorId: Cloth_PlaidRedBlack
+    surfaceIndex: 0
+    colorIndex: 11
+    material: {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+  - surfaceId: Denim
+    colorId: Cloth_PlaidRedBlack
+    surfaceIndex: 1
+    colorIndex: 11
+    material: {fileID: 2100000, guid: a305c695dbaaba64f8ed4bb0148a4170, type: 2}
+  - surfaceId: Tactical
+    colorId: Cloth_PlaidRedBlack
+    surfaceIndex: 2
+    colorIndex: 11
+    material: {fileID: 2100000, guid: d0707ba867b7931469db983870522d0b, type: 2}
+  - surfaceId: Canvas
+    colorId: Cloth_PlaidBlueWhite
+    surfaceIndex: 0
+    colorIndex: 12
+    material: {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+  - surfaceId: Denim
+    colorId: Cloth_PlaidBlueWhite
+    surfaceIndex: 1
+    colorIndex: 12
+    material: {fileID: 2100000, guid: c1aa4978018ef6a49b3b8cb0cf0efbe7, type: 2}
+  - surfaceId: Tactical
+    colorId: Cloth_PlaidBlueWhite
+    surfaceIndex: 2
+    colorIndex: 12
+    material: {fileID: 2100000, guid: 096db1165d6cfb04e906e27c25f994eb, type: 2}
+  - surfaceId: Canvas
+    colorId: Denim_DarkBlue
+    surfaceIndex: 0
+    colorIndex: 13
+    material: {fileID: 2100000, guid: 87a3da3ef92102c408198c2052b2afc3, type: 2}
+  - surfaceId: Denim
+    colorId: Denim_DarkBlue
+    surfaceIndex: 1
+    colorIndex: 13
+    material: {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+  - surfaceId: Tactical
+    colorId: Denim_DarkBlue
+    surfaceIndex: 2
+    colorIndex: 13
+    material: {fileID: 2100000, guid: f8733376cf2b9b742ac6610ee4c940cb, type: 2}
+  - surfaceId: Canvas
+    colorId: Denim_LightBlue
+    surfaceIndex: 0
+    colorIndex: 14
+    material: {fileID: 2100000, guid: add9fffb3a6d49a4d9843bee132d48fd, type: 2}
+  - surfaceId: Denim
+    colorId: Denim_LightBlue
+    surfaceIndex: 1
+    colorIndex: 14
+    material: {fileID: 2100000, guid: a9a970bbe1ef43b4a83885981eb18cf9, type: 2}
+  - surfaceId: Tactical
+    colorId: Denim_LightBlue
+    surfaceIndex: 2
+    colorIndex: 14
+    material: {fileID: 2100000, guid: 93fedf1320f2498438d1d8c8654ab555, type: 2}
+  - surfaceId: Canvas
+    colorId: Denim_Black
+    surfaceIndex: 0
+    colorIndex: 15
+    material: {fileID: 2100000, guid: a44b17d6ee6b26d49b8ae8bb5f8f59dd, type: 2}
+  - surfaceId: Denim
+    colorId: Denim_Black
+    surfaceIndex: 1
+    colorIndex: 15
+    material: {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
+  - surfaceId: Tactical
+    colorId: Denim_Black
+    surfaceIndex: 2
+    colorIndex: 15
+    material: {fileID: 2100000, guid: 825ca2fea761ec940bfa3854818fb3e1, type: 2}
+  - surfaceId: Canvas
+    colorId: Sportswear_Black
+    surfaceIndex: 0
+    colorIndex: 16
+    material: {fileID: 2100000, guid: c8b277b9e1c7af54193de04000b3d350, type: 2}
+  - surfaceId: Denim
+    colorId: Sportswear_Black
+    surfaceIndex: 1
+    colorIndex: 16
+    material: {fileID: 2100000, guid: f7059c77b7c91bb4ab4f657e8f9e3d5a, type: 2}
+  - surfaceId: Tactical
+    colorId: Sportswear_Black
+    surfaceIndex: 2
+    colorIndex: 16
+    material: {fileID: 2100000, guid: 408459b0c55531442b7b8c52e47817a4, type: 2}
+  - surfaceId: Sportswear
+    colorId: Sportswear_Black
+    surfaceIndex: 9
+    colorIndex: 16
+    material: {fileID: 2100000, guid: 4b8402bf85746ed48ad54e608da8f923, type: 2}
+  - surfaceId: Canvas
+    colorId: Sportswear_Grey
+    surfaceIndex: 0
+    colorIndex: 17
+    material: {fileID: 2100000, guid: 1ec04a6477d409a48b7ff507ee997f77, type: 2}
+  - surfaceId: Denim
+    colorId: Sportswear_Grey
+    surfaceIndex: 1
+    colorIndex: 17
+    material: {fileID: 2100000, guid: 887eb9f28df085b4eb4cc4e77a101469, type: 2}
+  - surfaceId: Tactical
+    colorId: Sportswear_Grey
+    surfaceIndex: 2
+    colorIndex: 17
+    material: {fileID: 2100000, guid: e65ee9a6a1780ab4eaca6129c223cb0b, type: 2}
+  - surfaceId: Sportswear
+    colorId: Sportswear_Grey
+    surfaceIndex: 9
+    colorIndex: 17
+    material: {fileID: 2100000, guid: 4c09759f297f12b4893e1a4447c42969, type: 2}
+  - surfaceId: Canvas
+    colorId: Sportswear_Navy
+    surfaceIndex: 0
+    colorIndex: 18
+    material: {fileID: 2100000, guid: 508a34fc1e4d1854b838c0ce4f30e587, type: 2}
+  - surfaceId: Denim
+    colorId: Sportswear_Navy
+    surfaceIndex: 1
+    colorIndex: 18
+    material: {fileID: 2100000, guid: 468a3813e50ffa04f9e6fddcc946b39b, type: 2}
+  - surfaceId: Tactical
+    colorId: Sportswear_Navy
+    surfaceIndex: 2
+    colorIndex: 18
+    material: {fileID: 2100000, guid: 45ba60ea4b9e3c54580a71f840d4e10f, type: 2}
+  - surfaceId: Sportswear
+    colorId: Sportswear_Navy
+    surfaceIndex: 9
+    colorIndex: 18
+    material: {fileID: 2100000, guid: e943c18748ea89944bb3899b54ec072c, type: 2}
+  - surfaceId: Canvas
+    colorId: Sportswear_ColorBlock
+    surfaceIndex: 0
+    colorIndex: 19
+    material: {fileID: 2100000, guid: ab7cce4cc51c3fd4c9db39a258382d7e, type: 2}
+  - surfaceId: Denim
+    colorId: Sportswear_ColorBlock
+    surfaceIndex: 1
+    colorIndex: 19
+    material: {fileID: 2100000, guid: e2ce5e2ebb07cd9498e7ac9e8ac4311a, type: 2}
+  - surfaceId: Tactical
+    colorId: Sportswear_ColorBlock
+    surfaceIndex: 2
+    colorIndex: 19
+    material: {fileID: 2100000, guid: 143e9b6cb84ff9d42bca382e93ac95ce, type: 2}
+  - surfaceId: Sportswear
+    colorId: Sportswear_ColorBlock
+    surfaceIndex: 9
+    colorIndex: 19
+    material: {fileID: 2100000, guid: 606514b34d791bf409d20b5035e0e2f3, type: 2}
+  - surfaceId: Canvas
+    colorId: Sportswear_SideStripe
+    surfaceIndex: 0
+    colorIndex: 20
+    material: {fileID: 2100000, guid: c0ffbc6722fc8db40bf8260bccf7b7ec, type: 2}
+  - surfaceId: Denim
+    colorId: Sportswear_SideStripe
+    surfaceIndex: 1
+    colorIndex: 20
+    material: {fileID: 2100000, guid: df202f8788ab8ad478e982fabd87b95d, type: 2}
+  - surfaceId: Tactical
+    colorId: Sportswear_SideStripe
+    surfaceIndex: 2
+    colorIndex: 20
+    material: {fileID: 2100000, guid: 807c2ec6b3d4acc438facf1fe2dd5f2d, type: 2}
+  - surfaceId: Sportswear
+    colorId: Sportswear_SideStripe
+    surfaceIndex: 9
+    colorIndex: 20
+    material: {fileID: 2100000, guid: 7fa603e6533707c4580048bd8c6d7ee6, type: 2}
+  - surfaceId: Canvas
+    colorId: Tactical_Olive
+    surfaceIndex: 0
+    colorIndex: 21
+    material: {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+  - surfaceId: Denim
+    colorId: Tactical_Olive
+    surfaceIndex: 1
+    colorIndex: 21
+    material: {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+  - surfaceId: Tactical
+    colorId: Tactical_Olive
+    surfaceIndex: 2
+    colorIndex: 21
+    material: {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+  - surfaceId: Metal
+    colorId: Tactical_Olive
+    surfaceIndex: 6
+    colorIndex: 21
+    material: {fileID: 2100000, guid: cfbd27f9f241a1e43a874863293e2bf1, type: 2}
+  - surfaceId: Canvas
+    colorId: Tactical_Sand
+    surfaceIndex: 0
+    colorIndex: 22
+    material: {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+  - surfaceId: Denim
+    colorId: Tactical_Sand
+    surfaceIndex: 1
+    colorIndex: 22
+    material: {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+  - surfaceId: Tactical
+    colorId: Tactical_Sand
+    surfaceIndex: 2
+    colorIndex: 22
+    material: {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+  - surfaceId: Metal
+    colorId: Tactical_Sand
+    surfaceIndex: 6
+    colorIndex: 22
+    material: {fileID: 2100000, guid: ca059952556822f46967b7ab0e5cc66f, type: 2}
+  - surfaceId: Canvas
+    colorId: Tactical_Charcoal
+    surfaceIndex: 0
+    colorIndex: 23
+    material: {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+  - surfaceId: Denim
+    colorId: Tactical_Charcoal
+    surfaceIndex: 1
+    colorIndex: 23
+    material: {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+  - surfaceId: Tactical
+    colorId: Tactical_Charcoal
+    surfaceIndex: 2
+    colorIndex: 23
+    material: {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - surfaceId: Metal
+    colorId: Tactical_Charcoal
+    surfaceIndex: 6
+    colorIndex: 23
+    material: {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+  - surfaceId: Canvas
+    colorId: Webbing_Olive
+    surfaceIndex: 0
+    colorIndex: 24
+    material: {fileID: 2100000, guid: 3141af248e52c844bac13d6239167aab, type: 2}
+  - surfaceId: Denim
+    colorId: Webbing_Olive
+    surfaceIndex: 1
+    colorIndex: 24
+    material: {fileID: 2100000, guid: cff5cfd504eb2424d98bac2a117af551, type: 2}
+  - surfaceId: Tactical
+    colorId: Webbing_Olive
+    surfaceIndex: 2
+    colorIndex: 24
+    material: {fileID: 2100000, guid: 2c3c2c996f6a6c5439c027c17ec2d8c5, type: 2}
+  - surfaceId: Webbing
+    colorId: Webbing_Olive
+    surfaceIndex: 3
+    colorIndex: 24
+    material: {fileID: 2100000, guid: 4711d661e219d4b48b79e70c20cf0a82, type: 2}
+  - surfaceId: Canvas
+    colorId: Webbing_Sand
+    surfaceIndex: 0
+    colorIndex: 25
+    material: {fileID: 2100000, guid: 8a9985c35520f1547abab326be3cbb85, type: 2}
+  - surfaceId: Denim
+    colorId: Webbing_Sand
+    surfaceIndex: 1
+    colorIndex: 25
+    material: {fileID: 2100000, guid: 9d01fa45875ffb24c86f232059655704, type: 2}
+  - surfaceId: Tactical
+    colorId: Webbing_Sand
+    surfaceIndex: 2
+    colorIndex: 25
+    material: {fileID: 2100000, guid: e31f8838d9fb395408bff2b60c654732, type: 2}
+  - surfaceId: Webbing
+    colorId: Webbing_Sand
+    surfaceIndex: 3
+    colorIndex: 25
+    material: {fileID: 2100000, guid: a7743fd8596ce8442bc441f9f5963a41, type: 2}
+  - surfaceId: Canvas
+    colorId: Webbing_Black
+    surfaceIndex: 0
+    colorIndex: 26
+    material: {fileID: 2100000, guid: be1f9a818e5cc424cb4eb9ced54e24f9, type: 2}
+  - surfaceId: Denim
+    colorId: Webbing_Black
+    surfaceIndex: 1
+    colorIndex: 26
+    material: {fileID: 2100000, guid: 81f2b20f09082e54a80c82a95d5b7318, type: 2}
+  - surfaceId: Tactical
+    colorId: Webbing_Black
+    surfaceIndex: 2
+    colorIndex: 26
+    material: {fileID: 2100000, guid: 28a704e088897e342bb1dbbaa52c61b2, type: 2}
+  - surfaceId: Webbing
+    colorId: Webbing_Black
+    surfaceIndex: 3
+    colorIndex: 26
+    material: {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+  - surfaceId: Canvas
+    colorId: Rubber_HardBlack
+    surfaceIndex: 0
+    colorIndex: 27
+    material: {fileID: 2100000, guid: e66cd7c6284a8384da13d821a5f595f6, type: 2}
+  - surfaceId: Denim
+    colorId: Rubber_HardBlack
+    surfaceIndex: 1
+    colorIndex: 27
+    material: {fileID: 2100000, guid: 88638685571dbe34b80ce4319551077a, type: 2}
+  - surfaceId: Tactical
+    colorId: Rubber_HardBlack
+    surfaceIndex: 2
+    colorIndex: 27
+    material: {fileID: 2100000, guid: 4691142e9237a1c4fafa15049c7859f3, type: 2}
+  - surfaceId: Rubber
+    colorId: Rubber_HardBlack
+    surfaceIndex: 5
+    colorIndex: 27
+    material: {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+  - surfaceId: Canvas
+    colorId: Rubber_SoftGrey
+    surfaceIndex: 0
+    colorIndex: 28
+    material: {fileID: 2100000, guid: edc4e34e33c6ed24fb1f9afac0929c78, type: 2}
+  - surfaceId: Denim
+    colorId: Rubber_SoftGrey
+    surfaceIndex: 1
+    colorIndex: 28
+    material: {fileID: 2100000, guid: b2e088211759ebf438823d2832b4a546, type: 2}
+  - surfaceId: Tactical
+    colorId: Rubber_SoftGrey
+    surfaceIndex: 2
+    colorIndex: 28
+    material: {fileID: 2100000, guid: 64025e9fd5731a24989d13f976c0cdbb, type: 2}
+  - surfaceId: Rubber
+    colorId: Rubber_SoftGrey
+    surfaceIndex: 5
+    colorIndex: 28
+    material: {fileID: 2100000, guid: b775d314aaeaf164aab6e39275246b20, type: 2}

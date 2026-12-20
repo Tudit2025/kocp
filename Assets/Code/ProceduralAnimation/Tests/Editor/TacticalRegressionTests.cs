@@ -23,6 +23,47 @@ namespace Kocp.ProceduralAnimation.Tests
         [TearDown] public void Cleanup() { Object.DestroyImmediate(actor); }
         AnimationInput Input => new AnimationInput { Grounded = true, Weapon = 1, AimPoint = actor.transform.position + new Vector3(0, 1.35f, 10) };
         void Settle(AnimationInput input) { for (int i = 0; i < 180; i++) animation.Evaluate(input, 1f / 60); }
+        [TestCase(false)] [TestCase(true)]
+        public void WorldTranslationPreservesGaitOrKneelingInsteadOfRestarting(bool crouched)
+        {
+            var input = Input; input.Crouch = crouched ? 1 : 0; input.Velocity = crouched ? Vector3.zero : Vector3.forward * 2;
+            Settle(input);
+            var foot = animation.CurrentPose.LeftFoot.Position; float phase = animation.CurrentPose.GaitPhase;
+            float kneel = animation.CurrentPose.KneelWeight;
+            var delta = new Vector3(-76, 0, 64); actor.transform.position += delta; input.AimPoint += delta;
+            animation.TranslateWorld(delta); animation.Evaluate(input, 0);
+            Assert.That(Vector3.Distance(animation.CurrentPose.LeftFoot.Position, foot + delta), Is.LessThan(.01f));
+            Assert.That(animation.CurrentPose.GaitPhase, Is.EqualTo(phase).Within(.0001f));
+            Assert.That(animation.CurrentPose.KneelWeight, Is.EqualTo(kneel).Within(.0001f));
+        }
+        [TestCase(false)] [TestCase(true)]
+        public void AnatomicalRightShoulderAndRightPrimaryIgnoreRigSlotNames(bool reversedNames)
+        {
+            float leftX = reversedNames ? .2f : -.2f;
+            var m = new SkeletonMetrics(Vector3.up, Vector3.up * 1.2f, Vector3.up * 1.4f, Vector3.up * 1.7f,
+                new Vector3(leftX, 1.5f, 0), new Vector3(-leftX, 1.5f, 0),
+                new Vector3(-.1f, 1, 0), new Vector3(.1f, 1, 0), new Vector3(-.1f, 0, 0), new Vector3(.1f, 0, 0), .55f, .55f, .835f, .835f);
+            var rotation = Quaternion.Euler(0, 137, 0); var origin = new Vector3(4, 0, -2);
+            var frame = new CharacterFrame(origin, rotation, 1);
+            Vector3 contact = WeaponPoseModel.ShoulderContact(frame, m, new CharacterPose());
+            Assert.That((Quaternion.Inverse(rotation) * (contact - origin)).x, Is.EqualTo(.165f).Within(.0001f));
+            Assert.That((Quaternion.Inverse(rotation) * (contact - origin)).z, Is.GreaterThan(.04f), "The pocket is in front of the shoulder joint, not inside the back");
+            HandSide primary = WeaponHandRoles.PrimaryFor(m), support = WeaponHandRoles.SupportFor(m);
+            Assert.That((primary == HandSide.Left ? m.LeftShoulder : m.RightShoulder).x, Is.GreaterThan(0), "Trigger hand must be character-right, independently of rig slot names");
+            Assert.That((support == HandSide.Left ? m.LeftShoulder : m.RightShoulder).x, Is.LessThan(0), "Support hand must be character-left");
+        }
+        [Test] public void StandaloneRifleUsesRightTriggerWithoutEquipmentController()
+        {
+            Settle(Input); var rig = animation.Rig;
+            bool rightInLeftSlot = rig[BoneId.LeftUpperArm].ModelPosition.x > rig[BoneId.RightUpperArm].ModelPosition.x;
+            var primary = rightInLeftSlot ? animation.Weapon.LeftGrip : animation.Weapon.RightGrip;
+            var support = rightInLeftSlot ? animation.Weapon.RightGrip : animation.Weapon.LeftGrip;
+            Assert.That(animation.Weapon.transform.InverseTransformPoint(primary.position).z,
+                Is.LessThan(animation.Weapon.transform.InverseTransformPoint(support.position).z - .1f), "Right wrist holds the rear pistol grip, left wrist the fore-end");
+            Assert.That(Vector3.Distance(rig[rightInLeftSlot ? BoneId.LeftHand : BoneId.RightHand].Transform.position, primary.position), Is.LessThan(.025f));
+            Assert.That(rightInLeftSlot ? animation.CurrentPose.LeftHand.Curl : animation.CurrentPose.RightHand.Curl, Is.EqualTo(.85f).Within(.01f));
+            Assert.That(rightInLeftSlot ? animation.CurrentPose.RightHand.Curl : animation.CurrentPose.LeftHand.Curl, Is.EqualTo(.55f).Within(.01f));
+        }
         [Test] public void ReadyStanceHasBentKneesAndShoulderedWeaponWithoutAimButton()
         {
             Settle(Input); var rig = animation.Rig;
@@ -144,13 +185,13 @@ namespace Kocp.ProceduralAnimation.Tests
                 gait.Tick(new CharacterFrame(input.Velocity * i / fps, Quaternion.identity), input, 1f / fps);
                 if (i < fps) continue;
                 if (gait.LeftLanded) landings++; if (gait.RightLanded) landings++;
-                if (!gait.Left.Planted && !gait.Right.Planted)
+                if (gait.LeftSupport + gait.RightSupport == 0)
                 { flight++; current += 1f / fps; longest = Mathf.Max(current, longest); }
                 else current = 0;
             }
-            Assert.That(landings / 5f, Is.InRange(2.6f * settings.GaitSpeedMultiplier, 3.2f * settings.GaitSpeedMultiplier), "Foot contacts per second");
-            Assert.That(flight / (fps * 5f), Is.InRange(.2f, .35f), "Actual double-swing fraction");
-            Assert.That(longest, Is.InRange(.05f / settings.GaitSpeedMultiplier, .14f / settings.GaitSpeedMultiplier), "Flight scales with cadence while retaining a double-swing interval");
+            Assert.That(landings / 5f, Is.InRange(2.6f * settings.RunGaitSpeedMultiplier, 3.2f * settings.RunGaitSpeedMultiplier), "Foot contacts per second");
+            Assert.That(flight / (fps * 5f), Is.InRange(.2f, .42f), "Reference has roughly 36% double-swing time");
+            Assert.That(longest, Is.InRange(.05f / settings.RunGaitSpeedMultiplier, .14f / settings.RunGaitSpeedMultiplier), "Flight scales with cadence while retaining a double-swing interval");
         }
         [TestCase(0, false)] [TestCase(45, false)] [TestCase(90, false)] [TestCase(180, false)]
         [TestCase(0, true)] [TestCase(90, true)] [TestCase(180, true)]
@@ -240,14 +281,15 @@ namespace Kocp.ProceduralAnimation.Tests
         }
         [Test] public void InteractionOpensOneHandAndReturnsToAuthoredGrip()
         {
-            Settle(Input); float original = animation.CurrentPose.LeftHand.Curl;
+            // Prototype03's legacy Right slot is the anatomical left/support hand.
+            Settle(Input); float original = animation.CurrentPose.RightHand.Curl;
             Assert.That(original, Is.GreaterThan(.4f));
-            var hand = animation.CurrentPose.LeftHand;
-            Assert.That(animation.BeginInteraction(new InteractionRequest(HandSide.Left, new Pose(hand.Position, hand.Rotation), .1f, 1, .1f, 0) { Curl = 0 }));
+            var hand = animation.CurrentPose.RightHand;
+            Assert.That(animation.BeginInteraction(new InteractionRequest(HandSide.Right, new Pose(hand.Position, hand.Rotation), .1f, 1, .1f, 0) { Curl = 0 }));
             for (int i = 0; i < 45; i++) animation.Evaluate(Input, 1f / 60);
-            Assert.That(animation.CurrentPose.LeftHand.Curl, Is.LessThan(.01f));
-            Assert.That(animation.CurrentPose.RightHand.Curl, Is.GreaterThan(.8f));
-            Settle(Input); Assert.That(animation.CurrentPose.LeftHand.Curl, Is.EqualTo(original).Within(.001));
+            Assert.That(animation.CurrentPose.RightHand.Curl, Is.LessThan(.01f));
+            Assert.That(animation.CurrentPose.LeftHand.Curl, Is.GreaterThan(.8f));
+            Settle(Input); Assert.That(animation.CurrentPose.RightHand.Curl, Is.EqualTo(original).Within(.001));
         }
     }
 }

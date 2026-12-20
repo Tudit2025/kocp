@@ -990,8 +990,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4401351912014362155}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.3007058, w: 0.95371693}
-  m_LocalPosition: {x: -0.02, y: -0.004155636, z: 0}
+  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: -0.5}
+  m_LocalPosition: {x: -0.0295, y: -0.049155623, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1422,6 +1422,7 @@ Transform:
   - {fileID: 8647201538108115744}
   - {fileID: 6955653129391921872}
   - {fileID: 3681701038336712959}
+  - {fileID: 3361299060849169486}
   m_Father: {fileID: 5595700469865768000}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6173388706866689158
@@ -2172,6 +2173,7 @@ MonoBehaviour:
   PrimaryGrip: {fileID: 6955653129391921872}
   SupportGrip: {fileID: 8652193380182554387}
   StockContact: {fileID: 5078182396029605647}
+  EjectionPort: {fileID: 3361299060849169486}
   MagazineSocket: {fileID: 3681701038336712959}
   MagazineGrip: {fileID: 2077853368834475767}
   Magazine: {fileID: 2300743491269948252}
@@ -2212,12 +2214,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f00fc755f7f07a44a9d027bfc3ab12e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.WeaponRig
-  RightGrip: {fileID: 6955653129391921872}
-  LeftGrip: {fileID: 8652193380182554387}
+  RightGrip: {fileID: 8652193380182554387}
+  LeftGrip: {fileID: 6955653129391921872}
   Muzzle: {fileID: 4193249934504267599}
-  StockContact: {fileID: 0}
-  LeftCurl: 0.55
-  RightCurl: 0.85
+  StockContact: {fileID: 5078182396029605647}
+  LeftCurl: 0.85
+  RightCurl: 0.55
   Visual: {fileID: 6263393445233845034}
   MatchCharacterSize: 0
 --- !u!1 &7696640678982341740
@@ -2310,6 +2312,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7746245508368119961
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3361299060849169486}
+  m_Layer: 0
+  m_Name: EjectionPort
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3361299060849169486
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7746245508368119961}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.026349999, y: 0.0024646819, z: 0.057039738}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8541000043059848120}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7874598487775551328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2492,7 +2525,7 @@ Transform:
   m_GameObject: {fileID: 8797159240480920073}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06737958, y: -0.018054303, z: 0.25818858, w: 0.9635729}
-  m_LocalPosition: {x: -0.013, y: -0.06361811, z: -0.02922517}
+  m_LocalPosition: {x: -0.013, y: -0.06361811, z: -0.0692251508}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

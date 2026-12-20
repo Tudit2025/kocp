@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Kocp.Spatial;
 
 namespace Kocp.Throwables
 {
@@ -20,17 +21,20 @@ namespace Kocp.Throwables
                 !float.IsFinite(MaximumImpulse) || MaximumImpulse < 0 || !ThrowTrajectory.IsFinite(detonation.Position)) return;
             // Query per blast: no global registry and no fixed-size buffer that can silently drop targets.
             var hits = new Dictionary<IThrowableHitReceiver, ThrowableHit>();
-            foreach (var collider in Physics.OverlapSphere(detonation.Position, Radius, TargetMask, QueryTriggerInteraction.Collide))
+            var queryRoot = WorldSpace.Space(transform) != null ? transform : detonation.Owner ? detonation.Owner.transform : null;
+            foreach (var contact in WorldSpace.OverlapSphere(queryRoot, detonation.Position, Radius, TargetMask, QueryTriggerInteraction.Collide))
             {
-                if (!DamageOwner && detonation.Owner && collider.transform.IsChildOf(detonation.Owner.transform)) continue;
+                var collider = contact.Collider;
+                if (!DamageOwner && detonation.Owner && WorldSpace.BelongsTo(collider.transform, detonation.Owner.transform)) continue;
                 var receiver = Receiver(collider);
                 if (receiver == null) continue;
-                Vector3 point = collider.ClosestPoint(detonation.Position);
+                Vector3 point = contact.ClosestPoint(detonation.Position);
                 float distance = Vector3.Distance(detonation.Position, point);
-                if (distance >= Radius || (RequireLineOfSight && !Visible(detonation.Position, point, receiver))) continue;
+                if (distance >= Radius || (RequireLineOfSight && !Visible(queryRoot, detonation.Position, point, receiver))) continue;
                 float damage = MaximumDamage * (1 - distance / Radius);
                 if (damage <= 0 || (hits.TryGetValue(receiver, out var previous) && previous.Damage >= damage)) continue;
-                hits[receiver] = new ThrowableHit(detonation.Owner, detonation.Position, point, damage, MaximumImpulse * (1 - distance / Radius));
+                hits[receiver] = new ThrowableHit(detonation.Owner, contact.ToSource(detonation.Position),
+                    contact.ToSource(point), damage, MaximumImpulse * (1 - distance / Radius));
             }
             // Resolve after collecting, since applying damage may disable colliders or destroy entities.
             foreach (var entry in hits)
@@ -38,20 +42,20 @@ namespace Kocp.Throwables
                     entry.Key.ReceiveHit(entry.Value);
         }
 
-        bool Visible(Vector3 origin, Vector3 point, IThrowableHitReceiver receiver)
+        bool Visible(Transform queryRoot, Vector3 origin, Vector3 point, IThrowableHitReceiver receiver)
         {
             Vector3 delta = point - origin;
             if (delta.sqrMagnitude < .000001f) return true;
-            foreach (var hit in Physics.RaycastAll(origin, delta.normalized, delta.magnitude, ObstructionMask, QueryTriggerInteraction.Ignore))
+            foreach (var hit in WorldSpace.RaycastAll(queryRoot, origin, delta.normalized, delta.magnitude, ObstructionMask))
             {
-                if (hit.collider.transform.IsChildOf(transform) || ReferenceEquals(Receiver(hit.collider), receiver)) continue;
+                if (WorldSpace.BelongsTo(hit.collider.transform, transform) || ReferenceEquals(Receiver(hit.collider), receiver)) continue;
                 return false;
             }
             return true;
         }
         static IThrowableHitReceiver Receiver(Collider collider)
         {
-            for (var node = collider.transform; node; node = node.parent)
+            for (var node = WorldSpace.Source(collider.transform); node; node = node.parent)
                 foreach (var component in node.GetComponents<MonoBehaviour>())
                     if (component && component.isActiveAndEnabled && component is IThrowableHitReceiver receiver) return receiver;
             return null;

@@ -1,4 +1,4 @@
-using Kocp.PlayerControl;
+using System.Collections.Generic;
 using Kocp.CharacterMotion;
 using Kocp.Combat;
 using System;
@@ -10,20 +10,22 @@ namespace Kocp.AI.Characters
 {
     // Attach to the existing character: no bone names, model paths or second vitals store.
     [DisallowMultipleComponent, DefaultExecutionOrder(-400)]
-    public sealed class CharacterAiAdapter : MonoBehaviour, IAiActor, IAnimationStateSource
+    public sealed class CharacterAiAdapter : MonoBehaviour, IAiActor, IAnimationStateSource, ICombatAffiliation
     {
         public GameWeaponController Weapons;
         public CharacterMotor Motor;
         public int Faction = 1;
         public float GunshotRadius = 32;
+        [Min(.05f), Tooltip("Trigger interval for semi-auto and burst weapons. Automatic weapons hold the trigger during an AI burst.")]
+        public float TriggerInterval = .24f;
+        float nextTrigger;
         CharacterController capsule;
         ProceduralAnimator animationSource;
-        WeaponGameInput input;
+        readonly Dictionary<MonoBehaviour, bool> suspendedSources = new Dictionary<MonoBehaviour, bool>();
         MonoBehaviour previousSource;
-        bool inputEnabled, sourceEnabled, controlled, aiming, running, fireAllowed;
+        bool sourceEnabled, controlled, aiming, running, fireAllowed;
         Vector3 aim;
         Func<DamageableTarget, bool> previousFilter;
-        Func<DamageableTarget, Vector3, bool> previousPointFilter;
         Func<bool> previousAuthorization;
         GameWeaponController subscribed;
         AiPerception sight;
@@ -45,7 +47,7 @@ namespace Kocp.AI.Characters
         public bool NeedsReload => Weapons.State != null && (Weapons.State.Rounds == 0 || !Weapons.State.MagazineInstalled || Weapons.State.CoverOpen);
         public bool HasReserve => Weapons.State != null && Weapons.State.Reserve > 0;
         public bool Reloading => Weapons.IsReloading;
-        public float Speed(bool run, bool crouch) => crouch ? Motor.CrouchSpeed : run ? Motor.RunSpeed : Motor.WalkSpeed;
+        public float Speed(bool run, bool crouch) => Motor.Speed(run, crouch);
         public void BindExistingCharacter()
         {
             if (!Weapons) Weapons = GetComponent<GameWeaponController>();
@@ -57,7 +59,6 @@ namespace Kocp.AI.Characters
             if (!Motor) Motor = Weapons.GetComponentInParent<CharacterMotor>();
             if (!Motor) Motor = Weapons.GetComponentInChildren<CharacterMotor>();
             if (Motor) capsule = Motor.GetComponent<CharacterController>();
-            input = Weapons.GetComponent<WeaponGameInput>();
         }
         void OnEnable()
         {
@@ -65,7 +66,6 @@ namespace Kocp.AI.Characters
             if (!Available) return;
             AiWorld.Register(this);
             subscribed = Weapons; previousFilter = Weapons.TargetFilter;
-            previousPointFilter = Weapons.TargetPointFilter; Weapons.TargetPointFilter = FilterPoint;
             Weapons.TargetFilter = FilterTarget; Weapons.ShotFired += OnShot;
         }
         bool FilterTarget(DamageableTarget target)
@@ -73,18 +73,11 @@ namespace Kocp.AI.Characters
             if (previousFilter != null && !previousFilter(target)) return false;
             foreach (var actor in AiWorld.Actors)
                 if (actor is CharacterAiAdapter other && other.Weapons && other.Weapons.Combatant == target)
-                    return AiWorld.Hostile(this, other) && (!controlled || (sight && sight.CanSee(other, out _)));
+                    // Perception authorizes firing; the fired pellet resolves cover on its actual ray.
+                    return AiWorld.Hostile(this, other);
             return !controlled;
         }
         void OnShot(WeaponShot shot) { AiWorld.Emit(new AiNoise(this, shot.Origin, GunshotRadius, Time.time)); }
-        bool FilterPoint(DamageableTarget target, Vector3 point) => (previousPointFilter == null || previousPointFilter(target, point)) &&
-            (!controlled || (sight && sight.CanSeePoint(point, TargetRoot(target))));
-        Transform TargetRoot(DamageableTarget target)
-        {
-            foreach (var actor in AiWorld.Actors)
-                if (actor is CharacterAiAdapter other && other.Weapons && other.Weapons.Combatant == target) return other.Root;
-            return target.transform;
-        }
         public void TakeControl()
         {
             BindExistingCharacter();
@@ -94,15 +87,19 @@ namespace Kocp.AI.Characters
             if (sight) sight.Bind(this);
             if (!controlled)
             {
-                previousSource = animationSource.StateSource; inputEnabled = input && input.enabled;
+                previousSource = animationSource.StateSource;
                 sourceEnabled = previousSource && previousSource.enabled;
                 previousAuthorization = Weapons.FireAuthorization; controlled = true;
+                suspendedSources.Clear();
+                foreach (var source in Root.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (source != this && source is ICharacterCommandSource commands && commands.ControlledMotor == Motor)
+                        suspendedSources.Add(source, source.enabled);
             }
-            if (input) input.enabled = false;
+            foreach (var source in suspendedSources.Keys) if (source) source.enabled = false;
             if (previousSource && previousSource != this) previousSource.enabled = false;
             animationSource.StateSource = this;
             Weapons.FireAuthorization = AuthorizeFire;
-            Weapons.ClearCommand(); fireAllowed = false;
+            Weapons.ClearCommand(); fireAllowed = false; nextTrigger = 0;
         }
         bool AuthorizeFire() => controlled && fireAllowed && Alive && (previousAuthorization == null || previousAuthorization()) &&
             sight && sight.CanFireAt(sight.Target, Weapons.EffectiveAimPoint);
@@ -114,7 +111,8 @@ namespace Kocp.AI.Characters
             if (Motor) Motor.Stop();
             if (animationSource && animationSource.StateSource == this) animationSource.StateSource = previousSource;
             if (previousSource && previousSource != this) previousSource.enabled = sourceEnabled;
-            if (input) input.enabled = inputEnabled;
+            foreach (var source in suspendedSources) if (source.Key) source.Key.enabled = source.Value;
+            suspendedSources.Clear();
             controlled = false;
         }
         public void Command(Vector3 move, Vector3 facing, bool run, bool crouch, Vector3 targetAim, bool aimWeapon, bool fire)
@@ -124,14 +122,22 @@ namespace Kocp.AI.Characters
             aim = targetAim; aiming = aimWeapon; running = run && !Weapons.IsReloading;
             Motor.SetCommand(move, facing, running, crouch);
             fireAllowed = fire && !running;
-            if (!fireAllowed) Weapons.ClearCommand();
+            if (!fireAllowed) { Weapons.ClearCommand(); nextTrigger = 0; }
             bool moving = move.sqrMagnitude > .001f || Vector3.ProjectOnPlane(Motor.Velocity, Vector3.up).sqrMagnitude > .0025f;
-            Weapons.SetCommand(fireAllowed, fireAllowed, running, aim, aiming && !Reloading, moving);
+            bool trigger = fireAllowed;
+            if (fireAllowed && Weapons.State.Definition.fireMode != WeaponFireMode.Automatic)
+            {
+                trigger = Time.time >= nextTrigger;
+                if (trigger) nextTrigger = Time.time + Mathf.Max(.05f, TriggerInterval);
+            }
+            // False pulses do not clear a weapon-owned burst already in progress.
+            Weapons.SetCommand(trigger, trigger, running, aim, aiming && !Reloading, moving);
         }
         public bool Reload() => Alive && Weapons.RequestReload();
         public AnimationInput ReadAnimationState() => new AnimationInput {
             Velocity = Motor.Velocity, Grounded = Motor.Grounded, Crouch = Motor.Crouch,
-            Sprint = running ? 1 : 0, Aim = aiming && !Reloading ? 1 : 0,
+            // Like player LMB fire, unaimed shots raise the gun without granting aimed accuracy.
+            Sprint = running ? 1 : 0, Aim = (aiming || fireAllowed) && !Reloading ? 1 : 0,
             Weapon = Weapons.Holstered ? 0 : 1, AimPoint = Weapons.EffectiveAimPoint,
             LookPoint = aim, LookWeight = .6f
         };
@@ -142,7 +148,6 @@ namespace Kocp.AI.Characters
             {
                 subscribed.ShotFired -= OnShot;
                 if (subscribed.TargetFilter == (Func<DamageableTarget, bool>)FilterTarget) subscribed.TargetFilter = previousFilter;
-                if (subscribed.TargetPointFilter == (Func<DamageableTarget, Vector3, bool>)FilterPoint) subscribed.TargetPointFilter = previousPointFilter;
             }
             subscribed = null;
             // Ragdoll temporarily suspends the state source and restores it on respawn.

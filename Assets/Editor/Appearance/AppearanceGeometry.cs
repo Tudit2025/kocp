@@ -13,6 +13,7 @@ namespace Kocp.Appearance.Editor
         readonly List<BoneWeight> weights = new List<BoneWeight>();
         readonly List<int>[] groups;
         readonly Matrix4x4[] bindposes;
+        public int CurrentGroup { get; set; }
 
         public AppearanceGeometry(Matrix4x4[] bindposes, int groupCount = 1)
         {
@@ -21,8 +22,9 @@ namespace Kocp.Appearance.Editor
         }
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, BoneWeight wa, BoneWeight wb, BoneWeight wc,
-            int group = 0, Vector3? na = null, Vector3? nb = null, Vector3? nc = null, bool arm = false)
+            int group = -1, Vector3? na = null, Vector3? nb = null, Vector3? nc = null, bool arm = false)
         {
+            if (group < 0) group = CurrentGroup;
             Vector3 cross = Vector3.Cross(b - a, c - a);
             if (cross.magnitude < 1e-10f) throw new InvalidOperationException("Degenerate appearance triangle.");
             Vector3 n = cross / cross.magnitude;

@@ -8,14 +8,16 @@ namespace Kocp.Throwables.Samples
 {
     // Commands only. Movement uses the shared motor; all throw motion belongs to ProceduralAnimation.
     [DefaultExecutionOrder(-300), RequireComponent(typeof(CharacterMotor))]
-    public sealed class ThrowableSampleInput : MonoBehaviour, IAnimationStateSource, IThrowableAimSource
+    public sealed class ThrowableSampleInput : MonoBehaviour, IAnimationStateSource, IThrowableAimSource, ICharacterCommandSource
     {
         public ThrowableLauncher Launcher;
         public ProceduralThrowAdapter AnimatedThrow;
         public CharacterMotor Motor;
+        public CharacterMotor ControlledMotor => Motor;
         public Camera ViewCamera;
         public bool ControlsEnabled = true;
         public ThrowableSampleTarget[] Targets = new ThrowableSampleTarget[0];
+        public ThrowableProjectile ContactPrefab;
         Vector3 direction = Vector3.forward;
         bool running;
         bool aimAvailable, focused = true;
@@ -45,6 +47,17 @@ namespace Kocp.Throwables.Samples
             Motor.SetCommand(move,direction,running,crouch);
             if (keyboard.rKey.wasPressedThisFrame) { Launcher.Initialize(); Launcher.Session.Refill(6); status = "Range supply: +6"; }
             if (keyboard.tKey.wasPressedThisFrame) foreach (var target in Targets) if (target) target.ResetHealth();
+            if (keyboard.vKey.wasPressedThisFrame && !AnimatedThrow.Busy)
+            {
+                var spawner = GetComponent<RigidbodyThrowableSpawner>();
+                if (spawner)
+                {
+                    var settings = spawner.NextTriggerSettings ?? spawner.Prefab.LaunchSettings;
+                    spawner.NextTriggerSettings = settings.Trigger == Kocp.Projectiles.ProjectileTrigger.Timer ?
+                        Kocp.Projectiles.ProjectileLaunchSettings.Contact() : Kocp.Projectiles.ProjectileLaunchSettings.Timed();
+                    status = "Next instance: " + spawner.NextTriggerSettings.Value.Trigger;
+                }
+            }
             bool overHud = mouse.position.ReadValue().x < 620 && mouse.position.ReadValue().y > Screen.height - 125;
             if (!overHud && mouse.leftButton.wasPressedThisFrame)
                 status = AnimatedThrow.TryThrow(direction) ? "Throw started. Fuse starts at hand release." : "Cannot throw: busy, empty or cooling down.";
@@ -68,7 +81,7 @@ namespace Kocp.Throwables.Samples
         {
             if (!Launcher || Launcher.Session == null) return;
             GUI.Box(new Rect(16, 16, 590, 104), "KOCP / THROWABLE TEMPLATE");
-            GUI.Label(new Rect(28, 39, 565, 22), "WASD move | Shift run | Ctrl kneel | LMB throw | R +6 | T reset");
+            GUI.Label(new Rect(28, 39, 565, 22), "WASD move | Ctrl kneel | LMB throw | V fuse mode | R +6 | T reset");
             var session = Launcher.Session;
             GUI.Label(new Rect(28, 63, 565, 22), $"Stock {session.Remaining}     Cooldown {session.CooldownRemaining:F1}s");
             GUI.Label(new Rect(28, 87, 565, 22), AnimatedThrow && AnimatedThrow.Busy ? "Throw: " + AnimatedThrow.Animation.ThrowPhase : status);

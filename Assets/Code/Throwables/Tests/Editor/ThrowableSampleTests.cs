@@ -158,7 +158,9 @@ namespace Kocp.Throwables.Tests
             projectile.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
             projectile.Tick(projectile.RemainingFuse - .04f);
             for (int i = 0; i < 12; i++) yield return null;
-            Assert.That(projectile == null, Is.True);
+            Assert.That(projectile, Is.Not.Null, "Detonated throwables remain in the bounded pool");
+            Assert.That(projectile.gameObject.activeSelf, Is.False);
+            Assert.That(projectile.Armed, Is.False);
             Assert.That(target.HitCount, Is.EqualTo(1));
             Assert.That(target.Health, Is.LessThan(target.MaximumHealth));
             Assert.That(launcher.Session.Remaining, Is.EqualTo(initialCount - 1));
@@ -182,8 +184,10 @@ namespace Kocp.Throwables.Tests
             Assert.That(launcher.Definition, Is.Not.Null); launcher.Definition.Validate();
             var spawner = launcher.SpawnProvider as RigidbodyThrowableSpawner;
             Assert.That(spawner, Is.Not.Null); Assert.That(spawner.Prefab, Is.Not.Null);
-            Assert.That(spawner.Prefab.GetComponent<RadialDamageEffect>(), Is.Not.Null);
-            Assert.That(spawner.Prefab.GetComponent<ThrowableBurstEffect>().VisualPrefab, Is.Not.Null);
+            Assert.That(spawner.Prefab.GetComponent<RadialDamageEffect>(), Is.Null, "The shared payload adapter owns damage.");
+            Assert.That(spawner.Prefab.Profile.Payload, Is.Not.Null);
+            Assert.That(spawner.Prefab.Profile, Is.Not.Null);
+            Assert.That(spawner.Prefab.Profile.ExplosionPrefab, Is.Not.Null);
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity", OpenSceneMode.Single);
             Object.FindFirstObjectByType<Kocp.Appearance.Samples.CharacterTrainingModes>().SetThrowMode(true);
             try

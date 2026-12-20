@@ -1,0 +1,233 @@
+{
+  "id": "686eddab-a140-49e1-8ea1-2ec1a162667a",
+  "revision": 0,
+  "last_node_id": 21,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "ParkHUDLoadFolder",
+      "title": "01 · 读取规格化图片 / limit 改为 12 可整批处理",
+      "pos": [
+        0,
+        300
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "images_one_at_a_time",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "asset_name",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ParkHUDLoadFolder"
+      },
+      "widgets_values": [
+        "D:\\PLAY\\unityWorkplace\\kocp\\Tools\\WeaponHud\\references_exact",
+        "*.png",
+        0,
+        2
+      ]
+    },
+    {
+      "id": 19,
+      "type": "ParkHUDFinish",
+      "title": "07 · 透明底 / 饱和色板 / 2px 白描边",
+      "pos": [
+        700,
+        350
+      ],
+      "size": [
+        420,
+        390
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "color",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "transparency",
+          "type": "MASK",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "dark_preview",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ParkHUDFinish"
+      },
+      "widgets_values": [
+        512,
+        256,
+        16,
+        0,
+        "#FFFFFF",
+        35,
+        35,
+        true,
+        "#FFFFFF,#FFFFFF"
+      ]
+    },
+    {
+      "id": 20,
+      "type": "ParkHUDSave",
+      "title": "08 · 导出透明 PNG 与深绿底预览",
+      "pos": [
+        1200,
+        350
+      ],
+      "size": [
+        420,
+        400
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "color",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "transparency",
+          "type": "MASK",
+          "link": 3
+        },
+        {
+          "name": "dark_preview",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "asset_name",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "ParkHUDSave"
+      },
+      "widgets_values": [
+        "weapon_hud_mono/exact"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "Note",
+      "title": "本地公园导览图 HUD · 使用说明",
+      "pos": [
+        0,
+        -390
+      ],
+      "size": [
+        1150,
+        290
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "本地导出流程：读取 ComfyUI output/park_hud_local/raw 中的原始生成图。\n可反复调整配色、透明背景和白描边，不重新采样。移动输出目录后修改 directory。"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      19,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      19,
+      1,
+      20,
+      1,
+      "MASK"
+    ],
+    [
+      4,
+      19,
+      2,
+      20,
+      2,
+      "IMAGE"
+    ],
+    [
+      5,
+      1,
+      1,
+      20,
+      3,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        40,
+        480
+      ]
+    }
+  },
+  "version": 0.4
+}

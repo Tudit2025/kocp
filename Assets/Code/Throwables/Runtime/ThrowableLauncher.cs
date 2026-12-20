@@ -13,6 +13,8 @@ namespace Kocp.Throwables
         public bool AutomaticTick = true;
         public ThrowSession Session { get; private set; }
         public event Action<ThrowLaunch> Released;
+        // Optional landing-point solver. It receives the actual post-IK release origin.
+        public Func<Vector3, Vector3, Vector3, Vector3> VelocityResolver;
         IThrowableSpawner spawner;
         public IThrowableSpawner Spawner => spawner ?? (SpawnProvider ? SpawnProvider as IThrowableSpawner : null);
 
@@ -29,7 +31,12 @@ namespace Kocp.Throwables
         void Update() { if (AutomaticTick) Tick(Time.deltaTime); }
         public void Tick(float deltaTime) { Initialize(); Session.Tick(deltaTime); }
         public Vector3 PreviewVelocity(Vector3 direction, Vector3 inheritedVelocity)
-        { Initialize(); return Definition.LaunchVelocity(direction, inheritedVelocity); }
+            => PreviewVelocity(ReleasePoint ? ReleasePoint.position : transform.position, direction, inheritedVelocity);
+        public Vector3 PreviewVelocity(Vector3 origin, Vector3 direction, Vector3 inheritedVelocity)
+        {
+            Initialize();
+            return VelocityResolver != null ? VelocityResolver(origin, direction, inheritedVelocity) : Definition.LaunchVelocity(direction, inheritedVelocity);
+        }
 
         public bool TryThrow(Vector3 direction, Vector3 inheritedVelocity = default)
             => TryThrowFrom(ReleasePoint ? ReleasePoint.position : transform.position, direction, inheritedVelocity);
@@ -44,7 +51,9 @@ namespace Kocp.Throwables
                 return false;
             IThrowableSpawner provider = Spawner;
             if (provider == null) return false;
-            var launch = new ThrowLaunch(Owner ? Owner : gameObject, position, Definition.LaunchVelocity(direction, inheritedVelocity));
+            var velocity = PreviewVelocity(position, direction, inheritedVelocity);
+            if (!ThrowTrajectory.IsFinite(velocity)) return false;
+            var launch = new ThrowLaunch(Owner ? Owner : gameObject, position, velocity);
             bool accepted = Session.TryThrow(() => provider.TrySpawn(launch));
             if (accepted) Released?.Invoke(launch);
             return accepted;

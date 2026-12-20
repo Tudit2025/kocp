@@ -49,6 +49,8 @@ namespace Kocp.WorldMap.Tests
         [Test] public void CoreHasNoGameplayInputOrSampleDependency()
         {
             foreach (var assembly in typeof(MapWorld).Assembly.GetReferencedAssemblies())
+                Assert.That((assembly.Name.StartsWith("Kocp.") && assembly.Name != "Kocp.Spatial") || assembly.Name == "Unity.InputSystem", Is.False, assembly.Name);
+            foreach (var assembly in typeof(Kocp.Spatial.WorldSpace).Assembly.GetReferencedAssemblies())
                 Assert.That(assembly.Name.StartsWith("Kocp.") || assembly.Name == "Unity.InputSystem", Is.False, assembly.Name);
         }
     }

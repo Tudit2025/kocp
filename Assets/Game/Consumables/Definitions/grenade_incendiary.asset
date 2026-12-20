@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7192e4f19c6246d2b57c933693d75eef, type: 3}
+  m_Name: grenade_incendiary
+  m_EditorClassIdentifier: Kocp.Consumables::Kocp.Consumables.ConsumableDefinition
+  Id: grenade_incendiary
+  Label: "\u71C3\u70E7\u624B\u96F7"
+  Kind: 0
+  Color: {r: 1, g: 0.29, b: 0.08, a: 1}
+  Icon: {fileID: 2800000, guid: ba0d3ce48bca30e499589679cb4c2a65, type: 2}
+  HeldPrefab: {fileID: 8303060767192755190, guid: 0871e9be6eb999b4eb3150856e424c13, type: 3}
+  ThrowablePrefab: {fileID: 4532968500554266935, guid: 863c8dab6857177469de239bba82db44, type: 3}
+  Projectile: {fileID: 11400000, guid: fcf441bb44513ac4fbb8e9d41a7204eb, type: 2}
+  Width: 1
+  Height: 1
+  StackLimit: 2
+  BudgetCost: 8
+  ProvisionalPrice: 0
+  UseSeconds: 1.2
+  MovementMultiplier: 0.45
+  InterruptOnDamage: 1
+  InterruptOnMovement: 0
+  Motion: 0
+  ContactLocal: {x: -0.16, y: 1.24, z: 0.18}
+  ContactEuler: {x: 0, y: -50, z: 0}
+  Amount: 0
+  Duration: 8
+  Rate: 8
+  CompletionEffect: {fileID: 2770634394565985473, guid: ab61bf308e300bc4fac9881c28fb5a3d, type: 3}
+  PrepareSound: {fileID: 11400000, guid: 9ab512644a5eea6418c0a6b186509f49, type: 2}
+  UseSound: {fileID: 11400000, guid: 00967a02db366934db6d049d088ef0ee, type: 2}
+  CompleteSound: {fileID: 0}
+  CancelSound: {fileID: 11400000, guid: 876c5e5c06db7574daa60774793c2e84, type: 2}
+  DetonateSound: {fileID: 11400000, guid: 9bea53d4f49025146a5c15eb741d5b73, type: 2}

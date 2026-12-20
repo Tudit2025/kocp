@@ -52,7 +52,18 @@ namespace Kocp.MapProps.Editor
             if(roof)using(g.Group("Roof",P(0,h,0)))
             {
                 g.Roof(P(0,h,0),w+.7f,d+.7f,1.5f,"Masonry_Roof");B(0,h-.05f,0,w+.8f,.14f,d+.8f,Wood);B(w*.28f,h+.8f,.7f,.65f,2,.65f,"Masonry_RedBrick");
-                B(w*.28f,h+1.82f,.7f,.82f,.14f,.82f,Concrete);B(w*.28f,h+1.9f,.7f,.43f,.04f,.43f,Steel,false);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    B(w*.28f+side*.33f,h+1.82f,.7f,.16f,.14f,.82f,Concrete);
+                    B(w*.28f,h+1.82f,.7f+side*.33f,.50f,.14f,.16f,Concrete);
+                }
+                B(w*.28f,h+1.805f,.7f,.50f,.008f,.50f,Black,false);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    float z=side*(d/2+.358f);
+                    g.Raw(new[]{P(-(w+.7f)/2,h,z),P((w+.7f)/2,h,z),P(0,h+1.5f,z)},
+                        side<0?new[]{0,2,1}:new[]{0,1,2},wall,false);
+                }
                 foreach(float x in new[]{-w/2-.32f,w/2+.32f}){B(x,h-.12f,0,.16f,.12f,d+.8f,White);using(g.Transform(P(x,h-.17f,0),P(90,0,0)))g.Annulus(.065f,.085f,180,-d/2-.4f,d/2+.4f,Silver,12,false);}
                 for(float z=-d/2;z<=d/2;z+=.7f)foreach(float x in new[]{-w/2-.15f,w/2+.15f})B(x,h-.14f,z,.38f,.12f,.1f,DarkWood,false);
                 foreach(float z in new[]{-d/2-.38f,d/2+.38f}){B(0,h+.42f,z,.65f,.5f,.05f,DarkWood,false);for(int k=0;k<5;k++)B(0,h+.24f+k*.085f,z+(z<0?-.035f:.035f),.56f,.035f,.06f,White,false);}

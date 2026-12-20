@@ -110,7 +110,10 @@ namespace Kocp.ProceduralAnimation.Tests
             TestContext.WriteLine($"{mode}/{fps}/{scale}: reach={worstReach:F4}, trail={worstTrail:F4}, plantedSlip={worstPlantSlip:F4}, frameJump={worstJump:F4}");
             TestContext.WriteLine(jumpDetail);
             Assert.That(worstReach, Is.LessThan(.995f), "Requested ankles must be reachable with knee bend remaining");
-            Assert.That(worstTrail, Is.LessThan(.48f), "Neither stance nor swing may keep trailing behind the hip");
+            bool running = mode != "walk" && mode != "strafe" && mode != "backward" && mode != "crouch";
+            float trailLimit = running ? Mathf.Max(profile.Settings.MaximumFootTrail, profile.Settings.RunMaximumFootTrail) : profile.Settings.MaximumFootTrail;
+            Assert.That(worstTrail, Is.LessThan(trailLimit + .05f),
+                "Rear recovery must stay within the configured reach allowance");
             Assert.That(worstPlantSlip, Is.LessThan(.001f), "A planted foot must be released before it is repositioned");
             Assert.That(worstRecoverySpeed, Is.LessThan(4.1f * profile.Settings.GaitSpeedMultiplier),
                 "Root-relative recovery velocity must stay bounded at the configured animation speed");

@@ -33,6 +33,7 @@ namespace Kocp.AI
         }
         public bool MoveTo(Vector3 destination, float now, float stopDistance = .35f)
         {
+            destination = Kocp.Spatial.WorldSpace.Nearest(actor?.Root, destination);
             if (!Ready()) { Status = AiNavigationStatus.OffNavMesh; return false; }
             if (requested && (destination - Destination).sqrMagnitude < .25f &&
                 (Status == AiNavigationStatus.Moving || Status == AiNavigationStatus.Pending || Status == AiNavigationStatus.Arrived)) return true;
@@ -96,6 +97,15 @@ namespace Kocp.AI
             if (Agent && Agent.enabled && Agent.isOnNavMesh) { Agent.isStopped = true; Agent.ResetPath(); }
         }
         public void Suspend() { Stop(); if (Agent) Agent.enabled = false; }
+        // A world-origin shift is not a new AI decision. Keep the requested route and motor velocity.
+        public void Relocate(Vector3 delta)
+        {
+            progressPosition += delta;
+            Destination += delta;
+            if (!Agent || !Agent.enabled || actor == null) return;
+            if (!Agent.Warp(actor.Position)) { Stop(); Status = AiNavigationStatus.OffNavMesh; return; }
+            if (requested) { Agent.isStopped = false; Agent.SetDestination(Destination); Status = AiNavigationStatus.Pending; }
+        }
         void LateUpdate()
         {
             if (actor != null && actor.Available && Agent && Agent.enabled && Agent.isOnNavMesh) Agent.nextPosition = actor.Position;
@@ -104,6 +114,7 @@ namespace Kocp.AI
         public bool CanReach(Vector3 position)
         {
             if (!Ready()) return false;
+            position = Kocp.Spatial.WorldSpace.Nearest(actor.Root, position);
             var path = new NavMeshPath();
             return Agent.CalculatePath(position, path) && path.status == NavMeshPathStatus.PathComplete;
         }

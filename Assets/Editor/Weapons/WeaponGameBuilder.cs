@@ -50,25 +50,26 @@ namespace Kocp.Weapons.Editor
                 // The asset builder owns grip geometry and authored motion. Gameplay builds only read them.
                 if(newDefinition)
                 {
-                d.capacity=30;d.secondsPerShot=.12f;d.damage=25;d.pellets=1;d.spreadDegrees=.4f;d.range=80;d.manualCycle=false;d.cycleSeconds=.55f;d.fireMode=WeaponFireMode.Automatic;
+                d.capacity=30;d.secondsPerShot=.12f;d.pellets=1;d.range=80;d.manualCycle=false;d.cycleSeconds=.55f;d.fireMode=WeaponFireMode.Automatic;
                 switch(item.id)
                 {
-                    case "bcar":d.capacity=20;d.damage=34;d.secondsPerShot=.14f;break;
-                    case "bm4":d.capacity=7;d.damage=11;d.pellets=8;d.spreadDegrees=3;d.range=35;d.secondsPerShot=.35f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
-                    case "gali":d.capacity=25;d.damage=28;d.secondsPerShot=.14f;break;
+                    case "bcar":d.capacity=20;d.damage=26;d.secondsPerShot=.14f;break;
+                    case "bm4":d.capacity=7;d.pellets=8;d.range=35;d.secondsPerShot=.35f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
+                    case "gali":d.capacity=50;d.damage=21;d.secondsPerShot=.14f;break;
                     case "hka":d.secondsPerShot=.10f;break;
-                    case "hks":d.damage=19;d.secondsPerShot=.09f;break;
-                    case "hkt":d.capacity=20;d.damage=16;d.secondsPerShot=.075f;break;
-                    case "m500":d.capacity=6;d.damage=12;d.pellets=8;d.spreadDegrees=3.2f;d.range=35;d.manualCycle=true;d.secondsPerShot=.65f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
-                    case "rambo":d.capacity=60;d.damage=29;d.secondsPerShot=.12f;break;
-                    case "sr25sr93j1":d.capacity=10;d.damage=50;d.secondsPerShot=.30f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
-                    case "sscm":d.capacity=5;d.damage=80;d.secondsPerShot=.9f;d.cycleSeconds=.72f;d.manualCycle=true;d.fireMode=WeaponFireMode.SemiAutomatic;break;
+                    case "hks":d.secondsPerShot=.09f;break;
+                    case "hkt":d.capacity=20;d.damage=28;d.secondsPerShot=.075f;break;
+                    case "m500":d.capacity=6;d.pellets=8;d.range=35;d.manualCycle=true;d.secondsPerShot=.65f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
+                    case "rambo":d.capacity=60;d.secondsPerShot=.12f;break;
+                    case "sr25sr93j1":d.capacity=10;d.damage=46;d.secondsPerShot=.30f;d.fireMode=WeaponFireMode.SemiAutomatic;break;
+                    case "sscm":d.capacity=5;d.damage=93;d.secondsPerShot=.9f;d.cycleSeconds=.72f;d.manualCycle=true;d.fireMode=WeaponFireMode.SemiAutomatic;break;
                 }
                 d.initialReserve=d.capacity*3;
                 }
                 WeaponGunplaySetup.Upgrade(d);d.Validate();EditorUtility.SetDirty(d);definitions.Add(d);
             }
             catalog.weapons=definitions.ToArray();catalog.traceMaterial=Shared("Emissive_WarmWhite");catalog.Validate();EditorUtility.SetDirty(catalog);
+            Slot23WeaponBuilder.AppendExistingToCatalog();
             WeaponAudioBuilder.Build();
             GameObject actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/ProceduralAnimation/Prefabs/Prototype03_Tactical.prefab"));
             PrefabUtility.UnpackPrefabInstance(actor,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);actor.name="Player_Weapons";
@@ -78,9 +79,10 @@ namespace Kocp.Weapons.Editor
             var capsule=actor.GetComponent<CharacterController>();if(!capsule)capsule=actor.AddComponent<CharacterController>();capsule.height=1.8f;capsule.radius=.22f;capsule.center=Vector3.up*.9f;capsule.skinWidth=.015f;capsule.stepOffset=.22f;
             var motor=actor.GetComponent<CharacterMotor>();if(!motor)motor=actor.AddComponent<CharacterMotor>();
             Transform equipment=new GameObject("Equipment").transform;equipment.SetParent(actor.transform,false);
-            Transform ammo=new GameObject("AmmunitionSource").transform;ammo.SetParent(equipment,false);ammo.localPosition=new Vector3(.17f,1.03f,.13f);ammo.localRotation=Quaternion.Euler(0,0,25);
+            Transform ammo=new GameObject("AmmunitionSource").transform;ammo.SetParent(equipment,false);ammo.localPosition=new Vector3(-.17f,1.03f,.13f);ammo.localRotation=Quaternion.Euler(0,0,25);
             Transform carry=new GameObject("AmmunitionCarry").transform;carry.SetParent(equipment,false);
             var weapons=actor.AddComponent<GameWeaponController>();weapons.Animation=animation;weapons.Catalog=catalog;weapons.AmmunitionSource=ammo;weapons.AmmunitionCarry=carry;
+            actor.AddComponent<WeaponBackCarry>().Weapons=weapons;
             WeaponGunplaySetup.BindActor(weapons,1);
             animation.PoseModifier=weapons;var fx=actor.AddComponent<WeaponEffects>();fx.Weapons=weapons;
             var input=actor.AddComponent<WeaponGameInput>();input.Motor=motor;input.Weapons=weapons;animation.StateSource=input;
@@ -109,8 +111,8 @@ namespace Kocp.Weapons.Editor
                 var shape=new ScenePropGeometry(mats);shape.Box(new Vector3(0,.95f,0),new Vector3(.8f,1.9f,.2f),"PaintedMetal_Red");shape.Box(new Vector3(0,.08f,0),new Vector3(.9f,.16f,.6f),"Concrete_Dark");
                 GameObject target=shape.Save("Target_"+(i+1),Output+"/Target_"+i+".asset",out _);target.transform.position=new Vector3((i-2)*2.8f,0,8+(i%2));targets.Add(target.AddComponent<DamageableTarget>());target.AddComponent<TargetFallPresentation>();
             }
-            Camera camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener),typeof(WeaponFollowCamera)).GetComponent<Camera>();camera.tag="MainCamera";camera.orthographic=true;camera.orthographicSize=9.8f;camera.nearClipPlane=.05f;camera.farClipPlane=80;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.15f,.17f);
-            var follow=camera.GetComponent<WeaponFollowCamera>();follow.Target=actor.transform;camera.transform.rotation=Quaternion.Euler(75,0,0);camera.transform.position=actor.transform.position+Vector3.up*.6f-camera.transform.forward*16;
+            Camera camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener),typeof(WeaponFollowCamera)).GetComponent<Camera>();camera.tag="MainCamera";camera.orthographic=false;camera.nearClipPlane=.05f;camera.farClipPlane=80;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.15f,.17f);
+            var follow=camera.GetComponent<WeaponFollowCamera>();follow.Target=actor.transform;camera.transform.rotation=Quaternion.Euler(75,0,0);camera.transform.position=actor.transform.position+Vector3.up*.6f-camera.transform.forward*follow.Distance;
             input.Camera=camera;input.Pickups=pickups.ToArray();input.Targets=targets.ToArray();PrefabUtility.RecordPrefabInstancePropertyModifications(input);
             WeaponAudioBuilder.ConfigureListener(camera,actor.transform);
             Light sun=new GameObject("Evening sun",typeof(Light)).GetComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.5f;sun.color=new Color(1,.89f,.72f);sun.transform.rotation=Quaternion.Euler(28,-35,0);sun.shadows=LightShadows.Soft;
@@ -134,7 +136,7 @@ namespace Kocp.Weapons.Editor
             return paths.Select(AssetDatabase.LoadAssetAtPath<Material>).Single(m=>m.name=="M_"+key);
         }
         [Serializable] class Review {public string status="PASS";public int definitions;public float maximumHandError,maximumPoseError;public Hold[] weapons;}
-        [Serializable] class Hold {public string id;public float handError;public Vector3 primary,support,stock;public PoseError[] poses;}
+        [Serializable] class Hold {public string id;public float handError;public bool hasStock;public Vector3 primary,support,stock;public PoseError[] poses;}
         [Serializable] class PoseError {public string pose;public float error;}
         static float HandError(ProceduralAnimator animation)=>Mathf.Max(Vector3.Distance(animation.Rig[BoneId.LeftHand].Transform.position,animation.CurrentPose.LeftHand.Position),Vector3.Distance(animation.Rig[BoneId.RightHand].Transform.position,animation.CurrentPose.RightHand.Position));
         static void CaptureReview(GameObject actor,Camera camera,WeaponGameCatalog catalog)
@@ -149,9 +151,12 @@ namespace Kocp.Weapons.Editor
                 weapons.RequestEquip(Array.IndexOf(catalog.weapons,definition));
                 var input=new AnimationInput{Grounded=true,Weapon=1,Aim=1,AimPoint=actor.transform.position+new Vector3(0,1.25f,10)};
                 for(int i=0;i<60;i++){weapons.Tick(1f/60);animation.Evaluate(input,1f/60);}
-                Vector3 l=animation.Rig[BoneId.LeftHand].Transform.position,r=animation.Rig[BoneId.RightHand].Transform.position;
-                float error=Mathf.Max(Vector3.Distance(l,weapons.Equipped.SupportGrip.position),Vector3.Distance(r,weapons.Equipped.PrimaryGrip.position));
-                var hold=new Hold{id=definition.id,handError=error,primary=r,support=l,stock=weapons.Equipped.StockContact.position};holds.Add(hold);
+                bool leftSlotIsAnatomicalLeft=animation.Rig[BoneId.LeftUpperArm].ModelPosition.x<animation.Rig[BoneId.RightUpperArm].ModelPosition.x;
+                Vector3 l=animation.Rig[leftSlotIsAnatomicalLeft?BoneId.LeftHand:BoneId.RightHand].Transform.position,r=animation.Rig[leftSlotIsAnatomicalLeft?BoneId.RightHand:BoneId.LeftHand].Transform.position;
+                float error=Mathf.Max(Vector3.Distance(r,weapons.Equipped.PrimaryGrip.position),Vector3.Distance(l,weapons.Equipped.SupportGrip.position));
+                var hold=new Hold{id=definition.id,handError=error,primary=r,support=l,hasStock=weapons.Equipped.StockContact};
+                if(hold.hasStock)hold.stock=weapons.Equipped.StockContact.position;
+                holds.Add(hold);
                 camera.transform.position=actor.transform.position+new Vector3(2.3f,1.9f,2.1f);camera.transform.LookAt(actor.transform.position+Vector3.up*1.12f);camera.orthographicSize=1.18f;
                 Render(camera,Output+"/Preview/"+definition.id+"_Held.png");
                 var errors=new List<PoseError>();

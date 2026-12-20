@@ -845,7 +845,7 @@ Transform:
   m_GameObject: {fileID: 5210190838326380118}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06737958, y: -0.018054303, z: 0.25818858, w: 0.9635729}
-  m_LocalPosition: {x: -0.013, y: -0.0403978, z: -0.09868792}
+  m_LocalPosition: {x: -0.013, y: -0.0403978, z: -0.138687933}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1353,6 +1353,37 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.033494506, z: 0.136211}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1576243013427124207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6562148564929910047
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5933449994527009198}
+  m_Layer: 0
+  m_Name: EjectionPort
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5933449994527009198
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6562148564929910047}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.025850002, y: -0.016189009, z: 0.15072529}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1880,6 +1911,7 @@ Transform:
   - {fileID: 5207828778502907622}
   - {fileID: 3296724311460613571}
   - {fileID: 234257171012146457}
+  - {fileID: 5933449994527009198}
   m_Father: {fileID: 4092436080630697399}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9187646119139361725
@@ -1935,6 +1967,7 @@ MonoBehaviour:
   PrimaryGrip: {fileID: 3296724311460613571}
   SupportGrip: {fileID: 5625443282597489531}
   StockContact: {fileID: 5799826415032487804}
+  EjectionPort: {fileID: 5933449994527009198}
   MagazineSocket: {fileID: 0}
   MagazineGrip: {fileID: 0}
   Magazine: {fileID: 0}
@@ -1963,11 +1996,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f00fc755f7f07a44a9d027bfc3ab12e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kocp.ProceduralAnimation::Kocp.ProceduralAnimation.WeaponRig
-  RightGrip: {fileID: 3296724311460613571}
-  LeftGrip: {fileID: 5625443282597489531}
+  RightGrip: {fileID: 5625443282597489531}
+  LeftGrip: {fileID: 3296724311460613571}
   Muzzle: {fileID: 1027456946307754332}
-  StockContact: {fileID: 0}
-  LeftCurl: 0.55
-  RightCurl: 0.85
+  StockContact: {fileID: 5799826415032487804}
+  LeftCurl: 0.85
+  RightCurl: 0.55
   Visual: {fileID: 4297323879093343584}
   MatchCharacterSize: 0

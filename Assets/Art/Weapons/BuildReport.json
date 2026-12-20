@@ -3,16 +3,17 @@
     "texturePolicy": "Existing PixelMaterials only; metric UVs; albedo 10 px/m, normals 20 px/m; reference images are not imported.",
     "animationStatus": "Authored markers and profiles; runtime reload consumer not implemented.",
     "count": 12,
-    "totalTriangles": 72080,
+    "totalTriangles": 76656,
     "newMaterials": 0,
     "newSurfaceTextures": 0,
     "newShaders": 0,
-    "sharedMaterialFilesUnchanged": 377,
+    "sharedMaterialFilesUnchanged": 375,
     "sharedMaterials": [
         "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
         "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
         "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
-        "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+        "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+        "Assets/Art/PixelMaterials/Materials/Scene/M_Wood_Natural.mat"
     ],
     "entries": [
         {
@@ -123,23 +124,23 @@
         },
         {
             "id": "gali",
-            "name": "Galil AR style",
+            "name": "Galil ARM",
             "prefab": "Assets/Art/Weapons/Prefabs/W_gali.prefab",
             "profile": "Assets/Art/Weapons/Profiles/WP_gali.asset",
-            "source": "https://www.indumil.gov.co/wp-content/uploads/2020/02/Catalogo-de-Armas-Productos-y-Servicios-Indumil-2023.pdf",
-            "note": "INDUMIL Galil AR: 979 mm stock extended. Photo has a short straight magazine; this visual configuration is preserved. Width is an art estimate.",
-            "triangles": 4776,
-            "meshCount": 14,
+            "source": "https://www.uzitalk.com/reference/literature/catalogs/IMI%20Galil%20Brochure.pdf",
+            "note": "IMI Galil 5.56 mm ARM, 979 mm stock extended. User reference ab8c6e73-5914-45ca-a469-49877722d0f7: wood handguard, extended skeleton stock, folded bipod/carry handle and long curved magazine. 50-round game presentation; width and hidden surfaces are art estimates.",
+            "triangles": 9352,
+            "meshCount": 19,
             "colliders": 5,
-            "markers": 9,
+            "markers": 10,
             "size": {
-                "x": 0.057999998331069949,
-                "y": 0.2388329654932022,
+                "x": 0.07199999690055847,
+                "y": 0.28616923093795779,
                 "z": 0.9789999723434448
             },
             "targetLength": 0.9789999723434448,
             "lengthError": 0.0,
-            "maxUvEdgeError": 4.470348358154297e-8,
+            "maxUvEdgeError": 2.9802322387695315e-8,
             "parts": [
                 "Receiver",
                 "Stock",
@@ -147,14 +148,18 @@
                 "Trigger",
                 "Magazine",
                 "Handguard",
+                "HandguardBands",
                 "Barrel",
                 "Sights",
-                "Bolt"
+                "Bolt",
+                "Bipod",
+                "CarryHandle"
             ],
             "materials": [
                 "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
                 "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
-                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Scene/M_Wood_Natural.mat"
             ]
         },
         {

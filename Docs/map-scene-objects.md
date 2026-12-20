@@ -1,201 +1,165 @@
-# 地图场景物件候选清单
+# Map prop catalog
 
-依据 [frame1120](frame1120) 的场景范围，并参考 [公园概念图](central-park-gameplay-v2.png)，为地图作者拟定可摆放、可拼装的物件候选。各场景共用基础模块和公共设施；标注“可选”的内容用于扩展。
+The maintained production inventory is `Tools/MapProps/catalog.json`. Stable IDs and variant names are retained verbatim below. The exported `Assets/Art/MapProps/AssetCatalog.csv` maps them to prefab paths, dimensions, materials and triangle counts.
 
-低多边形静态资产已按本清单制作：121 个条目展开为 466 个组合体、组件和形状变体，全部复用现有配套材质。原有 465 个预制体的面数均达到第一版的 2 倍以上；新增高杆公园广播喇叭按独立预算与近景效果验收。对应关系见 [资产索引](../Assets/Art/MapProps/AssetCatalog.csv)，摆放方法与当前限制见 [使用说明](../Tools/MapProps/README.md)，升级效果见 [近景对比](../Tools/MapProps/detail-review.html)。新增和重制资产遵循 [地图物件资产制作标准](map-prop-production-standard.md)。
+This index replaces the original candidate-only checklist. Add entries to the recipe and update this index when production scope changes. Asset availability does not imply interaction, navigation, lighting or other gameplay behavior. Follow [map production](map-prop-production-standard.md) and the [tool guide](../Tools/MapProps/README.md).
 
-## 地形与道路基础模块
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 地表块 | 草地、泥土、砂砾、沙地、沥青、石砖铺地 |
-| 步道路段 | 直线、转弯、T 字路口、十字路口、尽头 |
-| 宽窄路段连接块 | 窄路接宽路、步道接广场、步道接车道 |
-| 广场铺地 | 方形、圆形、扇形、边缘补块 |
-| 路缘石 | 直段、内外转角、端头、低矮出入口 |
-| 坡面与坡道 | 缓坡、短坡道、上下衔接段 |
-| 台阶与楼梯 | 窄梯、宽梯、平台、侧挡墙 |
-| 挡土墙 | 高低墙段、转角、端头、墙顶压边 |
-| 排水构件 | 沟槽、盖板、雨水篦子、井盖 |
-| 路面标线 | 直线、虚线、箭头、斑马线、禁停斜线 |
-
-## 公园公共设施
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 公园入口 | 门柱、门头、单扇门、双扇门 |
-| 围墙与围栏 | 砖石墙、金属栏杆、铁丝网；直段、转角、门段 |
-| 链条护栏 | 立柱、直链、下垂链、端柱 |
-| 公园长椅 | 有靠背、无靠背、单独椅腿与座板 |
-| 野餐桌椅 | 连体桌凳、独立桌、独立长凳 |
-| 垃圾容器 | 普通垃圾桶、分类垃圾桶、大型垃圾箱 |
-| 照明灯具 | 路灯、矮庭院灯、壁灯 |
-| 高杆公园广播喇叭 | ModernTwin：深色高杆、背向双号角、带护笼警示灯；完整预制体内保留可编辑组件 |
-| 导览与指示牌 | 公园总图牌、方向牌、区域名牌、警示牌 |
-| 花坛与种植容器 | 直线花池、转角花池、圆形花坛、独立花盆 |
-| 饮水台 | 立柱式、墙面式 |
-| 停车架 | 单车架、成排自行车架 |
-| 公用设备箱 | 配电箱、检修箱、独立箱体、贴墙箱体 |
-
-## 树林与园林植被
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 乔木 | 大、中、小树；圆冠、展开树冠、细长树冠 |
-| 树干与树冠模块 | 直干、分叉干、稀疏树冠、浓密树冠 |
-| 灌木丛 | 低矮、较高、圆丛、不规则丛 |
-| 修剪绿篱 | 高低直段、转角、端头、入口缺口 |
-| 草丛与花丛 | 矮草、高草、疏密花丛 |
-| 林地杂物 | 落叶堆、枯枝、树根、树桩 |
-| 倒木 | 完整倒木、断木、短木段 |
-| 自然石块 | 小石、巨石、扁石、成组景石 |
-
-## 地下隧道
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 隧道入口 | 下沉楼梯口、平地洞口、入口侧墙与顶梁 |
-| 隧道主体 | 直段、转弯、T 字分岔、尽头封墙 |
-| 隧道截面 | 矩形、拱形；对应地面、墙体与顶板 |
-| 支撑结构 | 方柱、壁柱、拱券、横梁 |
-| 检修空间 | 壁龛、检修门、栅栏门 |
-| 管线 | 直管、弯头、三通、阀门、支架、电缆槽 |
-| 通风构件 | 墙面风口、风管、风机罩 |
-| 隧道灯具 | 顶灯、壁灯、入口灯带 |
-| 隧道标识 | 入口标牌、出口指示、方向牌、检修警示牌 |
-
-## 动物园
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 动物园入口 | 售票窗口、检票通道、园区招牌 |
-| 展区围护 | 高围栏、网笼墙、透明观察板、观察矮墙 |
-| 管理通道门 | 人行门、设备门、围栏连接门框 |
-| 动物舍 | 小型棚舍、洞穴式兽舍、遮蔽顶棚 |
-| 栖息地构件 | 假山、岩洞口、攀爬木、栖木、平台 |
-| 饲喂设施 | 食槽、水槽、饲料桶、储料箱 |
-| 游客观察设施 | 观察平台、看台、观景窗口 |
-| 科普标识 | 物种介绍牌、展区编号牌、禁止投喂牌 |
-
-## 别墅与庭院
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 别墅建筑外壳 | 单层、双层；主体、可分离屋顶、屋檐、烟囱 |
-| 墙体模块 | 实墙、门洞墙、窗洞墙、内外转角 |
-| 门窗 | 入户门、侧门、单窗、双窗、窗台、百叶窗 |
-| 门廊与露台 | 门廊地台、支柱、雨棚、露台栏杆 |
-| 庭院入口 | 园门、门柱、门灯、信箱 |
-| 庭院陈设 | 户外桌椅、遮阳伞、烧烤炉、花盆 |
-| 附属构筑物 | 车库门、工具棚、花架、廊架 |
-| 建筑外部设备 | 空调外机、落水管、水龙头、软管卷盘 |
-| 基础室内物件 | 沙发、桌椅、床、柜、厨房台面；仅在规划可进入室内时使用 |
-
-## 林间小屋
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 小屋主体 | 小型单间、带门廊小屋；墙体、地板、可分离屋顶 |
-| 木墙与屋顶模块 | 实墙、门洞、窗洞、转角、坡屋面、屋脊 |
-| 木门窗 | 木门、窗框、窗板、百叶窗 |
-| 门前平台 | 地台、台阶、支撑柱、木栏杆 |
-| 储物陈设 | 木箱、木桶、工具架、柴堆 |
-| 作业设施 | 工作台、劈柴墩、锯木架 |
-| 小屋附属件 | 烟囱、烟管、门灯、柴棚 |
-
-## 雕像与纪念广场
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 雕像主体 | 人物雕像、动物雕像、抽象雕塑 |
-| 雕像底座 | 方形、圆形、高台、矮台 |
-| 纪念设施 | 纪念碑、碑石、铭牌 |
-| 底座附属件 | 基座台阶、围边、安装底盘 |
-| 广场装饰 | 旗杆、旗帜、装饰柱、地面射灯 |
-
-## 球场
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 球场地面 | 篮球、网球、小型足球场地块与对应标线 |
-| 篮球设施 | 篮架、篮板、篮筐；单独组件与组合体 |
-| 网球设施 | 网柱、球网、裁判椅 |
-| 足球设施 | 大小球门、门网 |
-| 球场围网 | 高网直段、转角、门段、顶端横梁 |
-| 观众与球员座位 | 简易看台、替补长椅 |
-| 球场照明 | 单灯柱、多灯投光架 |
-| 场边设备 | 记分牌、器材箱、球车、球具架 |
-
-## 儿童游乐设施
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 游乐地面 | 彩色安全地垫、沙坑、沙坑围边 |
-| 滑梯 | 直滑梯、弯滑梯、登梯与平台 |
-| 秋千 | 单座、双座；支架、吊链、座椅 |
-| 跷跷板 | 双人式、多人式 |
-| 攀爬设施 | 攀爬架、绳网、攀爬墙 |
-| 组合游乐架 | 高低平台、连接桥、爬梯、钻洞筒 |
-| 小型游乐器械 | 弹簧摇马、小转盘 |
-| 游乐区入口 | 低围栏门、年龄说明牌、安全须知牌 |
-
-## 露天剧院
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 舞台地台 | 直边、转角、阶梯、上台坡道 |
-| 舞台背景 | 背景墙、侧翼挡板、背景架 |
-| 顶棚与桁架 | 顶棚片、支柱、直桁架、转角桁架 |
-| 观众席 | 平地座椅排、阶梯座椅排、弧形看台段 |
-| 音响设备 | 立式音箱、返听音箱、音箱支架 |
-| 演出灯具 | 聚光灯、灯架、吊灯横杆 |
-| 演出陈设 | 麦克风架、讲台、乐谱架 |
-| 后台设备 | 器材箱、调音台、线缆卷盘、临时隔栏 |
-
-## 高尔夫球道
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 球道地块 | 发球区、球道、果岭、长草区、衔接边缘 |
-| 沙坑 | 小型、长条、不规则形；沙面与边坡 |
-| 球洞组件 | 洞杯、旗杆、旗帜 |
-| 发球标记 | 成对标记块、不同颜色变体 |
-| 球道标牌 | 洞号牌、距离牌、路线牌 |
-| 球场用品 | 沙耙、球包、球杆架 |
-| 高尔夫球车 | 停放车体、顶棚、后部球包架 |
-
-## 停车场
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 车位模块 | 标准车位、无障碍车位、斜列车位、端头车位 |
-| 停车限位设施 | 轮挡、防撞柱、减速带 |
-| 出入口设施 | 道闸、取票机、收费机、值班亭 |
-| 临时交通设施 | 锥桶、路障、可移动隔离栏 |
-| 停放车辆 | 轿车、SUV、厢式车、皮卡、公园维护车 |
-| 两轮车辆 | 自行车、摩托车 |
-| 停车标识 | 停车牌、出口牌、限高牌、单向牌 |
-| 车场配套设施 | 充电桩、消防栓、反光镜 |
-
-## 支援复活与封锁物件
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 支援箱 | 关闭、开启；箱体、箱盖、锁具；等级数量与配色待定 |
-| 无线电复活装置 | 主机箱、天线、操作面板；落地式、台面式 |
-| 绿色荧光棒 | 单根、成束、落地支架 |
-| Boss 区域封锁门 | 单扇、双扇、升降式；关闭与开启外观 |
-| 封锁区域附属物 | 警戒栏、警示牌、警示灯、倒计时显示牌 |
-| 消耗品摆放容器 | 储物箱、器材柜、补给货架；内容物按后续道具清单配置 |
-
-## 可选补充物件
-
-| 物件 | 必要变体或组件 |
-| --- | --- |
-| 水景 | 池塘水面、池岸、石砌池边、喷泉水池 |
-| 小桥 | 木桥、石桥；桥面、桥头、护栏 |
-| 凉亭 | 方亭、圆亭；底座、立柱、顶棚 |
-| 服务建筑 | 公厕、售货亭、公园管理室 |
-| 清洁养护物件 | 手推车、扫帚、园艺工具、绿化废料袋 |
-| 露营与休憩物件 | 帐篷、折叠椅、野餐篮、野餐垫 |
-| 直升机外观 | 机身、旋翼、起落架；仅在需要可见机体时制作 |
+| Category | Stable ID | Variants |
+| --- | --- | --- |
+| Ground | `ground` | Grass, Earth, Gravel, Sand, Asphalt, Paving |
+| Ground | `path` | Straight, Corner, TJunction, Cross, End |
+| Ground | `connector` | NarrowWide, PathPlaza, PathRoad |
+| Ground | `plaza` | Square, Circle, Sector, Edge |
+| Ground | `curb` | Straight, InnerCorner, OuterCorner, End, Dropped |
+| Ground | `ramp` | Gentle, Short, Bottom, Top |
+| Ground | `stairs` | Narrow, Wide, Landing, SideWall |
+| Ground | `retaining` | Low, High, Corner, End, Cap |
+| Ground | `drain` | Channel, Cover, Grate, Manhole |
+| Ground | `marking` | Solid, Dashed, Arrow, Crosswalk, Hatched |
+| Park | `entrance` | Complete, Pillar, Header, SingleGate, DoubleGate |
+| Park | `fence` | BrickStraight, BrickCorner, BrickGate, MetalStraight, MetalCorner, MetalGate, WireStraight, WireCorner, WireGate |
+| Park | `chain` | Complete, Post, Straight, Sagging, EndPost |
+| Park | `bench` | Backrest, Backless, Legs, Seat |
+| Park | `picnic` | Set, Table, Bench |
+| Park | `bin` | Round, Recycling, Dumpster |
+| Park | `lamp` | Street, Garden, Wall |
+| Park | `sign` | Map, Direction, Area, Warning |
+| Park | `planter` | Straight, Corner, Round, Pot |
+| Park | `fountain` | Freestanding, Wall |
+| Park | `bikerack` | Single, Row |
+| Park | `utility` | Electrical, Inspection, Freestanding, Wall |
+| Nature | `tree` | LargeRound, MediumRound, SmallRound, LargeSpreading, MediumSpreading, SmallSpreading, LargeTall, MediumTall, SmallTall |
+| Nature | `treepart` | Trunk, BranchedTrunk, SparseCrown, DenseCrown |
+| Nature | `bush` | Low, High, Round, Irregular |
+| Nature | `hedge` | LowStraight, HighStraight, LowCorner, HighCorner, End, Entrance |
+| Nature | `plants` | ShortGrass, TallGrass, SparseFlowers, DenseFlowers |
+| Nature | `litter` | Leaves, Twigs, Roots, Stump |
+| Nature | `log` | Whole, Broken, Short |
+| Nature | `rock` | Small, Large, Flat, Cluster |
+| Tunnel | `tunnelentry` | Sunken, Level, SideWall, Header |
+| Tunnel | `tunnel` | Straight, Corner, TJunction, End |
+| Tunnel | `tunnelsection` | RectFloor, RectWall, RectCeiling, ArchFloor, ArchWall, ArchCeiling |
+| Tunnel | `support` | Column, Pilaster, Arch, Beam |
+| Tunnel | `maintenance` | Niche, Door, BarGate |
+| Tunnel | `pipe` | Straight, Elbow, Tee, Valve, Bracket, CableTray |
+| Tunnel | `vent` | Grille, Duct, Fan |
+| Tunnel | `tunnellight` | Ceiling, Wall, EntryStrip |
+| Tunnel | `tunnelsign` | Entrance, Exit, Direction, Maintenance |
+| Zoo | `zooentry` | TicketBooth, Turnstile, Header |
+| Zoo | `enclosure` | HighFence, CageWall, GlassPanel, LowWall |
+| Zoo | `servicegate` | Pedestrian, Equipment, Frame |
+| Zoo | `shelter` | Shed, Cave, Canopy |
+| Zoo | `habitat` | Rockery, CaveMouth, ClimbingLog, Perch, Platform |
+| Zoo | `feeding` | FoodTrough, WaterTrough, FeedBarrel, StorageCrate |
+| Zoo | `observation` | Deck, Stand, Window |
+| Zoo | `zoosign` | Species, Number, NoFeeding |
+| Villa | `villa` | SingleStorey, TwoStorey, Body, Roof, Eaves, Chimney |
+| Villa | `wall` | Solid, Doorway, Window, InnerCorner, OuterCorner |
+| Villa | `windowdoor` | FrontDoor, SideDoor, SingleWindow, DoubleWindow, Sill, Shutter |
+| Villa | `porch` | Deck, Column, Canopy, Railing |
+| Villa | `yardentry` | Gate, Pillar, Lamp, Mailbox |
+| Villa | `yardprop` | TableChairs, Umbrella, Grill, Pot |
+| Villa | `annex` | GarageDoor, ToolShed, Trellis, Pergola |
+| Villa | `exterior` | ACUnit, Downpipe, Tap, HoseReel |
+| Villa | `interior` | Sofa, TableChairs, Bed, Cabinet, Counter |
+| Cabin | `cabin` | SingleRoom, Porch |
+| Cabin | `woodmodule` | Wall, Doorway, Window, Corner, Roof, Ridge |
+| Cabin | `cabinopening` | Door, Frame, BoardedWindow, Shutter |
+| Cabin | `cabindeck` | Deck, Steps, Post, Railing |
+| Cabin | `storage` | Crate, Barrel, ToolRack, Firewood |
+| Cabin | `workshop` | Workbench, ChoppingBlock, Sawhorse |
+| Cabin | `cabinextra` | Chimney, Flue, DoorLamp, Woodshed |
+| Monument | `statue` | Person, Animal, Abstract |
+| Monument | `pedestal` | Square, Round, Tall, Low |
+| Monument | `memorial` | Obelisk, Stone, Plaque |
+| Monument | `plinth` | Steps, Border, Mount |
+| Monument | `plazadecor` | Flagpole, Flag, Column, Uplight |
+| Sports | `court` | Basketball, Tennis, Football |
+| Sports | `basketball` | Complete, Support, Backboard, Hoop |
+| Sports | `tennis` | Post, Net, UmpireChair |
+| Sports | `goal` | Large, Small, LargeNet, SmallNet |
+| Sports | `courtfence` | Straight, Corner, Gate, TopRail |
+| Sports | `seating` | Bleachers, Bench |
+| Sports | `floodlight` | Single, Multiple |
+| Sports | `sportsequipment` | Scoreboard, Locker, BallCart, Rack |
+| Playground | `playgroundfloor` | Mats, Sandpit, Border |
+| Playground | `slide` | Straight, Curved, Ladder, Platform |
+| Playground | `swing` | Single, Double, Frame, Chains, Seat |
+| Playground | `seesaw` | TwoSeat, FourSeat |
+| Playground | `climbing` | Frame, RopeNet, Wall |
+| Playground | `playtower` | HighPlatform, LowPlatform, Bridge, Ladder, Tube, Complete |
+| Playground | `playtoy` | SpringRider, Roundabout |
+| Playground | `playentry` | Gate, AgeSign, SafetySign |
+| Theatre | `stage` | Straight, Corner, Steps, Ramp |
+| Theatre | `backdrop` | Wall, Wing, Frame |
+| Theatre | `truss` | Canopy, Post, Straight, Corner |
+| Theatre | `audience` | FlatRow, TieredRow, Curved |
+| Theatre | `speaker` | Upright, Monitor, Stand |
+| Theatre | `stagelight` | Spotlight, Stand, Bar |
+| Theatre | `performance` | Microphone, Lectern, MusicStand |
+| Theatre | `backstage` | Case, Mixer, CableReel, Barrier |
+| Golf | `fairway` | Tee, Fairway, Green, Rough, Edge |
+| Golf | `bunker` | Small, Long, Irregular |
+| Golf | `golfhole` | Complete, Cup, Pole, Flag |
+| Golf | `teemarker` | RedPair, YellowPair, BluePair |
+| Golf | `golfsign` | Hole, Distance, Route |
+| Golf | `golfequipment` | Rake, Bag, Rack |
+| Golf | `golfcart` | Complete |
+| Parking | `bay` | Standard, Accessible, Angled, End |
+| Parking | `parkingstop` | WheelStop, Bollard, SpeedBump |
+| Parking | `parkingentry` | BarrierArm, TicketMachine, PayMachine, Booth |
+| Parking | `traffic` | Cone, Roadblock, Barrier |
+| Parking | `vehicle` | Sedan, SUV, Van, Pickup, Maintenance |
+| Parking | `twowheeler` | Bicycle, Motorcycle |
+| Parking | `parkingsign` | Parking, Exit, HeightLimit, OneWay |
+| Parking | `parkingutility` | Charger, Hydrant, Mirror |
+| Gameplay | `supply` | Closed, Open, Body, Lid, Lock |
+| Gameplay | `radio` | Ground, Tabletop, Unit, Antenna, Panel |
+| Gameplay | `glowstick` | Single, Bundle, Stand |
+| Gameplay | `bossgate` | SingleClosed, SingleOpen, DoubleClosed, DoubleOpen, LiftClosed, LiftOpen |
+| Gameplay | `lockdown` | Barrier, WarningSign, Beacon, Timer |
+| Gameplay | `lootstorage` | Crate, Locker, Shelf |
+| Optional | `water` | Pond, Shore, StoneBank, FountainBasin |
+| Optional | `bridge` | Wood, Stone, Abutment, Railing |
+| Optional | `gazebo` | Square, Round, Roof |
+| Optional | `servicebuilding` | Toilet, Kiosk, Office |
+| Optional | `cleaning` | Cart, Broom, Tools, YardWaste |
+| Optional | `camping` | Tent, Chair, Basket, Blanket |
+| Optional | `helicopter` | Complete, Body, Rotor, Skids |
+| Park | `broadcast` | ModernTwin |
+| Nature | `weedblade` | Single |
+| Nature | `weedshort` | A |
+| Emercom | `em_medtent` | Open, Closed |
+| Emercom | `em_commandtent` | Open, Closed |
+| Emercom | `em_canopy` | Square, Long, Frame, Sidewall |
+| Emercom | `em_sleeptent` | Open, Closed |
+| Emercom | `em_corridor` | Straight, Corner, Connector |
+| Emercom | `em_floor` | Narrow, Square, Edge, Ramp |
+| Emercom | `em_entry` | Complete |
+| Emercom | `em_sign` | CampStanding, MedicalStanding, CommandStanding, SupplyStanding, ExitStanding, CampHanging, MedicalHanging, CommandHanging, SupplyHanging, ExitHanging |
+| Emercom | `em_fence` | Straight, Corner, GateClosed, GateOpen, Screen |
+| Emercom | `em_sandbag` | Single, LowStraight, HighStraight, LowCorner, HighCorner, End |
+| Emercom | `em_cot` | Bare, Mattress, Blanket |
+| Emercom | `em_stretcher` | Deployed, Folded, Raised |
+| Emercom | `em_medcart` | Tray, Drawers |
+| Emercom | `em_medcase` | SmallClosed, SmallOpen, LargeClosed, LargeOpen |
+| Emercom | `em_iv` | Single, Double |
+| Emercom | `em_screen` | Single, Triple |
+| Emercom | `em_oxygen` | Single, Trolley |
+| Emercom | `em_furniture` | LongTable, SmallTable, Chair, ChairFolded |
+| Emercom | `em_board` | Standing, Desktop |
+| Emercom | `em_generator` | Frame, Enclosed |
+| Emercom | `em_light` | Tripod, Tower |
+| Emercom | `em_power` | Box, CableStraight, CableCorner, CableRamp |
+| Emercom | `em_pallet` | Empty, Crates, Covered |
+| Emercom | `em_water` | Tank, Barrel, BarrelStand |
+| Emercom | `em_fuel` | Jerrycan, Drum, Group |
+| Emercom | `em_sink` | Single, Double |
+| Emercom | `em_toilet` | Closed, Open |
+| Emercom | `em_litter` | Bag, Bedroll, TarpFolded, WasteBag, TippedCrate |
+| Decoration | `debris_paper` | FlatA, FlatB, CrumpledA, CrumpledB, Cardboard |
+| Decoration | `debris_soft` | BagIvory, BagBlack, Wrapper, Rag |
+| Decoration | `debris_container` | CanRed, CanSilver, BottleIvory, BottleOlive, Cup |
+| Decoration | `debris_wood` | PlankA, PlankB, Splinters |
+| Decoration | `debris_metal` | Sheet, Ring, Wire |
+| Decoration | `debris_residue` | Dust, Mud, DarkSpill, Grit |

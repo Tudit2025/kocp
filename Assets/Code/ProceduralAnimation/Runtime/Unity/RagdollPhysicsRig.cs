@@ -78,16 +78,7 @@ namespace Kocp.ProceduralAnimation
                     var bone = Bodies[i].transform; var joint = bone.gameObject.AddComponent<CharacterJoint>(); Joints[i - 1] = joint;
                     joint.connectedBody = Bodies[parents[i]]; joint.autoConfigureConnectedAnchor = false;
                     joint.anchor = Vector3.zero; joint.connectedAnchor = joint.connectedBody.transform.InverseTransformPoint(bone.position);
-                    bool knee = i == 10 || i == 13, elbow = i == 4 || i == 7, ankle = i == 11 || i == 14;
-                    Vector3 axis = knee || ankle ? rig.transform.right : elbow ? rig.transform.up * (i == 4 ? 1 : -1) : bone.up;
-                    joint.axis = bone.InverseTransformDirection(axis);
-                    Vector3 swing = Vector3.ProjectOnPlane(rig.transform.forward, axis).normalized;
-                    if (swing.sqrMagnitude < .01f) swing = Vector3.ProjectOnPlane(rig.transform.right, axis).normalized;
-                    joint.swingAxis = bone.InverseTransformDirection(swing);
-                    joint.lowTwistLimit = new SoftJointLimit { limit = knee || elbow ? -5 : -40 };
-                    joint.highTwistLimit = new SoftJointLimit { limit = knee ? 135 : elbow ? 145 : 40 };
-                    joint.swing1Limit = new SoftJointLimit { limit = knee || elbow ? 0 : i == 1 ? 30 : 65 };
-                    joint.swing2Limit = new SoftJointLimit { limit = knee || elbow ? 0 : i == 1 ? 25 : 40 };
+                    ConfigureJoint(joint, rig, ids[i]);
                     joint.enableCollision = false; joint.enablePreprocessing = false;
                     joint.enableProjection = true; joint.projectionDistance = .035f * size * rig.Frame.Scale; joint.projectionAngle = 15;
                 }
@@ -98,6 +89,76 @@ namespace Kocp.ProceduralAnimation
                     if (rig.Bones[i]?.Transform) rig.Bones[i].Transform.SetLocalPositionAndRotation(positions[i], rotations[i]);
             }
         }
+        // CharacterJoint's twist axis is the main flexion axis here, not the bone's imported local up.
+        // All axes come from the captured anatomical frame; mirrored/swapped semantic arm slots work too.
+        static void ConfigureJoint(CharacterJoint joint, HumanoidRigBinding rig, BoneId id)
+        {
+            Vector3 axis = Vector3.right, swing = Vector3.up;
+            float low, high, swing1, swing2;
+            switch (id)
+            {
+                case BoneId.Chest:
+                    low = -20; high = 40; swing1 = 30; swing2 = 25;
+                    break;
+                case BoneId.Head:
+                    low = -35; high = 45; swing1 = 60; swing2 = 30;
+                    break;
+                case BoneId.LeftUpperArm:
+                case BoneId.RightUpperArm:
+                    axis = FlexionAxis(rig, id, id == BoneId.LeftUpperArm ? BoneId.LeftLowerArm : BoneId.RightLowerArm, Vector3.forward);
+                    swing = Vector3.forward;
+                    low = -65; high = 110; swing1 = 95; swing2 = 75;
+                    break;
+                case BoneId.LeftLowerArm:
+                case BoneId.RightLowerArm:
+                    axis = FlexionAxis(rig, id, id == BoneId.LeftLowerArm ? BoneId.LeftHand : BoneId.RightHand, Vector3.forward);
+                    swing = Vector3.forward;
+                    low = 0; high = 145; swing1 = 0; swing2 = 0;
+                    break;
+                case BoneId.LeftHand:
+                case BoneId.RightHand:
+                    axis = FlexionAxis(rig, id == BoneId.LeftHand ? BoneId.LeftLowerArm : BoneId.RightLowerArm, id, Vector3.forward);
+                    swing = Vector3.forward;
+                    low = -45; high = 55; swing1 = 25; swing2 = 25;
+                    break;
+                case BoneId.LeftUpperLeg:
+                case BoneId.RightUpperLeg:
+                    axis = Vector3.left; swing = Vector3.forward;
+                    low = -25; high = 115; swing1 = 45; swing2 = 35;
+                    break;
+                case BoneId.LeftLowerLeg:
+                case BoneId.RightLowerLeg:
+                    axis = FlexionAxis(rig, id, id == BoneId.LeftLowerLeg ? BoneId.LeftFoot : BoneId.RightFoot, Vector3.back);
+                    swing = Vector3.forward;
+                    low = 0; high = 145; swing1 = 0; swing2 = 0;
+                    break;
+                case BoneId.LeftFoot:
+                case BoneId.RightFoot:
+                    swing = Vector3.forward;
+                    low = -25; high = 45; swing1 = 15; swing2 = 15;
+                    break;
+                default: throw new ArgumentOutOfRangeException(nameof(id), id, "No ragdoll joint limits defined.");
+            }
+            swing = Vector3.ProjectOnPlane(swing, axis).normalized;
+            joint.axis = joint.transform.InverseTransformDirection(rig.transform.TransformDirection(axis));
+            joint.swingAxis = joint.transform.InverseTransformDirection(rig.transform.TransformDirection(swing));
+            // PhysX measures the connected frame relative to this body, opposite to the bone's
+            // anatomical rotation. Negate AND swap the bounds so knees cannot fold forwards.
+            joint.lowTwistLimit = Limit(-high);
+            joint.highTwistLimit = Limit(-low);
+            joint.swing1Limit = Limit(swing1);
+            joint.swing2Limit = Limit(swing2);
+            // Hard, non-bouncing stops preserve anatomical bounds instead of springing back to a pose.
+            joint.twistLimitSpring = new SoftJointLimitSpring();
+            joint.swingLimitSpring = new SoftJointLimitSpring();
+        }
+        static Vector3 FlexionAxis(HumanoidRigBinding rig, BoneId root, BoneId end, Vector3 bendDirection)
+        {
+            Vector3 axis = Vector3.Cross(rig[end].ModelPosition - rig[root].ModelPosition, bendDirection);
+            if (axis.sqrMagnitude < .000001f) throw new InvalidOperationException("Cannot determine ragdoll flexion axis: " + root);
+            return axis.normalized;
+        }
+        static SoftJointLimit Limit(float angle) => new SoftJointLimit { limit = angle, bounciness = 0, contactDistance = 0 };
         internal void SetDynamic(bool value)
         {
             for (int i = 0; i < Bodies.Length; i++)

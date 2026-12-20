@@ -1,59 +1,75 @@
-公园 AI 原型
-============
+Character AI integration
+========================
 
-打开 Assets/Scenes/ParkPrototype03.unity 后 Play。
-沿用 WASD、鼠标瞄准射击、R 换弹。F8 重置交战，F9 查看 AI 状态。
-场景包含三名使用现有 Player_Appearance 预制体的巡逻敌人，以及折角墙、
-错位路障、堆叠箱体和双侧掩体点。敌人会巡逻、听枪声、发现并射击、
-换弹、受压制后寻找掩体、丢失目标后搜索和返回，死亡接入现有布娃娃。
+ParkPrototype03 contains three patrol enemies using existing character,
+weapon, appearance, health and ragdoll components. AI patrols, hears shots,
+recognizes targets, fires/reloads, seeks cover under threat and searches last
+known positions. It does not create another character or weapon state.
 
-给现有角色添加 AI
-----------------
-也可选中现有角色，使用 GameObject > KOCP > Attach AI to Existing Character 一键挂载。
-1. 在现有持枪角色上添加 CharacterAiAdapter，设置 Faction。
-   武器、CharacterMotor、受击点、胶囊和动画组件会按类型自动发现；
-   不添加任何骨架、服装、生命或武器定义。
-2. 添加 AiBrain（自动附带 AiNavigation 和 AiPerception）。
-   ActorSource 可留空，由同物体上的适配器自动提供。
-3. 场景需要已烘焙的 NavMesh，可选设置 PatrolPoints 和 AiCoverPoint。
-4. 玩家也加 CharacterAiAdapter 并使用不同 Faction，但不加 AiBrain。
-   此时适配器仅提供可感知身份、枪声和阵营过滤，保留玩家输入。
+Attach CharacterAiAdapter and set Faction, then add AiBrain with navigation/
+perception and optional PatrolPoints/AiCoverPoint. A player can use the adapter
+without AiBrain to supply identity/faction/sound while retaining input.
+The scene needs navigation baked for the actor's current capsule dimensions.
+The Attach AI to Existing Character menu composes these existing components.
 
-依赖边界
---------
-Runtime/Kocp.AI 只依赖 Unity 和独立的 Kocp.Vision 几何/遮挡模块，使用 IAiActor 能力接口，不引用具体角色模块。
-Characters/Kocp.AI.Characters 负责翻译现有角色组件的读数和命令。
-ParkDemo 负责公园试玩的重置、提示及同步玩家视野参数，不包含角色定义。
-AI 不查询骨骼名称或资源路径，眼部与瞄准点实时读取现有 DamageableTarget，
-导航尺寸与速度读取现有胶囊和 CharacterMotor，动作通过 IAnimationStateSource。
-更换外观、现有绑定内的骨架或武器不需要修改 AI；若替换底层移动/武器 API，
-只更改适配器。改变角色通行尺寸后仍需按新尺寸重烘焙场景导航。
+Runtime depends on Vision/Spatial and IAiActor. Characters adapts concrete
+movement/weapons; ParkDemo owns scene reset/help. AI obtains hit/eye positions
+from existing target data, not hard-coded skeleton names. Command takeover
+suspends ICharacterCommandSource components for the same Motor and restores
+their prior enabled states, including repeated takeover/release. It must not
+depend on player keyboard types. Shared definitions stay read-only.
 
-武器提供可选策略回调（TargetFilter、TargetPointFilter、FireAuthorization）和 ClearCommand。
-未挂适配器时保持原有行为。AI 不自行结算伤害，也不改写共享武器配置。
-受击动画、换弹阶段提交、后坐力和布娃娃继续由原模块管理。
+Perception and fire permission
+------------------------------
+The shared view has a 120-degree forward fan and short rear arc, eye height
+1.6 m, base maximum distance 15 m and rear distance 2 m. Park settings follow
+player vision while each AI retains ViewDistanceRatio (default .9). Effective
+distances are bounded by the shared maximum; zero ratio disables visual
+perception. Hearing has an independent radius. Origin-inside-obstacle and
+wall occlusion still apply to rear vision. AI samples candidate visibility;
+the player display uses dense angular sampling.
 
-视锥与开火
-----------
-AI 与玩家共用水平视锥几何和物理遮挡规则，默认视角 120°、眼高 1.6 米，随角色朝向旋转。
-公园运行时从玩家 ScreenSpaceVisionHint 同步角度、眼高、距离和遮挡层；玩家距离为 0 时，
-沿用覆盖相机视口的距离计算。独立挂载时可在 AiPerception 调整参数，默认距离 22 米。
-玩家 UI 用密集采样绘制轮廓；AI 对候选点直接射线检测，并额外检查实际眼睛到目标的遮挡。
-实际武器开火前再次检查当前视锥、目标可见性、含后坐力的最终瞄准点和枪口射线。
-自动选靶及身体部位采样也受视野限制；背后、视锥外、遮挡后的目标不能被自动命中。
-失去视线或只听见枪声时仅调查线索；记忆不能授权开火。眼睛位于实体障碍内时视线关闭。
-Scene 视图选中 AI 可查看随障碍裁剪的黄色视锥轮廓，开启 Gizmos 显示。
+Recognition/memory never authorizes blind fire. Losing visibility revokes fire
+immediately. Current perception, aim alignment, faction, weapon restrictions
+and final authorization all apply; an already-fired bullet follows the weapon
+world's ray/occlusion rules rather than another AI damage implementation.
 
-场景工具
---------
-Tools > KOCP > Scene Review > Apply Park AI Encounter 增量装配或重建本原型。
-仅替换 09 AI Encounter 分组和其导航数据；不重建整个公园或角色资源。
-导航使用现有角色胶囊半径、身高、stepOffset 和场景碰撞几何烘焙。
-测试脚本：Tools/AI/build-and-test.ps1 -CopyBack。
+Reaction tuning
+---------------
+First sight .6 s; reacquisition .45; target switch .55; hearing .45; cover threat
+.35. Each event samples variation ±.15 once. Visual recognition can add up to
+.3 s for peripheral angle and .4 s for suppression. Recognition memory is 4 s.
+Pending recognition cannot track a new target or fire. Continuous visibility
+does not restart its timer; unrecognized brief exposure does not accumulate.
+Repeated sounds merge without pushing the initial deadline. Threat relief
+cancels pending cover response. Disable/death/reset clears processed memory
+and pending reactions. ReactionSeed is independent of aim/shooting randomness.
 
-首版范围
---------
-视觉和枪声调查、有限弹药、压制掩体反应；未实现脚步听觉、草丛隐蔽、
-团队包抄、跨 NavMeshLink 动作和无弹时主动补给。无弹角色会撤离威胁。
-感知记忆只保存最后可见位置；遮挡后不会读取目标实时位置来追踪。
-同阵营互不伤害；此规则沿用当前武器忽略角色挡弹的行为。
+Aim and shooting tuning
+-----------------------
+Defaults: observation delay .18 s, sample interval .08, smoothing .20, turn
+limit 120 degrees/s. Bias is .07 m plus 1.15 degrees, smoothly varying every
+.75 s; .9 s observation stabilizes but does not eliminate error. Prediction
+uses delayed visible history, capped at .3 s/.9 m, never hidden live motion.
+Chest/head switch settles for .3 s, head aim adds .35 s. Weapons still apply
+their own movement, suppression, dispersion and recoil.
+
+Default bursts last .45 s with 1.25 s pause; semi/burst requests use the adapter
+interval .24 s. Shooting.Mode supports Mixed/UnaimedOnly/PreferAimed. Mixed
+starts with one unaimed burst, then chooses unaimed with .65 probability per
+burst. This is a strategy frequency, not a hit chance. Aim preparation is 1 s;
+within 5 m, while moving or below .75 suppression multiplier, prefer unaimed.
+Horizontal velocity over .05 m/s counts as moving. Restrictions can downgrade
+a burst immediately without extending it or upgrading midway. Clear burst
+preparation on target/zone switch, lost sight, reload, death or disable.
+AimSeed/ShootingSeed allow reproducible independent streams; zero uses local
+instance seeds. F9 exposes reaction and burst states, F8 resets the encounter.
+
+Production and limits
+---------------------
+Tools/AI/build-and-test.ps1 builds/tests in isolation; -SkipBuild -TestFilter
+selects current regressions. The incremental park AI menu changes its encounter
+and navigation data. Test reaction timing, delayed tracking, no blind fire,
+burst strategies and actual scene movement/combat. Footstep hearing, grass
+concealment, team flanking, custom NavMeshLink actions and active ammunition
+resupply are not provided. No-ammunition actors retreat.

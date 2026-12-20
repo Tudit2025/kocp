@@ -1,0 +1,301 @@
+{
+  "1": {
+    "class_type": "ParkHUDLoadFolder",
+    "inputs": {
+      "directory": "D:\\PLAY\\unityWorkplace\\kocp\\Tools\\WeaponHud\\references",
+      "pattern": "*.png",
+      "start": 0,
+      "limit": 12
+    },
+    "_meta": {
+      "title": "01 · 读取规格化图片 / limit 改为 12 可整批处理"
+    }
+  },
+  "2": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": 768,
+      "height": 384,
+      "crop": "disabled",
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "参考图 768×384"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "flux-2-klein-4b.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "02 · 本机 FLUX.2 Klein 4B"
+    }
+  },
+  "4": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "flux2",
+      "device": "cpu"
+    },
+    "_meta": {
+      "title": "Qwen3 4B 文本编码 / CPU 节省显存"
+    }
+  },
+  "5": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "diffusion_pytorch_model.safetensors"
+    },
+    "_meta": {
+      "title": "本机 FLUX.2 VAE / 保留现有文件名"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Create a monochrome white weapon HUD pictogram from the single reference weapon. Preserve its identity and exact side-view proportions: barrel length, stock, sights, grip, magazine, trigger guard, orientation and all distinctive large openings. One whole weapon, centered horizontally, facing the same direction as the reference, generous empty margins, landscape 2:1 canvas.\nUse one opaque pure white #FFFFFF silhouette. Remove photographic lighting, shading, texture, gradients, color panels and tiny mechanical detail. Preserve the stock and trigger openings as transparent negative space represented by the background color. Keep only a few essential negative-space separations for small-size readability. No labels, letters, numbers, badges, shadow, glow or outer stroke.\nThe entire background and every enclosed opening must be uniform pure magenta #FF00FF. No magenta on solid weapon parts. No scenery, no checkerboard, no extra objects. This is a game interface icon, clean and recognizable at 100 pixels wide.",
+      "clip": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Monochrome weapon silhouette / preserve identity"
+    }
+  },
+  "7": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "蒸馏模型 CFG=1"
+    }
+  },
+  "8": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "2",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "原图结构参考"
+    }
+  },
+  "9": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "6",
+        0
+      ],
+      "latent": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "正向条件 + 武器参考"
+    }
+  },
+  "10": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "7",
+        0
+      ],
+      "latent": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "零条件 + 同一武器参考"
+    }
+  },
+  "11": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1.0,
+      "model": [
+        "3",
+        0
+      ],
+      "positive": [
+        "9",
+        0
+      ],
+      "negative": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "04 · 参考图引导"
+    }
+  },
+  "12": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "固定种子 / 修改可生成新版本"
+    }
+  },
+  "13": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "_meta": {
+      "title": "Euler"
+    }
+  },
+  "14": {
+    "class_type": "Flux2Scheduler",
+    "inputs": {
+      "steps": 4,
+      "width": 768,
+      "height": 384
+    },
+    "_meta": {
+      "title": "4 步 / 生成尺寸与空潜空间保持一致"
+    }
+  },
+  "15": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": {
+      "width": 768,
+      "height": 384,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "生成画布 768×384"
+    }
+  },
+  "16": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "12",
+        0
+      ],
+      "guider": [
+        "11",
+        0
+      ],
+      "sampler": [
+        "13",
+        0
+      ],
+      "sigmas": [
+        "14",
+        0
+      ],
+      "latent_image": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "05 · 本地采样"
+    }
+  },
+  "17": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "16",
+        0
+      ],
+      "vae": [
+        "5",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "解码本地生图"
+    }
+  },
+  "18": {
+    "class_type": "ParkHUDSaveRaw",
+    "inputs": {
+      "subfolder": "weapon_hud_mono/raw",
+      "image": [
+        "17",
+        0
+      ],
+      "asset_name": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "06 · 先保存原始结果"
+    }
+  },
+  "19": {
+    "class_type": "ParkHUDFinish",
+    "inputs": {
+      "width": 512,
+      "height": 256,
+      "padding": 16,
+      "stroke": 0,
+      "key_color": "#FF00FF",
+      "key_tolerance": 120,
+      "key_softness": 35,
+      "flatten": true,
+      "palette": "#FFFFFF,#FFFFFF",
+      "image": [
+        "18",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "White only / transparent alpha / no outer stroke"
+    }
+  },
+  "20": {
+    "class_type": "ParkHUDSave",
+    "inputs": {
+      "subfolder": "weapon_hud_mono",
+      "color": [
+        "19",
+        0
+      ],
+      "transparency": [
+        "19",
+        1
+      ],
+      "dark_preview": [
+        "19",
+        2
+      ],
+      "asset_name": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "Export 512 x 256 RGBA"
+    }
+  }
+}

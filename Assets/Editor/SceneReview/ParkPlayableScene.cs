@@ -17,7 +17,7 @@ namespace Kocp.SceneReview.Editor
 
         static void ConfigurePlayableScene()
         {
-            if (!GameObject.Find("08 Play area bounds"))
+            if (!GameObject.Find("10 World Map") && !GameObject.Find("08 Play area bounds"))
             {
                 var root=new GameObject("08 Play area bounds").transform;
                 void Wall(string name,Vector3 position,Vector3 size)

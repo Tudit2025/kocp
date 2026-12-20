@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: rocket_cluster
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: CLUSTER
+  Id: rocket_cluster
+  Family: 2
+  Payload: {fileID: 11400000, guid: c92cfe6541c2f5643af88f13537f1be7, type: 2}
+  HudIcon: {fileID: 2800000, guid: de4e321da84e0c846bae6be51e6e750c, type: 2}
+  EffectLabel: CLUSTER
+  Motion: 0
+  Radius: 0.075
+  GravityScale: 0.25
+  TurnDegreesPerSecond: 720
+  Bounce: 0
+  BodyPrefab: {fileID: 1329507526290720581, guid: 75a8e59d8aa19d44396cc2cb91c76e79, type: 3}
+  TrailPrefab: {fileID: 559477708131019423, guid: fcc4a9baa37be044f95e24d9970fbcce, type: 3}
+  ExplosionPrefab: {fileID: 7408121957834434943, guid: f0115d97730b2624d9eed41a4bc4e3e4, type: 3}
+  EffectScale: 1.25
+  ShowWarning: 1
+  WarningColor: {r: 1, g: 0.5, b: 0.12, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

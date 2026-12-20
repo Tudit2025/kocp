@@ -147,7 +147,7 @@ namespace Kocp.SceneReview.Editor
             var appearance = go.GetComponent<CharacterAppearance>(); appearance.SetInitialSelection(appearance.Catalog.presets[outfit].Copy());
             var weapon = go.GetComponent<GameWeaponController>();
             weapon.StartingWeapon = Mathf.Max(0, Array.FindIndex(weapon.Catalog.weapons, w => w.id == "hka"));
-            weapon.Combatant.MaximumHealth = 150; weapon.Combatant.MaximumHeadArmor = 25; weapon.Combatant.MaximumTorsoArmor = 45;
+            weapon.Combatant.HealthConfiguration = Kocp.Health.HealthSettings.ForArmor(Kocp.Health.ArmorClass.Medium);
             weapon.Combatant.StableId = 200 + parent.childCount; weapon.RandomSeed = 917 + parent.childCount * 101;
             var adapter = go.AddComponent<CharacterAiAdapter>(); adapter.Faction = 1; adapter.BindExistingCharacter();
             var brain = go.AddComponent<AiBrain>(); brain.ActorSource = adapter;

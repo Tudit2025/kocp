@@ -7,11 +7,12 @@ using UnityEngine.InputSystem;
 namespace Kocp.WorldMap.Samples
 {
     [DefaultExecutionOrder(-300)]
-    public sealed class MapDemoControls : MonoBehaviour
+    public sealed class MapDemoControls : MonoBehaviour, ICharacterCommandSource
     {
         public MapWorld World;
         public MapEntity Player;
         public CharacterMotor Motor;
+        public CharacterMotor ControlledMotor => Motor;
         public Camera ViewCamera;
         public MapReplicaSystem Replicas;
         public MapDemoTarget[] Targets;

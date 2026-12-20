@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: round_frag
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: BOUNCE FRAG
+  Id: round_frag
+  Family: 1
+  Payload: {fileID: 11400000, guid: 15ee3409f9ea3074d933b914ea353d3d, type: 2}
+  HudIcon: {fileID: 2800000, guid: 7eef7932ff4c1e743b211a0b853ebe1c, type: 2}
+  EffectLabel: FRAG / BLEED
+  Motion: 0
+  Radius: 0.075
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0.42
+  BodyPrefab: {fileID: 8717250137661598196, guid: 9e7ff32d84ff9cc4893fe8ce4d4128de, type: 3}
+  TrailPrefab: {fileID: 5214865021017200607, guid: d253a367622eddf47a8d755897793ee2, type: 3}
+  ExplosionPrefab: {fileID: 6678784884390624483, guid: 4f85eea475de18645bb7362e8e2ed798, type: 3}
+  EffectScale: 1
+  ShowWarning: 1
+  WarningColor: {r: 1, g: 0.35, b: 0.23, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

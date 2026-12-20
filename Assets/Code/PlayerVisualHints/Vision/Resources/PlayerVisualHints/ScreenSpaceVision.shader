@@ -37,7 +37,7 @@ Shader "KOCP/UI/Player Vision Hatch"
                 if (t < 0) return 0;
                 float2 delta = (origin + direction * t).xz - _Player.xy;
                 float angle = atan2(dot(delta, float2(_Player.w, -_Player.z)), dot(delta, _Player.zw));
-                if (abs(angle) > _Vision.x * .5) return 0;
+                // The full-circle texture already contains the rounded front/side/rear shape and wall limits.
                 float sampleIndex = saturate(angle / _Vision.x + .5) * (_Vision.z - 1);
                 float lower = floor(sampleIndex), upper = min(lower + 1, _Vision.z - 1);
                 float near0 = tex2D(_VisibilityTex, float2((lower + .5) / _Vision.z, .5)).r;

@@ -60,6 +60,66 @@ namespace Kocp.AI.Tests
             Physics.SyncTransforms();
         }
         [Test]
+        public void SightAndFireStopAt15MetresEvenWithLegacyConfiguration()
+        {
+            perception.ViewDistanceRatio = 1;
+            perception.ViewDistance = 100;
+            enemy.Root.position = Vector3.forward * 15;
+            Assert.That(perception.CanSee(enemy, out _), Is.True);
+            enemy.Root.position = Vector3.forward * 15.01f;
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+        }
+        [Test]
+        public void DefaultRatioGivesThePlayerAnEarlierSightlineInFrontAndBehind()
+        {
+            Assert.That(perception.ViewDistanceRatio, Is.EqualTo(.9f));
+            Assert.That(perception.EffectiveViewDistance, Is.EqualTo(13.5f).Within(.001f));
+            Assert.That(perception.EffectiveRearViewDistance, Is.EqualTo(1.8f).Within(.001f));
+            enemy.Root.position = Vector3.forward * 13.49f;
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            enemy.Root.position = Vector3.forward * 14;
+            var player = new PlayerVisionModel();
+            player.Rebuild(new PlayerVisualState(observer.Position), perception.ViewAngle, perception.EyeHeight,
+                perception.ViewDistance, 1025, new PhysicsVisionOcclusion { IgnoreRoot = observer.Root }, perception.RearViewDistance);
+            Assert.That(player.IsVisible(enemy.Position), Is.True);
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+            enemy.Root.position = Vector3.back * 1.79f;
+            Assert.That(perception.CanSee(enemy, out _), Is.True);
+            enemy.Root.position = Vector3.back * 1.81f;
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+        }
+        [TestCase(0f, 0f, 0f)]
+        [TestCase(.5f, 7.5f, 1f)]
+        [TestCase(1f, 15f, 2f)]
+        [TestCase(1.5f, 15f, 3f)]
+        public void RatioScalesBothDistancesAndPreservesTheGlobalLimit(float ratio, float front, float rear)
+        {
+            perception.ViewDistance = 100; perception.ViewDistanceRatio = ratio;
+            Assert.That(perception.EffectiveViewDistance, Is.EqualTo(front).Within(.001f));
+            Assert.That(perception.EffectiveRearViewDistance, Is.EqualTo(rear).Within(.001f));
+            enemy.Root.position = Vector3.forward * (front + .01f);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+            enemy.Root.position = Vector3.back * (rear + .01f);
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            if (front > 0)
+            {
+                enemy.Root.position = Vector3.forward * (front - .01f);
+                Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            }
+        }
+        [Test]
+        public void ReducingRatioImmediatelyRevokesCachedFirePermission()
+        {
+            perception.Tick(1, true);
+            Assert.That(perception.Visible, Is.True);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            perception.ViewDistanceRatio = .5f;
+            Assert.That(perception.Visible, Is.True, "The perception scan is intentionally stale.");
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+        }
+        [Test]
         public void OcclusionFreezesLastSeenPositionAndExpiresMemory()
         {
             perception.Tick(1, true); Assert.That(perception.Visible, Is.True); Assert.That(perception.Target, Is.SameAs(enemy));
@@ -97,20 +157,48 @@ namespace Kocp.AI.Tests
             cover.Release(second); Assert.That(cover.Occupant, Is.SameAs(first));
             cover.Release(first); Assert.That(cover.Reserve(second), Is.True);
         }
-        [TestCase(-61f, false)]
+        [TestCase(-80f, false)]
+        [TestCase(-61f, true)]
         [TestCase(-59f, true)]
         [TestCase(0f, true)]
         [TestCase(59f, true)]
-        [TestCase(61f, false)]
+        [TestCase(61f, true)]
+        [TestCase(80f, false)]
         [TestCase(180f, false)]
         public void AiUsesThePlayersHorizontalViewCone(float angle, bool expected)
         {
+            perception.ViewDistanceRatio = 1;
             enemy.Root.position = Quaternion.Euler(0, angle, 0) * Vector3.forward * 8;
             var model = new PlayerVisionModel();
             model.Rebuild(new PlayerVisualState(observer.Position, forward: observer.Root.forward), perception.ViewAngle,
                 perception.EyeHeight, perception.ViewDistance, 1025, new PhysicsVisionOcclusion { IgnoreRoot = observer.Root });
             Assert.That(model.IsVisible(enemy.Position), Is.EqualTo(expected));
             Assert.That(perception.CanSee(enemy, out _), Is.EqualTo(expected));
+        }
+        [Test]
+        public void RearArcMatchesPlayerVisionAndCannotSeeOrFireThroughRearCover()
+        {
+            perception.ViewDistanceRatio = 1;
+            enemy.Root.position = Vector3.back * 1.9f;
+            Assert.That(perception.CanSee(enemy, out _), Is.True);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.True);
+            var model = new PlayerVisionModel();
+            model.Rebuild(new PlayerVisualState(observer.Position), perception.ViewAngle, perception.EyeHeight,
+                perception.ViewDistance, 1025, new PhysicsVisionOcclusion { IgnoreRoot = observer.Root }, perception.RearViewDistance);
+            Assert.That(model.IsVisible(enemy.Position), Is.True);
+            enemy.Root.position = Vector3.back * 2.1f;
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            perception.RearViewDistance = 3;
+            Assert.That(perception.CanSee(enemy, out _), Is.True);
+            perception.RearViewDistance = 0;
+            Assert.That(perception.CanSeePoint(Vector3.back), Is.False);
+            perception.RearViewDistance = 2; enemy.Root.position = Vector3.back * 1.9f;
+            Block(); wall.transform.position = new Vector3(0, 1.5f, -.9f); wall.transform.localScale = new Vector3(3, 3, .2f);
+            Assert.That(perception.CanSee(enemy, out _), Is.False);
+            Assert.That(perception.CanFireAt(enemy, enemy.AimPoint), Is.False);
+            model.Rebuild(new PlayerVisualState(observer.Position), perception.ViewAngle, perception.EyeHeight,
+                perception.ViewDistance, 1025, new PhysicsVisionOcclusion { IgnoreRoot = observer.Root }, perception.RearViewDistance);
+            Assert.That(model.IsVisible(enemy.Position), Is.False);
         }
         [Test]
         public void CachedVisibilityCannotAuthorizeShotsAfterTurningOrWallMovement()

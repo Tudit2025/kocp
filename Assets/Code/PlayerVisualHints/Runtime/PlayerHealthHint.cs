@@ -6,11 +6,13 @@ namespace Kocp.PlayerVisualHints
     public sealed class PlayerHealthHint : MonoBehaviour, IPlayerVisualHint
     {
         public bool AutomaticDraw = true;
-        public Rect ScreenRect = new Rect(20, 20, 330, 38);
+        public Rect ScreenRect = new Rect(20, 20, 430, 55);
         public Vector2 ReferenceResolution = new Vector2(1440, 900);
         public PlayerVitals? Vitals { get; private set; }
         public string DisplayText => Vitals.HasValue
-            ? $"生命 {Vitals.Value.Health:F0}   头甲 {Vitals.Value.HeadArmor:F0}   躯干甲 {Vitals.Value.TorsoArmor:F0}"
+            ? $"生命 {Vitals.Value.Health:F0}/{Vitals.Value.MaximumHealth:F0}   护甲 {Vitals.Value.Armor:F0}/{Vitals.Value.MaximumArmor:F0}" +
+                (Vitals.Value.TemporaryArmor > 0 ? $"   临时甲 {Vitals.Value.TemporaryArmor:F0}" : "") +
+                (Vitals.Value.PendingDamage > 0 ? $"\n待扣伤害 {Vitals.Value.PendingDamage:F0}" + (Vitals.Value.HasLethalDebt ? " · 需要治疗" : "") : "")
             : string.Empty;
         Font font;
         GUIStyle style;

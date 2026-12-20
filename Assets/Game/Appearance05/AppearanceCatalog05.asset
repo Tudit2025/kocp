@@ -1,0 +1,660 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab71688ea959b3a48a67fde6ba6a77ce, type: 3}
+  m_Name: AppearanceCatalog05
+  m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.AppearanceCatalog
+  bodyProfile: {fileID: 11400000, guid: 81614985e60fcc443b0917646421c3a6, type: 2}
+  surfaceLibrary: {fileID: 11400000, guid: a0bc134e79c909b469a71e9ea87402cd, type: 2}
+  body: {fileID: 4300000, guid: 9395ad83ab403d94387396fdd26e8221, type: 2}
+  boneNames:
+  - Root
+  - Hips
+  - Spine
+  - Chest
+  - Neck
+  - Head
+  - Shoulder_L
+  - UpperArm_L
+  - LowerArm_L
+  - Hand_L
+  - UpperLeg_L
+  - LowerLeg_L
+  - Foot_L
+  - Toes_L
+  - Shoulder_R
+  - UpperArm_R
+  - LowerArm_R
+  - Hand_R
+  - UpperLeg_R
+  - LowerLeg_R
+  - Foot_R
+  - Toes_R
+  skinMaterials:
+  - {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
+  - {fileID: 2100000, guid: d1938df3b5908ac45b1fb200dc516248, type: 2}
+  - {fileID: 2100000, guid: 1fcad63f0e7d9844dacb26667192d162, type: 2}
+  hairMaterials:
+  - {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
+  - {fileID: 2100000, guid: c2b5e311a36359445ba7dd119d037c52, type: 2}
+  - {fileID: 2100000, guid: 000421e0e94acca47b7a316c41485073, type: 2}
+  items:
+  - id: upper_vest
+    displayName: "\u8D34\u8EAB\u80CC\u5FC3"
+    category: 0
+    coloredRegions: 4
+    footwearRegions: 0
+    hiddenRegions: 4
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 8c730ac5201e2754fb7b8c61abd0d315, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+      - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+      - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+      - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+      - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 83cd5a383f234ee479a2492463c16cb5, type: 2}
+      - {fileID: 2100000, guid: e6ea3920ece88ed418ed9d3a1ca1a636, type: 2}
+      - {fileID: 2100000, guid: 07f8f12018b9d0843a412a53baea0da4, type: 2}
+      - {fileID: 2100000, guid: a305c695dbaaba64f8ed4bb0148a4170, type: 2}
+      - {fileID: 2100000, guid: c1aa4978018ef6a49b3b8cb0cf0efbe7, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: a2ac93af3a5634c40a2df173bbfe4bb8, type: 2}
+      - {fileID: 2100000, guid: e120995b96092f0488edba62f63a0d5c, type: 2}
+      - {fileID: 2100000, guid: 174457940693fc340b540de1e6d35986, type: 2}
+      - {fileID: 2100000, guid: d0707ba867b7931469db983870522d0b, type: 2}
+      - {fileID: 2100000, guid: 096db1165d6cfb04e906e27c25f994eb, type: 2}
+  - id: upper_short
+    displayName: "\u8D34\u8EAB\u77ED\u8896"
+    category: 0
+    coloredRegions: 12
+    footwearRegions: 0
+    hiddenRegions: 12
+    occupies: 0
+    mesh: {fileID: 4300000, guid: ab0b1b6f0f144d140974a3fcce8cf811, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+      - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+      - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+      - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+      - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 83cd5a383f234ee479a2492463c16cb5, type: 2}
+      - {fileID: 2100000, guid: e6ea3920ece88ed418ed9d3a1ca1a636, type: 2}
+      - {fileID: 2100000, guid: 07f8f12018b9d0843a412a53baea0da4, type: 2}
+      - {fileID: 2100000, guid: a305c695dbaaba64f8ed4bb0148a4170, type: 2}
+      - {fileID: 2100000, guid: c1aa4978018ef6a49b3b8cb0cf0efbe7, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: a2ac93af3a5634c40a2df173bbfe4bb8, type: 2}
+      - {fileID: 2100000, guid: e120995b96092f0488edba62f63a0d5c, type: 2}
+      - {fileID: 2100000, guid: 174457940693fc340b540de1e6d35986, type: 2}
+      - {fileID: 2100000, guid: d0707ba867b7931469db983870522d0b, type: 2}
+      - {fileID: 2100000, guid: 096db1165d6cfb04e906e27c25f994eb, type: 2}
+  - id: upper_long
+    displayName: "\u8D34\u8EAB\u957F\u8896"
+    category: 0
+    coloredRegions: 28
+    footwearRegions: 0
+    hiddenRegions: 28
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 1fd460e36e7d80848b40caa38b88f1d3, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+    - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+    - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+    - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+    - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+      - {fileID: 2100000, guid: f48ca71964d536d4994fab07499f3946, type: 2}
+      - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+      - {fileID: 2100000, guid: 273a7a75ffed43a48b8d971c72f87cca, type: 2}
+      - {fileID: 2100000, guid: f47999a3a0141294dbed59e97a0d5164, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 83cd5a383f234ee479a2492463c16cb5, type: 2}
+      - {fileID: 2100000, guid: e6ea3920ece88ed418ed9d3a1ca1a636, type: 2}
+      - {fileID: 2100000, guid: 07f8f12018b9d0843a412a53baea0da4, type: 2}
+      - {fileID: 2100000, guid: a305c695dbaaba64f8ed4bb0148a4170, type: 2}
+      - {fileID: 2100000, guid: c1aa4978018ef6a49b3b8cb0cf0efbe7, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: a2ac93af3a5634c40a2df173bbfe4bb8, type: 2}
+      - {fileID: 2100000, guid: e120995b96092f0488edba62f63a0d5c, type: 2}
+      - {fileID: 2100000, guid: 174457940693fc340b540de1e6d35986, type: 2}
+      - {fileID: 2100000, guid: d0707ba867b7931469db983870522d0b, type: 2}
+      - {fileID: 2100000, guid: 096db1165d6cfb04e906e27c25f994eb, type: 2}
+  - id: lower_jeans
+    displayName: "\u957F\u88E4\u4E0E\u4F4E\u5E2E\u978B"
+    category: 1
+    coloredRegions: 480
+    footwearRegions: 512
+    hiddenRegions: 992
+    occupies: 0
+    mesh: {fileID: 4300000, guid: f44af3a5f40f7f949a478a46613b8957, type: 2}
+    footwearMesh: {fileID: 4300000, guid: aecaea4866c4af74e976a1bcea1df392, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+    - {fileID: 2100000, guid: a9a970bbe1ef43b4a83885981eb18cf9, type: 2}
+    - {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials:
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 87a3da3ef92102c408198c2052b2afc3, type: 2}
+      - {fileID: 2100000, guid: add9fffb3a6d49a4d9843bee132d48fd, type: 2}
+      - {fileID: 2100000, guid: a44b17d6ee6b26d49b8ae8bb5f8f59dd, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
+      - {fileID: 2100000, guid: a9a970bbe1ef43b4a83885981eb18cf9, type: 2}
+      - {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: f8733376cf2b9b742ac6610ee4c940cb, type: 2}
+      - {fileID: 2100000, guid: 93fedf1320f2498438d1d8c8654ab555, type: 2}
+      - {fileID: 2100000, guid: 825ca2fea761ec940bfa3854818fb3e1, type: 2}
+  - id: lower_shorts
+    displayName: "\u77ED\u88E4\u4E0E\u4F4E\u5E2E\u978B"
+    category: 1
+    coloredRegions: 96
+    footwearRegions: 512
+    hiddenRegions: 608
+    occupies: 0
+    mesh: {fileID: 4300000, guid: f316e3476f8166a4ab1a4f068eb9bc56, type: 2}
+    footwearMesh: {fileID: 4300000, guid: aecaea4866c4af74e976a1bcea1df392, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials:
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: lower_cargo
+    displayName: "\u5DE5\u88C5\u88E4\u4E0E\u77ED\u9774"
+    category: 1
+    coloredRegions: 224
+    footwearRegions: 768
+    hiddenRegions: 992
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 965628a6448858e498293e3fdf09b807, type: 2}
+    footwearMesh: {fileID: 4300000, guid: c9009100ceea5d141873b37808da7428, type: 2}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials:
+    - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+    - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials:
+    - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: head_none
+    displayName: "\u65E0\u5934\u9970"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 0
+    mesh: {fileID: 0}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials: []
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces: []
+  - id: head_cap
+    displayName: "\u68D2\u7403\u5E3D"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 2
+    occupies: 0
+    mesh: {fileID: 4300000, guid: 9503e6f28c19cff4abadd664219f4ae0, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: head_helmet
+    displayName: "\u5934\u76D4"
+    category: 2
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 2
+    occupies: 0
+    mesh: {fileID: 4300000, guid: ef6697f9662cba2448cac525846d4ecd, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: cfbd27f9f241a1e43a874863293e2bf1, type: 2}
+    - {fileID: 2100000, guid: ca059952556822f46967b7ab0e5cc66f, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Metal
+      displayName: "\u91D1\u5C5E"
+      materials:
+      - {fileID: 2100000, guid: cfbd27f9f241a1e43a874863293e2bf1, type: 2}
+      - {fileID: 2100000, guid: ca059952556822f46967b7ab0e5cc66f, type: 2}
+      - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: torso_vest_light
+    displayName: "\u8F7B\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: 5aa08ddb8fefe7b4b8b89e26a1ec7fc4, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: torso_vest
+    displayName: "\u4E2D\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: c5b19564f29da58439413b2e1e6627cd, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: torso_vest_heavy
+    displayName: "\u91CD\u578B\u62A4\u5177"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 1
+    mesh: {fileID: 4300000, guid: 8a496b8a895e76541b3c9009722f8f11, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants: []
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  - id: torso_pack
+    displayName: "\u80CC\u5305"
+    category: 3
+    coloredRegions: 0
+    footwearRegions: 0
+    hiddenRegions: 0
+    occupies: 2
+    mesh: {fileID: 4300000, guid: 93ed28b7de4ebd443accebc301c4b4b5, type: 2}
+    footwearMesh: {fileID: 0}
+    materials:
+    - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+    - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+    - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+    footwearMaterials: []
+    detailMaterials:
+    - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
+    - {fileID: 2100000, guid: ccc4daff956cdc54bb42b40d12fa7e21, type: 2}
+    footwearDetailMaterials: []
+    fitVariants:
+    - withItem: torso_vest_light
+      mesh: {fileID: 4300000, guid: a472cc5ba3714c84f88c781287e9f48a, type: 2}
+    - withItem: torso_vest
+      mesh: {fileID: 4300000, guid: e4e2ac223da46954b9d6951b57b3c7c2, type: 2}
+    - withItem: torso_vest_heavy
+      mesh: {fileID: 4300000, guid: 25244d08c54e6054db974d3741a45858, type: 2}
+    surfaces:
+    - id: Canvas
+      displayName: "\u5E06\u5E03"
+      materials:
+      - {fileID: 2100000, guid: cd0638daa2d27fc419c7df3edc560b71, type: 2}
+      - {fileID: 2100000, guid: d171520dd16dd0947b147d2394429996, type: 2}
+      - {fileID: 2100000, guid: 544b0dceb9c8d2a43abe984ca65e00e1, type: 2}
+    - id: Denim
+      displayName: "\u725B\u4ED4"
+      materials:
+      - {fileID: 2100000, guid: 9632b966bee31a845ac205b639c066b5, type: 2}
+      - {fileID: 2100000, guid: 21cead87e4ba7814495b6b890a3dfad5, type: 2}
+      - {fileID: 2100000, guid: 209e6c9cb9a2fdc468881ce469ef7068, type: 2}
+    - id: Tactical
+      displayName: "\u6218\u672F\u5E03"
+      materials:
+      - {fileID: 2100000, guid: 458ba1ee897e3cf4e88a71f2d8581a2f, type: 2}
+      - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+      - {fileID: 2100000, guid: 180b63bed96f44b419d2ebc9dd9bcc73, type: 2}
+  defaults:
+    version: 2
+    skin: 0
+    hair: 0
+    bodyId: Body05
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+      surface: 
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+      surface: 
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+      surface: 
+    additions: []
+  presets:
+  - version: 2
+    skin: 0
+    hair: 0
+    bodyId: Body05
+    upper:
+      id: upper_short
+      color: 0
+      footwearColor: 0
+      surface: 
+    lower:
+      id: lower_jeans
+      color: 0
+      footwearColor: 0
+      surface: 
+    head:
+      id: head_none
+      color: 0
+      footwearColor: 0
+      surface: 
+    additions: []
+  - version: 2
+    skin: 1
+    hair: 0
+    bodyId: Body05
+    upper:
+      id: upper_long
+      color: 3
+      footwearColor: 0
+      surface: 
+    lower:
+      id: lower_jeans
+      color: 2
+      footwearColor: 1
+      surface: 
+    head:
+      id: head_cap
+      color: 2
+      footwearColor: 0
+      surface: 
+    additions:
+    - id: torso_pack
+      color: 1
+      footwearColor: 0
+      surface: 
+  - version: 2
+    skin: 1
+    hair: 0
+    bodyId: Body05
+    upper:
+      id: upper_long
+      color: 1
+      footwearColor: 0
+      surface: 
+    lower:
+      id: lower_cargo
+      color: 0
+      footwearColor: 0
+      surface: 
+    head:
+      id: head_helmet
+      color: 0
+      footwearColor: 0
+      surface: 
+    additions:
+    - id: torso_vest
+      color: 0
+      footwearColor: 0
+      surface: 
+    - id: torso_pack
+      color: 0
+      footwearColor: 0
+      surface: 
+  presetNames:
+  - "\u4FBF\u88C5"
+  - "\u91CE\u5916"
+  - "\u6218\u672F"
+  bounds:
+    m_Center: {x: 0, y: 0.95, z: 0}
+    m_Extent: {x: 1.3, y: 1.3, z: 1.1}

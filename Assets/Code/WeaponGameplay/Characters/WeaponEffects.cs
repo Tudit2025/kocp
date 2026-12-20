@@ -1,3 +1,4 @@
+using Kocp.Audio;
 using UnityEngine;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
@@ -16,22 +17,26 @@ namespace Kocp.WeaponGameplay
         public AudioClip LastSound {get;private set;}
         public int LastSoundIndex {get;private set;}=-1;
         public AudioSource LastVoice {get;private set;}
-        void OnEnable(){Weapons.ShotFired+=Shot;}
+        void OnEnable(){if(!Weapons)Weapons=GetComponent<GameWeaponController>();if(Weapons)Weapons.ShotFired+=Shot;}
         void OnDisable(){if(Weapons)Weapons.ShotFired-=Shot;if(flash)flash.enabled=false;foreach(var trace in traces)if(trace)trace.enabled=false;}
         void Shot(WeaponShot shot)
         {
             var def=Weapons.State.Definition;var bank=def.shotAudio;
+            if(def.delivery!=WeaponDelivery.Bolt)
+                WeaponParticleWorld.Ensure().PlayShot(shot,Weapons.LastShot,Weapons.Equipped,Weapons.LastShot?.Seed??(uint)Weapons.RandomSeed);
             if(bank&&bank.shots!=null&&bank.shots.Length>0)
             {
                 SoundRequests++;int previous;bool known=lastVariants.TryGetValue(bank,out previous);
                 var random=new ShotRandom(unchecked((uint)Weapons.RandomSeed^((uint)SoundRequests*2654435761u)));
-                LastSoundIndex=WeaponAudioProfile.PickVariant(bank.shots.Length,known?previous:-1,(uint)(random.Next()*16777216));
+                LastSoundIndex=SoundPlaybackSystem.PickVariant(bank.shots.Length,known?previous:-1,(uint)(random.Next()*16777216));
                 lastVariants[bank]=LastSoundIndex;LastSound=bank.shots[LastSoundIndex];
                 float pitch=def.shotPitch*(1+(random.Next()*2-1)*bank.pitchVariation);
                 LastVoice=WeaponAudioWorld.Ensure().Play(bank,LastSound,shot.Origin,pitch,def.shotGainDb);
             }
+            if(WeaponBallistics.IsProjectile(def.delivery))return;
             if(Weapons.LastShot!=null)foreach(var pellet in Weapons.LastShot.Pellets)Trace(shot.Origin,pellet.End);
             else Trace(shot.Origin,shot.End);
+            if(def.delivery==WeaponDelivery.Bolt)return;
             if(!flash){var obj=new GameObject("ShotLight");obj.transform.SetParent(transform,false);flash=obj.AddComponent<Light>();flash.type=LightType.Point;flash.color=new Color(1,.72f,.3f);flash.range=1.6f;flash.intensity=2;}
             flash.transform.position=shot.Origin;flash.enabled=true;flashTime=.045f;
         }

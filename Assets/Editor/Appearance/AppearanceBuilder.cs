@@ -6,12 +6,12 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 namespace Kocp.Appearance.Editor
 {
-    // Equips the current body with gameplay components. Clothing geometry is authored once by Prototype03AppearanceBuilder.
+    // Equips the current body with gameplay components. Clothing geometry is authored by Body05AppearanceBuilder.
     public static class AppearanceBuilder
     {
-        public const string Art = Prototype03AppearanceBuilder.Art;
+        public const string Art = Body05AppearanceBuilder.Art;
         public const string Game = Prototype03AppearanceBuilder.Game;
-        public const string CatalogPath = Prototype03AppearanceBuilder.CatalogPath;
+        public const string CatalogPath = Body05AppearanceBuilder.CatalogPath;
         public const string PlayerPath = Game + "/Player_Appearance.prefab";
         public const string ScenePath = "Assets/Scenes/CharacterDemo.unity";
         const string Source = "Assets/Game/Weapons/Player_Weapons.prefab";
@@ -25,7 +25,7 @@ namespace Kocp.Appearance.Editor
         public static void BuildAssets()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<AppearanceCatalog>(CatalogPath);
-            if (!catalog) { Prototype03AppearanceBuilder.BuildAssets(); catalog = AssetDatabase.LoadAssetAtPath<AppearanceCatalog>(CatalogPath); }
+            if (!catalog) throw new InvalidOperationException("Build Body05 wardrobe assets first.");
             catalog.Validate(); Directory.CreateDirectory(Art + "/Meshes");
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
             if (!source) throw new InvalidOperationException("Build the current weapon player first.");
@@ -38,6 +38,7 @@ namespace Kocp.Appearance.Editor
             {
                 actor.name="Player_Appearance";
                 var appearance=actor.AddComponent<CharacterAppearance>();appearance.Catalog=catalog;appearance.Target=actor.GetComponentInChildren<SkinnedMeshRenderer>();
+                CurrentCharacterBody.Apply(actor,catalog.defaults,true);
                 var outline=actor.AddComponent<CharacterOutline>();outline.Target=appearance.Target;
                 appearance.SetInitialSelection(catalog.defaults);appearance.Apply(catalog.defaults);
                 var baked=Object.Instantiate(appearance.Target.sharedMesh);baked.name="DefaultOutfit";baked.hideFlags=HideFlags.None;
@@ -49,15 +50,17 @@ namespace Kocp.Appearance.Editor
             finally{Object.DestroyImmediate(actor);}
         }
 
-        public static Mesh SaveMesh(Mesh mesh)
+        public static Mesh SaveMesh(Mesh mesh, string art = Art)
         {
-            string path=Art+"/Meshes/"+mesh.name+".asset";var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            Directory.CreateDirectory(art+"/Meshes");
+            string path=art+"/Meshes/"+mesh.name+".asset";var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if(existing)
             {
                 // Native Mesh vertex buffers must be replaced explicitly when topology grows.
                 // CopySerialized can leave the old vertex buffer beside the new index buffer.
                 existing.Clear(false);existing.indexFormat=mesh.indexFormat;
                 existing.vertices=mesh.vertices;existing.normals=mesh.normals;existing.uv=mesh.uv;existing.tangents=mesh.tangents;
+                for(int ch=1;ch<=3;ch++){var values=new System.Collections.Generic.List<Vector3>();mesh.GetUVs(ch,values);if(values.Count>0)existing.SetUVs(ch,values);}
                 existing.boneWeights=mesh.boneWeights;existing.bindposes=mesh.bindposes;
                 existing.subMeshCount=mesh.subMeshCount;
                 for(int i=0;i<mesh.subMeshCount;i++)existing.SetTriangles(mesh.GetTriangles(i),i,false);

@@ -18,13 +18,5 @@ namespace Kocp.WeaponGameplay
             if(!float.IsFinite(gainDb)||gainDb>0||gainDb< -30||!float.IsFinite(minDistance)||minDistance<=0||!float.IsFinite(maxDistance)||maxDistance<=minDistance||!float.IsFinite(pitchVariation)||pitchVariation<0||pitchVariation>.05f)
                 throw new InvalidOperationException("Invalid gun audio tuning: "+name);
         }
-        // Local audio randomness must never consume the hit resolver's random sequence.
-        public static int PickVariant(int count,int previous,uint random)
-        {
-            if(count<=0)throw new ArgumentOutOfRangeException(nameof(count));
-            if(count==1)return 0;
-            if(previous<0||previous>=count)return (int)(random%(uint)count);
-            int index=(int)(random%(uint)(count-1));return index>=previous?index+1:index;
-        }
     }
 }

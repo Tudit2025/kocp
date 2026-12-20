@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83c67d80dde90ac4384ab611688858a6, type: 3}
+  m_Name: DefaultFootsteps
+  m_EditorClassIdentifier: Kocp.Audio.Footsteps::Kocp.Audio.Footsteps.FootstepSoundSet
+  Surfaces:
+  - Surface: 0
+    Walk: {fileID: 11400000, guid: a3f9d08bd3302a54aa63de860afdd26d, type: 2}
+    Run: {fileID: 11400000, guid: 192ed439a5242084f9facf780db0f006, type: 2}
+  - Surface: 1
+    Walk: {fileID: 11400000, guid: ec5c1ae7dfbd7ff4fa662ff63cce0484, type: 2}
+    Run: {fileID: 11400000, guid: 67f4b4f1be8dc0941ae134f6812fa76c, type: 2}
+  - Surface: 2
+    Walk: {fileID: 11400000, guid: 17b4eaf48dbcebd4caff7e14eece9a0c, type: 2}
+    Run: {fileID: 11400000, guid: 7ad5d2a33e9d9774e9aa944148fa9371, type: 2}
+  MinimumSpeed: 0.08
+  RunningSpeed: 2.1
+  CrouchGainDb: -8

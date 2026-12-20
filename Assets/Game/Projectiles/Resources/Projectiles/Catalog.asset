@@ -1,0 +1,209 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a2a23b50fb65719a73860c41bfb80c2, type: 3}
+  m_Name: Catalog
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileCatalog
+  TimedGrenade: {fileID: 11400000, guid: 43a58d9017c562049a56d4f039b92c69, type: 2}
+  ContactGrenade: {fileID: 11400000, guid: d91a39feed7ecff45a10c13dfbee3f52, type: 2}
+  Rocket: {fileID: 11400000, guid: f8c80f7e14aa9f545b737e9bb3d8d467, type: 2}
+  GuidedRocket: {fileID: 11400000, guid: f8c80f7e14aa9f545b737e9bb3d8d467, type: 2}
+  Bolt: {fileID: 11400000, guid: 2d4e7d1b703a8644289e1f8ea0cfee59, type: 2}
+  Entries:
+  - Id: fragment
+    Profile: {fileID: 11400000, guid: 19f0228d0355a2f4abcf223f315fa781, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: submunition
+    Profile: {fileID: 11400000, guid: eddd4dbbfa6cbd048bec891e9892631b, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 0.7
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_he
+    Profile: {fileID: 11400000, guid: 43a58d9017c562049a56d4f039b92c69, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_frag
+    Profile: {fileID: 11400000, guid: 32e5a6857fd154f4ebbbca017ed355da, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_incendiary
+    Profile: {fileID: 11400000, guid: fcf441bb44513ac4fbb8e9d41a7204eb, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_concussion
+    Profile: {fileID: 11400000, guid: df13699e6f373154fb15f6fd7815e12f, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_gas
+    Profile: {fileID: 11400000, guid: 7d29d91839ce32344ae6f23a1ec87f44, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_emp
+    Profile: {fileID: 11400000, guid: 8ae6d389949007c4db00c3d23b995165, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_pulse
+    Profile: {fileID: 11400000, guid: 9085466c867578d498ffb6e3d7ea4c43, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: grenade_smoke
+    Profile: {fileID: 11400000, guid: 8724be9dc15968543b67d260bfe77f88, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: rocket_he
+    Profile: {fileID: 11400000, guid: f8c80f7e14aa9f545b737e9bb3d8d467, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: rocket_cluster
+    Profile: {fileID: 11400000, guid: 88c1124acc918444db7c8895eed4493e, type: 2}
+    Launch:
+      Trigger: 3
+      FuseSeconds: 0.65
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: rocket_incendiary
+    Profile: {fileID: 11400000, guid: 38adf9dd0b085ac4daf2fa45604f16cd, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: rocket_emp
+    Profile: {fileID: 11400000, guid: 0ab9927cb643ba34993d6c2577f3f84f, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: round_he
+    Profile: {fileID: 11400000, guid: d91a39feed7ecff45a10c13dfbee3f52, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: round_frag
+    Profile: {fileID: 11400000, guid: ad190caa9b99fe241a8ce7cf8b158b95, type: 2}
+    Launch:
+      Trigger: 1
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: round_smoke
+    Profile: {fileID: 11400000, guid: 63d6b40e5006a1a4eb04b5c81d0b97a4, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: round_concussion
+    Profile: {fileID: 11400000, guid: 34073c1165b89aa45b2ecef85056f73d, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: round_healing
+    Profile: {fileID: 11400000, guid: 21dad38255ec6cc4ea805054a9fbaf19, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: bolt_ap
+    Profile: {fileID: 11400000, guid: 2d4e7d1b703a8644289e1f8ea0cfee59, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: bolt_explosive
+    Profile: {fileID: 11400000, guid: 228ca2d06c154a643947611a4c3e57f5, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: bolt_recon
+    Profile: {fileID: 11400000, guid: 4426626266e18c8499fac78a6ab9458b, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: bolt_gas
+    Profile: {fileID: 11400000, guid: 77863a47917fdd14ab4c8cd73e727b8f, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: bolt_thermite
+    Profile: {fileID: 11400000, guid: e57a6c448032f094fa0b06beb769af49, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: skill_trapdart
+    Profile: {fileID: 11400000, guid: 1dd6b7a5c24fe6a43b0c9ba5a61e453a, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: skill_turretgrenade
+    Profile: {fileID: 11400000, guid: 62f3cd7e81f0029418b0cc71dfbe5301, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0
+  - Id: skill_dronebomb
+    Profile: {fileID: 11400000, guid: b10d99a0271d8714f994f14046cf8181, type: 2}
+    Launch:
+      Trigger: 2
+      FuseSeconds: 2.5
+      MaximumLifetime: 8
+      ArmingSeconds: 0

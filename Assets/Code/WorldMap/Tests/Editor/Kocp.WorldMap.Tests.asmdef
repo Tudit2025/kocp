@@ -1,7 +1,35 @@
 {
   "name": "Kocp.WorldMap.Tests",
-  "references": ["Kocp.WorldMap", "Kocp.WorldMap.Combat", "Kocp.WorldMap.Samples", "Kocp.WorldMap.Editor", "Kocp.Combat", "Kocp.CharacterMotion", "Kocp.WorldMap.Support.Tests"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "Kocp.WorldMap",
+    "Kocp.WorldMap.Combat",
+    "Kocp.WorldMap.Samples",
+    "Kocp.WorldMap.Editor",
+    "Kocp.Combat",
+    "Kocp.CharacterMotion",
+    "Kocp.WorldMap.Support.Tests",
+    "Kocp.Spatial",
+    "Kocp.WeaponGameplay",
+    "Kocp.WeaponGameplay.Characters",
+    "Kocp.Throwables",
+    "Kocp.Throwables.Combat",
+    "Kocp.AI",
+    "Kocp.AI.Characters",
+    "Kocp.AI.ParkDemo",
+    "Kocp.SceneReview",
+    "Kocp.PlayerControl",
+    "Kocp.WorldMap.Gameplay",
+    "Kocp.ProceduralAnimation",
+    "Kocp.Vision",
+    "Kocp.Projectiles",
+    "Kocp.PlayerVisualHints",
+    "Kocp.PlayerVisualHints.Trajectory"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false
 }

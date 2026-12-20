@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7192e4f19c6246d2b57c933693d75eef, type: 3}
+  m_Name: armor_plating
+  m_EditorClassIdentifier: Kocp.Consumables::Kocp.Consumables.ConsumableDefinition
+  Id: armor_plating
+  Label: "\u62A4\u7532\u9540\u5C42\u5305"
+  Kind: 2
+  Color: {r: 0.3019608, g: 0.90588236, b: 0.9490196, a: 1}
+  Icon: {fileID: 2800000, guid: b163f187d5a36fb4191072e1a36c952c, type: 2}
+  HeldPrefab: {fileID: 1395519844604594845, guid: 14c054b89f26d2841b18ce889a66edcb, type: 3}
+  ThrowablePrefab: {fileID: 0}
+  Projectile: {fileID: 0}
+  Width: 1
+  Height: 2
+  StackLimit: 1
+  BudgetCost: 10
+  ProvisionalPrice: 0
+  UseSeconds: 2.4
+  MovementMultiplier: 0.45
+  InterruptOnDamage: 1
+  InterruptOnMovement: 0
+  Motion: 0
+  ContactLocal: {x: 0.03, y: 1.27, z: 0.2}
+  ContactEuler: {x: 0, y: -35, z: 0}
+  Amount: 60
+  Duration: 8
+  Rate: 8
+  CompletionEffect: {fileID: 8470558034487496719, guid: 1d6f1f753d9817d4984e13b0a7ef16b7, type: 3}
+  PrepareSound: {fileID: 11400000, guid: 88191bae8a5c8974c8d05983c49f491d, type: 2}
+  UseSound: {fileID: 11400000, guid: cd6bffc6095e8a14992d24c318359d2d, type: 2}
+  CompleteSound: {fileID: 11400000, guid: af7c18e670b8bb94c9862824732bf203, type: 2}
+  CancelSound: {fileID: 11400000, guid: 876c5e5c06db7574daa60774793c2e84, type: 2}
+  DetonateSound: {fileID: 0}

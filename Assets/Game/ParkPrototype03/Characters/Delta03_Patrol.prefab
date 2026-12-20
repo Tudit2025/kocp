@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 479731517969527100}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.105, y: 0.125, z: 0}
+  m_LocalPosition: {x: -0.023703145, y: 0.13676596, z: 0.07498169}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -237,7 +237,7 @@ Transform:
   m_GameObject: {fileID: 1231081399234567320}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.019999996, y: -0.40499997, z: 0.022}
+  m_LocalPosition: {x: 0, y: -0.44072288, z: 0.015425302}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -300,7 +300,7 @@ Transform:
   m_GameObject: {fileID: 1536231399380077799}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.105, y: 0.125, z: 0}
+  m_LocalPosition: {x: 0.023703145, y: 0.13676596, z: 0.07498169}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -512,7 +512,7 @@ Transform:
   m_GameObject: {fileID: 2440334603922216091}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.002000004, y: -0.43, z: -0.013}
+  m_LocalPosition: {x: 0, y: -0.44867557, z: -0.01121689}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -544,7 +544,7 @@ Transform:
   m_GameObject: {fileID: 2464308308774311474}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1, y: 0, z: 0}
+  m_LocalPosition: {x: -0.16944784, y: -0.030426383, z: -0.0054735094}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -566,7 +566,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6853154301092297675
 Transform:
   m_ObjectHideFlags: 0
@@ -775,7 +775,7 @@ Transform:
   m_GameObject: {fileID: 4166798931083203841}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.034999967, z: 0.008}
+  m_LocalPosition: {x: 0, y: 0.06053698, z: 0.01462511}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -896,7 +896,7 @@ Transform:
   m_GameObject: {fileID: 4345905023067896042}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.29500002, y: 0, z: 0.003}
+  m_LocalPosition: {x: -0.21378136, y: -0.14969134, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -928,7 +928,7 @@ Transform:
   m_GameObject: {fileID: 4745191913164338526}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.25499994, y: 0, z: -0.003}
+  m_LocalPosition: {x: -0.21219045, y: -0.16578138, z: 0.006731838}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1215,8 +1215,10 @@ MeshRenderer:
   - {fileID: 2100000, guid: d1938df3b5908ac45b1fb200dc516248, type: 2}
   - {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
   - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
+  - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
   - {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
   - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
+  - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
   - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -1388,12 +1390,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d1938df3b5908ac45b1fb200dc516248, type: 2}
-  - {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
-  - {fileID: 2100000, guid: 869c20ebbb8082242ac0063f81aa0415, type: 2}
-  - {fileID: 2100000, guid: cc47492b802694e4b874992e41efa8c6, type: 2}
-  - {fileID: 2100000, guid: 7e8b5843abd6272479118f6225cf48a0, type: 2}
-  - {fileID: 2100000, guid: d242a0edd717ae04b93664757efbdfa6, type: 2}
+  - {fileID: 2100000, guid: 3071c40ec5755a84ca850aaa1bd1958d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1420,7 +1417,7 @@ SkinnedMeshRenderer:
   m_Quality: 4
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: 2008960c58dab384d80ac88dc48ae4d1, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 211da4499a0811b48a42856e6ba7d007, type: 2}
   m_Bones:
   - {fileID: 1601895196995566092}
   - {fileID: 5736820472412084086}
@@ -1732,6 +1729,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8777445677007540433}
+  - component: {fileID: 9208186289102894584}
   - component: {fileID: 5953244267531903452}
   - component: {fileID: 2635741103689158858}
   - component: {fileID: 1014690496218593278}
@@ -1776,6 +1774,20 @@ Transform:
   - {fileID: 6853154301092297675}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9208186289102894584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6928195157833584167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38e6052d39f4a8daa4651237ad84c63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Combat.CharacterMotion::Kocp.Combat.CharacterMotion.HealthMovementAdapter
+  Target: {fileID: 2053754004415773726}
+  Motor: {fileID: 3513071250027266695}
 --- !u!95 &5953244267531903452
 Animator:
   serializedVersion: 7
@@ -1785,7 +1797,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6928195157833584167}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 849b992fa11e709438f316d6dce31fc8, type: 2}
+  m_Avatar: {fileID: 9000000, guid: 04fecc08881ab7e40a11be33464c6bc7, type: 2}
   m_Controller: {fileID: 0}
   m_CullingMode: 1
   m_UpdateMode: 0
@@ -1813,128 +1825,128 @@ MonoBehaviour:
   Animator: {fileID: 5953244267531903452}
   Bones:
   - Transform: {fileID: 5736820472412084086}
-    LocalPosition: {x: 0, y: 0.98, z: 0}
-    ModelPosition: {x: 0, y: 0.98, z: 0}
+    LocalPosition: {x: 0, y: 0.95621735, z: -0.061658453}
+    ModelPosition: {x: 0, y: 0.95621735, z: -0.061658453}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 5276631812249781979}
-    LocalPosition: {x: 0, y: 0.17999995, z: 0}
-    ModelPosition: {x: 0, y: 1.16, z: 0}
+    LocalPosition: {x: 0, y: 0.17562956, z: 0.045368798}
+    ModelPosition: {x: 0, y: 1.1318469, z: -0.016289655}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 8100809329260499362}
-    LocalPosition: {x: 0, y: 0.18000007, z: 0}
-    ModelPosition: {x: 0, y: 1.34, z: 0}
+    LocalPosition: {x: 0, y: 0.20407236, z: -0.031234674}
+    ModelPosition: {x: 0, y: 1.3359193, z: -0.04752433}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 8554982312279575072}
-    LocalPosition: {x: 0, y: 0.034999967, z: 0.008}
-    ModelPosition: {x: 0, y: 1.56, z: 0}
+    LocalPosition: {x: 0, y: 0.06053698, z: 0.01462511}
+    ModelPosition: {x: 0, y: 1.6104133, z: 0.030052554}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 3315396940487297594}
-    LocalPosition: {x: 0.1, y: 0, z: 0}
-    ModelPosition: {x: 0.20499992, y: 1.465, z: 0}
+    LocalPosition: {x: 0.16944784, y: -0.030426383, z: -0.0054735094}
+    ModelPosition: {x: 0.19315098, y: 1.4422588, z: 0.02198385}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 5481517020677241170}
-    LocalPosition: {x: 0.29500002, y: 0, z: 0.003}
-    ModelPosition: {x: 0.5, y: 1.465, z: 0.0030002594}
+    LocalPosition: {x: 0.21378136, y: -0.14969134, z: 0}
+    ModelPosition: {x: 0.40693235, y: 1.2925675, z: 0.02198385}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 7617171395081025163}
-    LocalPosition: {x: 0.25499994, y: 0, z: -0.003}
-    ModelPosition: {x: 0.7550001, y: 1.465, z: 0}
+    LocalPosition: {x: 0.21219045, y: -0.16578138, z: 0.006731838}
+    ModelPosition: {x: 0.6191228, y: 1.1267861, z: 0.028715689}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 5197910103433550799}
-    LocalPosition: {x: -0.1, y: 0, z: 0}
-    ModelPosition: {x: -0.20499992, y: 1.465, z: 0}
+    LocalPosition: {x: -0.16944784, y: -0.030426383, z: -0.0054735094}
+    ModelPosition: {x: -0.19315098, y: 1.4422588, z: 0.02198385}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 1877517944609268850}
-    LocalPosition: {x: -0.29500002, y: 0, z: 0.003}
-    ModelPosition: {x: -0.5, y: 1.465, z: 0.0030002594}
+    LocalPosition: {x: -0.21378136, y: -0.14969134, z: 0}
+    ModelPosition: {x: -0.40693235, y: 1.2925675, z: 0.02198385}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 1086919571114659571}
-    LocalPosition: {x: -0.25499994, y: 0, z: -0.003}
-    ModelPosition: {x: -0.7550001, y: 1.465, z: 0}
+    LocalPosition: {x: -0.21219045, y: -0.16578138, z: 0.006731838}
+    ModelPosition: {x: -0.6191228, y: 1.1267861, z: 0.028715689}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 2281635464593512350}
-    LocalPosition: {x: 0.09, y: -0.04000002, z: -0.005}
-    ModelPosition: {x: 0.09000015, y: 0.94, z: -0.0050001144}
+    LocalPosition: {x: 0.11266756, y: 0.0074211955, z: 0.057727173}
+    ModelPosition: {x: 0.11266756, y: 0.96363854, z: -0.00393128}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 7996491045568315163}
-    LocalPosition: {x: 0.019999996, y: -0.40499997, z: 0.022}
-    ModelPosition: {x: 0.11000013, y: 0.535, z: 0.017000198}
+    LocalPosition: {x: 0, y: -0.44072288, z: 0.015425302}
+    ModelPosition: {x: 0.11266756, y: 0.52291566, z: 0.011494022}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 4148177144884896044}
-    LocalPosition: {x: 0.002000004, y: -0.43, z: -0.013}
-    ModelPosition: {x: 0.11199999, y: 0.10500002, z: 0.00399971}
+    LocalPosition: {x: 0, y: -0.44867557, z: -0.01121689}
+    ModelPosition: {x: 0.11266756, y: 0.07424009, z: 0.0002771318}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 2012305102007414170}
-    LocalPosition: {x: -0.09, y: -0.04000002, z: -0.005}
-    ModelPosition: {x: -0.09000015, y: 0.94, z: -0.0050001144}
+    LocalPosition: {x: -0.11266756, y: 0.0074211955, z: 0.057727173}
+    ModelPosition: {x: -0.11266756, y: 0.96363854, z: -0.00393128}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 6975725725475407720}
-    LocalPosition: {x: -0.019999996, y: -0.40499997, z: 0.022}
-    ModelPosition: {x: -0.11000013, y: 0.535, z: 0.017000198}
+    LocalPosition: {x: 0, y: -0.44072288, z: 0.015425302}
+    ModelPosition: {x: -0.11266756, y: 0.52291566, z: 0.011494022}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 1816136473728441737}
-    LocalPosition: {x: -0.002000004, y: -0.43, z: -0.013}
-    ModelPosition: {x: -0.11199999, y: 0.10500002, z: 0.00399971}
+    LocalPosition: {x: 0, y: -0.44867557, z: -0.01121689}
+    ModelPosition: {x: -0.11266756, y: 0.07424009, z: 0.0002771318}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 6491567464515274710}
-    LocalPosition: {x: 0, y: 0.18499994, z: -0.008}
-    ModelPosition: {x: 0, y: 1.525, z: -0.008000374}
+    LocalPosition: {x: 0, y: 0.21395707, z: 0.06295177}
+    ModelPosition: {x: 0, y: 1.5498763, z: 0.015427444}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 4171893175973804587}
-    LocalPosition: {x: 0.105, y: 0.125, z: 0}
-    ModelPosition: {x: 0.10500002, y: 1.465, z: 0}
+    LocalPosition: {x: 0.023703145, y: 0.13676596, z: 0.07498169}
+    ModelPosition: {x: 0.023703145, y: 1.4726852, z: 0.02745736}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 828193447282539684}
-    LocalPosition: {x: -0.105, y: 0.125, z: 0}
-    ModelPosition: {x: -0.10500002, y: 1.465, z: 0}
+    LocalPosition: {x: -0.023703145, y: 0.13676596, z: 0.07498169}
+    ModelPosition: {x: -0.023703145, y: 1.4726852, z: 0.02745736}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 3011826712745096996}
-    LocalPosition: {x: 0, y: -0.08000004, z: 0.124}
-    ModelPosition: {x: 0.11199999, y: 0.024999976, z: 0.12800026}
+    LocalPosition: {x: 0.013040036, y: -0.046313465, z: 0.13471074}
+    ModelPosition: {x: 0.1257076, y: 0.027926624, z: 0.13498786}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
   - Transform: {fileID: 6388426011928718229}
-    LocalPosition: {x: 0, y: -0.08000004, z: 0.124}
-    ModelPosition: {x: -0.11199999, y: 0.024999976, z: 0.12800026}
+    LocalPosition: {x: -0.013040036, y: -0.046313465, z: 0.13471074}
+    ModelPosition: {x: -0.1257076, y: 0.027926624, z: 0.13498786}
     LocalRotation: {x: 0, y: 0, z: 0, w: 1}
     ModelRotation: {x: 0, y: 0, z: 0, w: 1}
     ParentModelRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -2042,11 +2054,14 @@ MonoBehaviour:
   AmmunitionSource: {fileID: 2142496811969069844}
   AmmunitionCarry: {fileID: 3566949098132993545}
   StartingWeapon: 4
+  SecondaryWeaponId: m9a3
+  HeavyWeaponId: chinalake
   HitMask:
     serializedVersion: 2
     m_Bits: 4294967295
   Combatant: {fileID: 2053754004415773726}
   RandomSeed: 1220
+  SelectedProjectileId: 
 --- !u!114 &3850757827222390916
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2079,6 +2094,9 @@ MonoBehaviour:
   Targets: []
   ControlsEnabled: 1
   ShowHUD: 0
+  CameraFeedbackEnabled: 1
+  MouseSensitivity: 1
+  RecoilCursorMultiplier: 3
 --- !u!114 &2053754004415773726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2092,37 +2110,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.DamageableTarget
   StableId: 203
-  MaximumHealth: 150
-  HeadArmorGrade: 2
-  TorsoArmorGrade: 2
-  MaximumHeadArmor: 25
-  MaximumTorsoArmor: 45
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 90
+    ArmorGrade: 3
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
   - Anchor: {fileID: 8554982312279575072}
-    LocalCenter: {x: 0, y: 0.12, z: 0}
-    SphereRadius: 0.135
+    LocalCenter: {x: 0, y: 0.071, z: 0}
+    SphereRadius: 0.12
     InnerRadius: 0.025
-    OuterRadius: 0.11
+    OuterRadius: 0.245
     DamageMultiplier: 2
   - Anchor: {fileID: 8100809329260499362}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 5276631812249781979}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 5736820472412084086}
-    LocalCenter: {x: 0, y: -0.17, z: 0}
+    LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!114 &4990990306786694798
 MonoBehaviour:
@@ -2170,29 +2211,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dcbf12763811844cbd2ef56d445fc69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kocp.Appearance::Kocp.Appearance.CharacterAppearance
-  Catalog: {fileID: 11400000, guid: 175ec4fda5bd1bf44a2f56d66de2d1dc, type: 2}
+  Catalog: {fileID: 11400000, guid: 1fbfa47df7a8d6b4991816c83f30775d, type: 2}
   Target: {fileID: 6743954867472184950}
   selection:
     version: 2
     skin: 1
     hair: 0
-    bodyId: Prototype03
+    bodyId: Body05
     upper:
       id: upper_short
       color: 2
       footwearColor: 0
+      surface: 
     lower:
       id: lower_jeans
       color: 2
       footwearColor: 1
+      surface: 
     head:
       id: head_none
       color: 0
       footwearColor: 0
+      surface: 
     additions:
     - id: torso_pack
       color: 1
       footwearColor: 0
+      surface: 
 --- !u!114 &45477332392516645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2223,6 +2268,7 @@ MonoBehaviour:
   Motor: {fileID: 3513071250027266695}
   Faction: 1
   GunshotRadius: 32
+  TriggerInterval: 0.24
 --- !u!114 &8820262413194887475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2235,10 +2281,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14cdcea42e1e6b246bad0470b45d0cad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Kocp.AI::Kocp.AI.AiPerception
-  ViewDistance: 22
+  ViewDistance: 15
   ViewAngle: 120
   ScanInterval: 0.15
   MemorySeconds: 8
+  ViewDistanceRatio: 0.9
+  RearViewDistance: 2
   EyeHeight: 1.6
   OcclusionMask:
     serializedVersion: 2
@@ -2276,9 +2324,44 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   ReactionSeconds: 0.6
-  BurstSeconds: 0.65
-  BurstPause: 1.1
+  BurstSeconds: 0.45
+  BurstPause: 1.25
   CoverRadius: 14
+  Reactions:
+    ReacquireSeconds: 0.45
+    SwitchTargetSeconds: 0.55
+    HearingSeconds: 0.45
+    ThreatSeconds: 0.35
+    VariationSeconds: 0.15
+    PeripheralExtraSeconds: 0.3
+    SuppressedExtraSeconds: 0.4
+    RecognitionMemorySeconds: 4
+  Aiming:
+    ObservationDelay: 0.18
+    ObservationInterval: 0.08
+    TrackingSeconds: 0.2
+    PredictionSeconds: 0.3
+    PredictionLimit: 0.9
+    TurnDegreesPerSecond: 120
+    FireAlignmentDegrees: 5
+    RegionSwitchSeconds: 0.3
+    HeadExtraSeconds: 0.35
+    SettleSeconds: 0.9
+    ErrorMetres: 0.07
+    ErrorDegrees: 1.15
+    ErrorChangeSeconds: 0.75
+    MovingError: 0.8
+    SuppressedError: 1.2
+  Shooting:
+    Mode: 0
+    UnaimedBurstChance: 0.65
+    OpeningUnaimedBursts: 1
+    AimPreparationSeconds: 1
+    UnaimedRange: 5
+    MinimumAimSuppression: 0.75
+  AimSeed: 0
+  ShootingSeed: 0
+  ReactionSeed: 0
   ShowDebug: 0
 --- !u!1 &7075494707009761441
 GameObject:
@@ -2395,7 +2478,7 @@ Transform:
   m_GameObject: {fileID: 7122900629368627849}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.25499994, y: 0, z: -0.003}
+  m_LocalPosition: {x: 0.21219045, y: -0.16578138, z: 0.006731838}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2427,7 +2510,7 @@ Transform:
   m_GameObject: {fileID: 7211250553864683095}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.98, z: 0}
+  m_LocalPosition: {x: 0, y: 0.95621735, z: -0.061658453}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2463,7 +2546,7 @@ Transform:
   m_GameObject: {fileID: 7364920798277811494}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.17999995, z: 0}
+  m_LocalPosition: {x: 0, y: 0.17562956, z: 0.045368798}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2495,7 +2578,7 @@ Transform:
   m_GameObject: {fileID: 7375024305254074631}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.18499994, z: -0.008}
+  m_LocalPosition: {x: 0, y: 0.21395707, z: 0.06295177}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2527,7 +2610,7 @@ Transform:
   m_GameObject: {fileID: 7419655251595046358}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.18000007, z: 0}
+  m_LocalPosition: {x: 0, y: 0.20407236, z: -0.031234674}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2742,7 +2825,7 @@ Transform:
   m_GameObject: {fileID: 7773090382234031400}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.08000004, z: 0.124}
+  m_LocalPosition: {x: -0.013040036, y: -0.046313465, z: 0.13471074}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2773,7 +2856,7 @@ Transform:
   m_GameObject: {fileID: 8094039657020893791}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.08000004, z: 0.124}
+  m_LocalPosition: {x: 0.013040036, y: -0.046313465, z: 0.13471074}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2804,7 +2887,7 @@ Transform:
   m_GameObject: {fileID: 8165930342740877912}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1, y: 0, z: 0}
+  m_LocalPosition: {x: 0.16944784, y: -0.030426383, z: -0.0054735094}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2867,7 +2950,7 @@ Transform:
   m_GameObject: {fileID: 8305799841342985246}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.002000004, y: -0.43, z: -0.013}
+  m_LocalPosition: {x: 0, y: -0.44867557, z: -0.01121689}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2899,7 +2982,7 @@ Transform:
   m_GameObject: {fileID: 8392634906905807225}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.09, y: -0.04000002, z: -0.005}
+  m_LocalPosition: {x: -0.11266756, y: 0.0074211955, z: 0.057727173}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2931,7 +3014,7 @@ Transform:
   m_GameObject: {fileID: 8620249778851434126}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.29500002, y: 0, z: 0.003}
+  m_LocalPosition: {x: 0.21378136, y: -0.14969134, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2963,7 +3046,7 @@ Transform:
   m_GameObject: {fileID: 8816325368053749981}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.09, y: -0.04000002, z: -0.005}
+  m_LocalPosition: {x: 0.11266756, y: 0.0074211955, z: 0.057727173}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2995,7 +3078,7 @@ Transform:
   m_GameObject: {fileID: 8926854889581735336}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.019999996, y: -0.40499997, z: 0.022}
+  m_LocalPosition: {x: 0, y: -0.44072288, z: 0.015425302}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

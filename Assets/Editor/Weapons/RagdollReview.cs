@@ -53,7 +53,7 @@ namespace Kocp.Weapons.Editor
                     skin.BakeMesh(baked); view.Render();
                     for(int frame=0;frame<60;frame++)
                     {
-                        if(frame==6)weapons.Combatant.ApplyHit(HitZone.UpperChest,weapons.Combatant.Health+weapons.Combatant.TorsoArmor+1,5,Vector3.back);
+                        if(frame==6)weapons.Combatant.ApplyHit(HitZone.UpperChest,weapons.Combatant.Health+weapons.Combatant.Armor+1,5,Vector3.back);
                         if(frame>=6)for(int step=0;step<5;step++)Physics.Simulate(1f/60);
                         ragdoll.SyncAttachments();
                         skin.BakeMesh(baked); view.Render(); view.Render(); RenderTexture.active=rt;

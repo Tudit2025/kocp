@@ -11,7 +11,7 @@ namespace Kocp.Throwables.Tests
         public void RuntimeHasNoInputGameplayOrSampleDependencies()
         {
             var references = typeof(ThrowableLauncher).Assembly.GetReferencedAssemblies().Select(a => a.Name);
-            Assert.That(references.Any(n => n.StartsWith("Kocp.") || n == "Unity.InputSystem"), Is.False);
+            Assert.That(references.Any(n => (n.StartsWith("Kocp.") && n != "Kocp.Spatial" && n != "Kocp.Projectiles") || n == "Unity.InputSystem"), Is.False);
         }
         [Test]
         public void ImmediateThrowCommitsOnceAndCooldownBlocksNextThrow()

@@ -8,6 +8,10 @@ Shader "KOCP/Vegetation/DynamicGrass"
         _BumpScale("Normal strength", Float) = 0.4
         _Smoothness("Smoothness", Range(0,1)) = 0.15
         _Metallic("Metallic", Range(0,1)) = 0
+        _GroundControl("Surface variation (linear)", 2D) = "black" {}
+        _GroundControlRect("Surface origin XZ / size", Vector) = (0,0,200,200)
+        _RootShade("Root occlusion", Range(0,1)) = 0
+        _DryVariation("Dry grass variation", Range(0,1)) = 0
     }
     SubShader
     {
@@ -17,6 +21,7 @@ Shader "KOCP/Vegetation/DynamicGrass"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+        TEXTURE2D(_GroundControl); SAMPLER(sampler_GroundControl);
 
         // Keep in sync with GrassInteractionModel.Capacity.
         #define GRASS_INTERACTOR_CAPACITY 64
@@ -25,7 +30,10 @@ Shader "KOCP/Vegetation/DynamicGrass"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             half _BumpScale, _Smoothness, _Metallic;
+            float4 _GroundControlRect;
+            half _RootShade, _DryVariation;
             float4 _GrassWind;
+            float4 _GrassMap; // optional period XZ and canonical origin XZ; zero keeps ordinary worlds
             float _GrassClock, _GrassGust;
             int _GrassActorCount;
             float4 _GrassActors[GRASS_INTERACTOR_CAPACITY];
@@ -51,6 +59,7 @@ Shader "KOCP/Vegetation/DynamicGrass"
             half3 normalWS : TEXCOORD2;
             half4 tangentWS : TEXCOORD3;
             half fog : TEXCOORD4;
+            half4 vegetation : TEXCOORD5; // leaf height and shared surface mask, sampled once per vertex
             UNITY_VERTEX_OUTPUT_STEREO
         };
         float3 RotateGrass(float3 value, float3 axis, float angle)
@@ -65,7 +74,9 @@ Shader "KOCP/Vegetation/DynamicGrass"
             tangentWS = TransformObjectToWorldDir(input.tangentOS.xyz);
             float t = saturate(input.blade.x);
             float3 rootWS = TransformObjectToWorld(input.root.xyz);
-            float spatial = dot(rootWS.xz, float2(.73, .46));
+            float2 sampleRoot = rootWS.xz;
+            if (all(_GrassMap.xy > 0)) sampleRoot -= floor((sampleRoot - _GrassMap.zw) / _GrassMap.xy) * _GrassMap.xy;
+            float spatial = dot(sampleRoot, float2(.73, .46));
             float slow = sin(_GrassClock * _GrassWind.w + spatial);
             float detail = sin(_GrassClock * _GrassWind.w * 1.73 + input.blade.z + spatial);
             float gust = 1 + _GrassGust * sin(_GrassClock * .57 - spatial * .62);
@@ -77,6 +88,7 @@ Shader "KOCP/Vegetation/DynamicGrass"
             {
                 float4 actor = _GrassActors[i], motion = _GrassActorMotion[i];
                 float2 away = rootWS.xz - actor.xz;
+                if (all(_GrassMap.xy > 0)) away -= floor(away / _GrassMap.xy + .5) * _GrassMap.xy;
                 float distance = length(away);
                 float radial = saturate(1 - distance / max(actor.w, .001));
                 radial = radial * radial * (3 - 2 * radial);
@@ -114,6 +126,11 @@ Shader "KOCP/Vegetation/DynamicGrass"
             output.tangentWS = half4(tangent, input.tangentOS.w * GetOddNegativeScale());
             output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
             output.fog = ComputeFogFactor(output.positionCS.z);
+            float2 root = TransformObjectToWorld(input.root.xyz).xz;
+            if (all(_GrassMap.xy > 0)) root -= floor((root - _GrassMap.zw) / _GrassMap.xy) * _GrassMap.xy;
+            float2 controlUV = (root - _GroundControlRect.xy) / max(_GroundControlRect.zw, .01);
+            output.vegetation = half4(saturate(input.blade.x), SAMPLE_TEXTURE2D_LOD(_GroundControl, sampler_GroundControl, controlUV, 0).rgb);
+            output.vegetation.y = input.root.w; // authored species dry/green variation; zero preserves existing meshes
             return output;
         }
         half3 GrassNormal(Varyings input)
@@ -129,6 +146,8 @@ Shader "KOCP/Vegetation/DynamicGrass"
             UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
             SurfaceData surface = (SurfaceData)0;
             surface.albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+            surface.albedo *= lerp(half3(1,1,1), half3(1.18,1.0,.72), saturate(input.vegetation.z * _DryVariation + input.vegetation.y));
+            surface.albedo *= 1 - _RootShade * (1 - smoothstep(0,.65,input.vegetation.x));
             surface.alpha = 1; surface.metallic = _Metallic; surface.smoothness = _Smoothness; surface.occlusion = 1;
             surface.normalTS = half3(0,0,1);
             InputData data = (InputData)0;

@@ -41,7 +41,10 @@ namespace Kocp.ProceduralAnimation
                 float sign = Mathf.Sign(origin.x);
                 Vector3 point = origin + new Vector3(sign * Mathf.Lerp(.20f, .12f, input.Aim),
                     isLeft ? -.25f : -.22f, Mathf.Lerp(-.08f, .015f, input.Aim)) * m.Size;
-                return PoseComposer.ArmPoint(isLeft ? HandSide.Left : HandSide.Right, point, m, pose);
+                HandSide side=isLeft?HandSide.Left:HandSide.Right;
+                Vector3 runHint=PoseComposer.ArmOrigin(side,m,pose)+RunCycle.ElbowDirection(gait.Phase,origin.x>0)*
+                    (isLeft?m.LeftUpperArmLength:m.RightUpperArmLength);
+                return Vector3.Lerp(PoseComposer.ArmPoint(side, point, m, pose),runHint,pose.RunArmSwing);
             }
             Vector3 l = Vector3.Lerp(frame.InversePoint(left.Hint), HeldHint(true), weaponWeight);
             Vector3 r = Vector3.Lerp(frame.InversePoint(right.Hint), HeldHint(false), weaponWeight);

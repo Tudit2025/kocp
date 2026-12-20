@@ -1,0 +1,10 @@
+Open implementation work
+========================
+
+- Fix cold-import dependency ordering in the external com.msfr.core package (../msfr/unity/com.msfr.core/Editor/MapImporter.cs). A fresh KOCP import can fail for kocp_showcase.msfr1, kocp_gallery.msfr1 and kocp_emercom_gallery.msfr1 before their existing prefab dependencies are imported. The importer currently declares source dependencies while loading imported prefab objects. Acceptance: all three maps import successfully with an empty Library, without a project-side retry or fallback patch. Package source is outside this repository.
+- Resolve Body05 weapon-pose regression constraints in TacticalWeaponRegressionTests: bcar crouched stock contact reaches about 0.054 m (limit 0.04 m); rambo reload stock lateral offsets reach about 0.075/0.078 m (minimum 0.08 m); hka running elbow excursion at 30 fps reaches about 0.04964 m (minimum 0.05 m). Investigate the authored holds and shared reach solver; retain the acceptance thresholds and validate actual poses rather than masking the failures with another corrective pass.
+- Add spatial block filtering for grass interactors; see TODO(GRASS_BLOCK_INTERACTION).
+- Resolve final supply-crate tier colors before adding material variants. Consumable colors and shared-material bands are documented in consumables.md.
+- Review kill-confirmation presentation against the current gameplay requirements; the former note did not define acceptance criteria.
+
+Vision distance/masking, character occlusion, camera recoil, dynamic crosshair and basic muzzle/surface-impact particles already have implementations. Maintain their owning modules and regression tests instead of treating the old checklist as an unimplemented specification.

@@ -97,7 +97,6 @@ namespace Kocp.WeaponGameplay.Tests
         public void ResolverUsesHeightAndKeepsHitTraceOnMuzzleRay()
         {
             var weapon = ScriptableObject.CreateInstance<WeaponDefinition>(); cleanup.Add(weapon);
-            weapon.baseAccuracy = 10;
             var elevated = Box(new Vector3(.1f, 5, 5), Vector3.one).AddComponent<DamageableTarget>();
             var lower = Box(new Vector3(0, 0, 5), Vector3.one).AddComponent<DamageableTarget>();
             foreach (var target in new[] { elevated, lower })
@@ -109,7 +108,7 @@ namespace Kocp.WeaponGameplay.Tests
             var shot = GunplayResolver.Resolve(weapon, Vector3.zero, cursor, 0, 1, new[] { lower, elevated }, null, 42, random: () => 0);
             Assert.That(shot.Pellets[0].Target, Is.SameAs(elevated));
             Assert.That(shot.Pellets[0].Candidates.Count, Is.EqualTo(1));
-            Assert.That(Vector3.Cross(shot.Pellets[0].End.normalized, cursor.normalized).magnitude, Is.LessThan(.00001f));
+            Assert.That(Vector3.Cross(shot.Pellets[0].End.normalized, shot.Pellets[0].Sample.normalized).magnitude, Is.LessThan(.00001f));
         }
     }
 }

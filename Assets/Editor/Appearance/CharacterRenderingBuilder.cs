@@ -14,8 +14,9 @@ namespace Kocp.Appearance.Editor
         public static void Configure()
         {
             var config=JsonUtility.FromJson<PixelMaterialLibraryBuilder.LibraryConfig>(File.ReadAllText("Tools/PixelMaterials/materials.json"));
-            var shader=Shader.Find("KOCP/Character Flat Skin");
-            if(!shader||ShaderUtil.ShaderHasError(shader))throw new InvalidOperationException("Flat skin shader must compile.");
+            CharacterSurfaceBuilder.Build();
+            var shader=Shader.Find("KOCP/Character Pixel Surface");
+            if(!shader||ShaderUtil.ShaderHasError(shader))throw new InvalidOperationException("Pixel skin shader must compile.");
             foreach(var def in config.materials.Where(d=>d.family=="Skin"))
             {
                 var material=AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/PixelMaterials/Materials/Character/M_"+def.id+".mat");
@@ -38,11 +39,12 @@ namespace Kocp.Appearance.Editor
             AssetDatabase.SaveAssets();
             string reportPath="Assets/Art/PixelMaterials/BuildReport.json";
             var report=JsonUtility.FromJson<PixelMaterialLibraryBuilder.BuildReport>(File.ReadAllText(reportPath));
-            report.shader="URP Lit for clothing/world; KOCP/Character Flat Skin for skin; KOCP/Pixel Emissive for luminous surfaces; KOCP/Character Outline is one shared screen effect.";
+            report.shader="KOCP/Character Pixel Surface for characters; URP Lit for world; KOCP/Pixel Emissive for luminous surfaces; KOCP/Character Outline is one shared screen effect.";
             File.WriteAllText(reportPath,JsonUtility.ToJson(report,true)+"\n");AssetDatabase.ImportAsset(reportPath);
         }
         public static void ApplySkin(Material material,string hex)
         {
+            if (material.shader.name == "KOCP/Character Pixel Surface") return;
             material.shader=Shader.Find("KOCP/Character Flat Skin");material.shaderKeywords=Array.Empty<string>();
             if(!ColorUtility.TryParseHtmlString("#"+hex,out var color))throw new InvalidOperationException("Invalid skin palette.");
             material.SetColor("_BaseColor",color);material.renderQueue=2000;material.enableInstancing=true;

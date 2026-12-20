@@ -21,17 +21,18 @@ MonoBehaviour:
   initialReserve: 90
   pellets: 1
   secondsPerShot: 0.12
-  damage: 25
+  damage: 19
   range: 80
-  spreadDegrees: 0.4
   manualCycle: 0
   cycleSeconds: 0.55
-  gunplayVersion: 3
+  gunplayVersion: 6
   penetration: 2
-  baseAccuracy: 0.8
-  unaimedAccuracyMultiplier: 0.6
-  bloomPerShot: 0.0675
-  bloomRecovery: 0.44
+  aimedHalfAngleDegrees: 0.88
+  unaimedHalfAngleDegrees: 3.52
+  maxHalfAngleDegrees: 6.16
+  bloomPerShotDegrees: 0.7425
+  spreadRecoveryRate: 5.5
+  rotationAccuracyMaxLoss: 0.21666667
   recoilPerShot: 0.12
   recoilRecovery: 0.65
   maximumRecoil: 1.2

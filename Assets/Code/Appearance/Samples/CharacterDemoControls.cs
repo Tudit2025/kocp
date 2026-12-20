@@ -42,9 +42,10 @@ namespace Kocp.Appearance.Samples
             if(button==null){font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","Arial"},16);button=new GUIStyle(GUI.skin.button){font=font,fontSize=16};}
             float scale=Mathf.Max(.1f,Mathf.Min(Screen.width/1440f,Screen.height/900f));var old=GUI.matrix;GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
             float x=WardrobeOpen?Screen.width/scale-390:38,y=WardrobeOpen?20:94;
+            bool guiEnabled=GUI.enabled;GUI.enabled=guiEnabled&&!Demo.Player.PointerCaptured;
             if(GUI.Button(new Rect(x,y,170,30),WardrobeOpen?"返回试玩（F2）":"换装 / 动作（F2）",button)){if(WardrobeOpen)CloseWardrobe();else OpenWardrobe();}
             if(GUI.Button(new Rect(x+180,y,170,30),OutlinesEnabled?"淡红描边：开（F3）":"淡红描边：关（F3）",button))SetOutlines(!OutlinesEnabled);
-            GUI.matrix=old;
+            GUI.matrix=old;GUI.enabled=guiEnabled;
         }
         void OnDestroy(){if(Wardrobe)Wardrobe.ExitRequested-=CloseWardrobe;if(font)Destroy(font);}
     }

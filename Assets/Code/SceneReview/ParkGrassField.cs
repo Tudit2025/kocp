@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Kocp.Vegetation;
@@ -18,12 +19,19 @@ namespace Kocp.SceneReview
             [NonSerialized] public Bounds WorldBounds;
         }
         public DynamicGrassController Controller;
+        public Kocp.WorldMap.MapWorld World;
+        public float ImageRadius = 45;
+        public Texture2D SurfaceControl;
+        public Vector4 SurfaceBounds = new Vector4(0, 0, 200, 200);
         public Patch[] Patches = Array.Empty<Patch>();
         public bool AnimateInEditor = true;
         public int TuftCount { get { int n=0; foreach(var p in Patches) n+=p.Positions.Length; return n; } }
         public int TriangleCount { get { int n=0; foreach(var p in Patches) n+=(int)p.Mesh.GetIndexCount(0)/3*p.Positions.Length; return n; } }
         public int LastDrawCalls { get; private set; }
         readonly Plane[] planes = new Plane[6];
+        readonly List<Vector2Int> images = new List<Vector2Int>();
+        readonly Matrix4x4[] imageMatrices = new Matrix4x4[1023];
+        public int LastImageDrawCalls { get; private set; }
         Matrix4x4 cachedTransform;
         bool dirty = true;
         double lastEditorTime;
@@ -47,17 +55,42 @@ namespace Kocp.SceneReview
             }
             if (!Controller.RuntimeMaterial) Controller.Tick(0);
             if (!Controller.RuntimeMaterial) return;
+            ApplySurfaceAppearance();
+            var topology = World && World.isActiveAndEnabled ? World.Topology : null;
+            Controller.RuntimeMaterial.SetVector("_GrassMap", topology == null ? Vector4.zero :
+                new Vector4(topology.Width, topology.Depth, topology.Origin.x, topology.Origin.z));
             if (dirty || cachedTransform!=transform.localToWorldMatrix) RebuildMatrices();
             GeometryUtility.CalculateFrustumPlanes(camera, planes);
-            LastDrawCalls=0;
+            LastDrawCalls=0; LastImageDrawCalls=0;
             foreach(var patch in Patches)
             {
-                if (!GeometryUtility.TestPlanesAABB(planes,patch.WorldBounds)) continue;
-                var parameters=new RenderParams(Controller.RuntimeMaterial) { camera=camera, layer=gameObject.layer,
-                    worldBounds=patch.WorldBounds, shadowCastingMode=ShadowCastingMode.Off, receiveShadows=true };
-                Graphics.RenderMeshInstanced(parameters,patch.Mesh,0,patch.Matrices);
-                LastDrawCalls++;
+                DrawPatch(patch, Vector3.zero, camera);
+                if (topology == null) continue;
+                topology.ImagesOverlapping(patch.WorldBounds, new Bounds(camera.transform.position, Vector3.one * ImageRadius * 2), images);
+                foreach (var image in images) DrawPatch(patch, topology.ImageOffset(image), camera);
             }
+        }
+        void DrawPatch(Patch patch, Vector3 offset, Camera camera)
+        {
+            var bounds = patch.WorldBounds; bounds.center += offset;
+            if (!GeometryUtility.TestPlanesAABB(planes, bounds)) return;
+            var parameters = new RenderParams(Controller.RuntimeMaterial) { camera = camera, layer = gameObject.layer,
+                worldBounds = bounds, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true };
+            if (offset == Vector3.zero) Graphics.RenderMeshInstanced(parameters, patch.Mesh, 0, patch.Matrices);
+            else
+            {
+                var translation = Matrix4x4.Translate(offset);
+                for (int i = 0; i < patch.Matrices.Length; i++) imageMatrices[i] = translation * patch.Matrices[i];
+                Graphics.RenderMeshInstanced(parameters, patch.Mesh, 0, imageMatrices, patch.Matrices.Length);
+                LastImageDrawCalls++;
+            }
+            LastDrawCalls++;
+        }
+        public void ApplySurfaceAppearance()
+        {
+            if (!Controller || !Controller.RuntimeMaterial) return;
+            Controller.RuntimeMaterial.SetTexture("_GroundControl", SurfaceControl ? SurfaceControl : Texture2D.blackTexture);
+            Controller.RuntimeMaterial.SetVector("_GroundControlRect", SurfaceBounds);
         }
         void RebuildMatrices()
         {

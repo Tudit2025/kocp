@@ -11,14 +11,14 @@ namespace Kocp.Appearance.Samples
         public ProceduralAnimator Animation;
         public Camera Camera;
         public int PoseIndex { get; private set; }
-        const string SaveKey = "KOCP.Appearance.Prototype03.v2";
+        string SaveKey => "KOCP.Appearance." + (Appearance.Catalog.bodyProfile ? Appearance.Catalog.bodyProfile.bodyId : "Prototype03") + ".v2";
         AppearanceSelection choice;
         Font font;
         GUIStyle title, label, button;
         Vector2 scroll;
         float azimuth = 25;
         bool topDown;
-        string message = "选择服装和配色，搭配会立即显示。";
+        string message = "款式、面料、配色可独立选择，搭配会立即显示。";
 
         void Start()
         {
@@ -71,7 +71,7 @@ namespace Kocp.Appearance.Samples
             GUI.Box(new Rect(12, 12, width, Screen.height - 24), GUIContent.none);
             GUILayout.BeginArea(new Rect(24, 20, width - 24, Screen.height - 40));
             scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("人物衣柜 · 03", title);
+            GUILayout.Label("人物衣柜 · " + (Appearance.Catalog.bodyProfile ? Appearance.Catalog.bodyProfile.bodyId : "03"), title);
             GUILayout.Label("服装搭配与动作预览", label); GUILayout.Space(8);
             Row("上衣", AppearanceCategory.UpperFitted, choice.upper);
             Row("下装", AppearanceCategory.LowerBody, choice.lower);
@@ -94,6 +94,7 @@ namespace Kocp.Appearance.Samples
                 if (index >= 0 && GUILayout.Button("配色", button, GUILayout.Width(54)))
                 { choice.additions[index].color = (choice.additions[index].color + 1) % item.materials.Length; Commit(); }
                 GUILayout.EndHorizontal();
+                if (index >= 0) SurfaceRow(item, choice.additions[index]);
             }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("肤色", button)) { choice.skin = (choice.skin + 1) % Appearance.Catalog.skinMaterials.Length; Commit(); }
@@ -107,7 +108,7 @@ namespace Kocp.Appearance.Samples
             if (GUILayout.Button("保存搭配", button)) { PlayerPrefs.SetString(SaveKey, Appearance.SaveJson()); PlayerPrefs.Save(); message = "搭配已保存。"; }
             if (GUILayout.Button("读取搭配", button))
             {
-                if (PlayerPrefs.HasKey(SaveKey) && Appearance.TryLoadJson(PlayerPrefs.GetString(SaveKey), out _)) { choice = Appearance.Selection; message = "搭配已恢复。"; }
+                if (TryLoadSavedOutfit()) { choice = Appearance.Selection; message = "搭配已恢复。"; }
                 else message = "没有可用的搭配存档。";
             }
             GUILayout.EndHorizontal(); GUILayout.Space(8);
@@ -133,11 +134,35 @@ namespace Kocp.Appearance.Samples
             {
                 var options = Appearance.Catalog.items.Where(i => i.category == category).ToArray();
                 pick.id = options[(Array.FindIndex(options, i => i.id == pick.id) + 1) % options.Length].id;
-                pick.color = pick.footwearColor = 0; Commit();
+                pick.color = pick.footwearColor = 0; pick.surface = null; Commit();
             }
             if (GUILayout.Button("配色 →", button)) { pick.color = (pick.color + 1) % Appearance.Catalog.Find(pick.id).materials.Length; Commit(); }
             GUILayout.EndHorizontal();
+            SurfaceRow(Appearance.Catalog.Find(pick.id), pick);
         }
+        void SurfaceRow(AppearanceItem item, ItemSelection pick)
+        {
+            if (item.surfaces == null || item.surfaces.Length == 0) return;
+            string current = pick.surface;
+            if (string.IsNullOrEmpty(current) && Appearance.Catalog.surfaceLibrary)
+                current = Appearance.Catalog.surfaceLibrary.variants.First(v => v.material == item.materials[pick.color]).surfaceId;
+            int index = Array.FindIndex(item.surfaces, s => s.id == current);
+            string name = index >= 0 ? item.surfaces[index].displayName : "默认";
+            if (GUILayout.Button("面料 / " + name + " →", button))
+            { pick.surface = item.surfaces[(index + 1) % item.surfaces.Length].id; Commit(); }
+        }
+        public bool TryLoadSavedOutfit()
+        {
+            if (PlayerPrefs.HasKey(SaveKey)) return Appearance.TryLoadJson(PlayerPrefs.GetString(SaveKey), out _);
+            var profile = Appearance.Catalog.bodyProfile;
+            if (profile && profile.migrateFromBodyIds != null) foreach (string body in profile.migrateFromBodyIds)
+            {
+                string key = "KOCP.Appearance." + body + ".v2";
+                if (PlayerPrefs.HasKey(key) && Appearance.TryLoadJson(PlayerPrefs.GetString(key), out _)) return true;
+            }
+            return false;
+        }
+
         void Commit()
         {
             try { Appearance.Apply(choice); message = "搭配已更新。"; }

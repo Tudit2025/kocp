@@ -230,6 +230,31 @@ namespace Kocp.MapProps.Editor
             Beam(origin+new Vector3(0,rise,-depth/2),origin+new Vector3(0,rise,depth/2),trim,material,false);
             foreach(float z in new[]{-depth/2,depth/2})foreach(float x in new[]{-width/2,width/2})Beam(origin+new Vector3(x,0,z),origin+new Vector3(0,rise,z),trim,material,false);
             foreach(float x in new[]{-width/2,width/2})Box(origin+new Vector3(x,-trim*.35f,0),new Vector3(trim,trim,depth+.06f),material,false);
+            if (material == "Masonry_Roof")
+            {
+                // Real overlapping slate courses read in silhouette and cast short contact shadows.
+                float slope = Mathf.Atan2(rise, width * .5f), length = Mathf.Sqrt(width * width * .25f + rise * rise);
+                int courses = Mathf.Max(2, Mathf.CeilToInt(length / .34f));
+                float pitch = length / courses;
+                int columns = Mathf.Max(2, Mathf.CeilToInt(depth / .28f));
+                float tileWidth = depth / columns;
+                for (int side = -1; side <= 1; side += 2)
+                for (int row = 0; row < courses; row++)
+                for (int col = 0; col <= columns; col++)
+                {
+                    float stagger = row % 2 == 0 ? .5f : 0;
+                    float start = Mathf.Max(-depth * .5f, -depth * .5f + (col - stagger) * tileWidth);
+                    float end = Mathf.Min(depth * .5f, -depth * .5f + (col + 1 - stagger) * tileWidth);
+                    if (end - start < .02f) continue;
+                    float distance = (row + .5f) * pitch;
+                    Vector3 center = origin + new Vector3(side * distance * Mathf.Cos(slope), rise - distance * Mathf.Sin(slope) + .032f, (start + end) * .5f);
+                    SharpBox(center, new Vector3(pitch + .025f, .018f, end - start - .008f), material, false,
+                        new Vector3(0, 0, -side * (slope * Mathf.Rad2Deg + 2.8f)));
+                }
+                for (int col = 0; col < columns; col++)
+                    Box(origin + new Vector3(0, rise + .047f, -depth * .5f + (col + .5f) * tileWidth),
+                        new Vector3(.17f, .055f, tileWidth - .008f), material, false);
+            }
         }
         static readonly Dictionary<char,string> Glyphs = new Dictionary<char,string>
         {
@@ -250,6 +275,32 @@ namespace Kocp.MapProps.Editor
             mesh.SetVertices(bucket.vertices); mesh.SetTriangles(bucket.indices,0); mesh.RecalculateBounds();
             var normals=new Vector3[bucket.vertices.Count];
             for(int k=0;k<bucket.indices.Count;k+=3){int a=bucket.indices[k],b=bucket.indices[k+1],c=bucket.indices[k+2];Vector3 n=Vector3.Cross(bucket.vertices[b]-bucket.vertices[a],bucket.vertices[c]-bucket.vertices[a]);n/=n.magnitude;normals[a]=normals[b]=normals[c]=n;}
+            if (metric && (bucket.material.Contains("Metal") || bucket.material.StartsWith("Polymer") || bucket.material.StartsWith("Bark")))
+            {
+                // Area-weighted corner normals preserve broad panels and continuous rounded highlights.
+                var adjacent = new Dictionary<Vector3, List<int>>();
+                var area = new Vector3[bucket.vertices.Count];
+                for (int k = 0; k < bucket.indices.Count; k += 3)
+                {
+                    int a = bucket.indices[k], b = bucket.indices[k+1], c = bucket.indices[k+2];
+                    Vector3 cross = Vector3.Cross(bucket.vertices[b]-bucket.vertices[a], bucket.vertices[c]-bucket.vertices[a]);
+                    area[a] = area[b] = area[c] = cross;
+                }
+                for (int i = 0; i < bucket.vertices.Count; i++)
+                {
+                    if (!adjacent.TryGetValue(bucket.vertices[i], out var connected))
+                        adjacent.Add(bucket.vertices[i], connected = new List<int>());
+                    connected.Add(i);
+                }
+                var smooth = new Vector3[normals.Length];
+                for (int i = 0; i < smooth.Length; i++)
+                {
+                    Vector3 sum = Vector3.zero;
+                    foreach (int j in adjacent[bucket.vertices[i]]) if (Vector3.Dot(normals[i], normals[j]) > .4f) sum += area[j];
+                    smooth[i] = sum.magnitude > 1e-12f ? sum / sum.magnitude : normals[i];
+                }
+                normals = smooth;
+            }
             mesh.normals=normals;
             if (!metric) return mesh;
             Mesh mapped = PixelMaterialMetricUV.Create(mesh,Matrix4x4.identity,true);

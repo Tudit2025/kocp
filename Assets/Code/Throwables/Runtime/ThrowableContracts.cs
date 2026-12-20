@@ -2,6 +2,12 @@ using UnityEngine;
 
 namespace Kocp.Throwables
 {
+    // Optional backpack authority. A failed spawn must leave its stock unchanged.
+    public interface IThrowableStock
+    {
+        int Remaining { get; }
+        bool TrySpend(System.Func<bool> spawn);
+    }
     public readonly struct ThrowLaunch
     {
         public readonly GameObject Owner;

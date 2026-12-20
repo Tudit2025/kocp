@@ -550,6 +550,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 9168697219807430543}
   - component: {fileID: 3472847096049208908}
   - component: {fileID: 1144073654737930378}
   - component: {fileID: 8186951108477427648}
@@ -882,11 +883,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 1
-  MaximumHealth: 1000
-  HeadArmorGrade: 2
-  TorsoArmorGrade: 2
-  MaximumHeadArmor: 120
-  MaximumTorsoArmor: 250
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 90
+    ArmorGrade: 3
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -894,25 +918,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 0.12, z: 0}
     SphereRadius: 0.135
     InnerRadius: 0.025
-    OuterRadius: 0.11
+    OuterRadius: 0.245
     DamageMultiplier: 2
   - Anchor: {fileID: 1403428623902418809}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 8525790595268380628}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 1580987101450489196}
     LocalCenter: {x: 0, y: -0.17, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!114 &3229184641387903419
 MonoBehaviour:
@@ -1715,8 +1739,10 @@ SkinnedMeshRenderer:
   - {fileID: 2100000, guid: 8e462a844e81a1948823bcd83f2c06cc, type: 2}
   - {fileID: 2100000, guid: ab17561e5f5f459408ae3482d51b3551, type: 2}
   - {fileID: 2100000, guid: 4057cd11ce5318e4190ee3135be5e2c8, type: 2}
+  - {fileID: 2100000, guid: f81d889ce411c9b449ad9be828a24dbd, type: 2}
   - {fileID: 2100000, guid: 0f3e0443bdc3ce848a544524006c5fc7, type: 2}
   - {fileID: 2100000, guid: 66a41347e75799547a07f7ef4ec5d648, type: 2}
+  - {fileID: 2100000, guid: b85696c8b0444f242a17f0ed5bdb560b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1773,3 +1799,17 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0.95, z: 0}
     m_Extent: {x: 1.3, y: 1.3, z: 1.1}
   m_DirtyAABB: 0
+--- !u!114 &9168697219807430543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5604910924455595268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38e6052d39f4a8daa4651237ad84c63, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Kocp.Combat.CharacterMotion::Kocp.Combat.CharacterMotion.HealthMovementAdapter
+  Target: {fileID: 5323279558523071097}
+  Motor: {fileID: 7422627340963944732}

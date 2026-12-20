@@ -24,34 +24,40 @@ namespace Kocp.ProceduralAnimation
             float x = (shift + secondary.IdleShift + reachDirection.x * d.InteractionShift * reach) * m.Size * detail;
             float z = (-.06f * input.Crouch + reachDirection.z * d.InteractionShift * reach) * m.Size;
             float swingHeight = Mathf.Max(Mathf.Sin(gait.LeftSwing * Mathf.PI), Mathf.Sin(gait.RightSwing * Mathf.PI));
-            float bob = (swingHeight - .5f) * settings.WalkBob * (1 - run) * movement + gait.VerticalOffset;
-            float desiredY = (-settings.StandingDrop - input.Crouch * settings.CrouchDrop + bob - gait.LandingImpact * .012f * detail) * m.LegLength;
+            float bob = (swingHeight - .5f) * settings.WalkBob * (1 - run) * movement;
+            float drop = Mathf.Lerp(settings.StandingDrop, settings.RunDrop, run);
+            float desiredY = (-drop - input.Crouch * settings.CrouchDrop + bob - gait.LandingImpact * .012f * detail * (1 - run)) * m.LegLength;
             float hipYaw = -leftSign * gait.Stride * d.PelvisTwist * movement * stability * detail;
-            pose.HipsRotation = Quaternion.Euler(0, hipYaw, -support * 1.4f * movement * (1 - input.Crouch) * stability * detail);
+            float pelvisPitch = (settings.RunPelvisLean + RunCycle.PelvisPitch(gait.Phase)) * run;
+            pose.HipsRotation = Quaternion.Euler(pelvisPitch, hipYaw, -support * 1.4f * movement * (1 - input.Crouch) * stability * detail);
             Vector3 leftHip = m.Hips + pose.HipsRotation * (m.LeftHip - m.Hips);
             Vector3 rightHip = m.Hips + pose.HipsRotation * (m.RightHip - m.Hips);
             // Ground support may lower the pelvis on uneven terrain. An airborne recovery
             // foot must not pull the whole body down to compensate for a stale target.
-            if (gait.Left.Planted) desiredY = LimitHeight(frame, gait.Left, leftHip, m.LeftLegLength, x, z, desiredY);
-            if (gait.Right.Planted) desiredY = LimitHeight(frame, gait.Right, rightHip, m.RightLegLength, x, z, desiredY);
+            float runBob = gait.VerticalOffset * m.LegLength;
+            if (gait.Left.Planted) desiredY = LimitHeight(frame, gait.Left, leftHip, m.LeftLegLength, x, z, desiredY + runBob) - runBob;
+            if (gait.Right.Planted) desiredY = LimitHeight(frame, gait.Right, rightHip, m.RightLegLength, x, z, desiredY + runBob) - runBob;
             pelvisY = desiredY < pelvisY ? desiredY : AnimationMath.Damp(pelvisY, desiredY, settings.BodyResponse, dt);
-            pose.HipsOffset = new Vector3(x, pelvisY, z);
+            // Filter stance/terrain changes, not the already continuous stride signal. Filtering
+            // the latter twice erased the reference's rise and delayed it past foot contact.
+            pose.HipsOffset = new Vector3(x, pelvisY + runBob, z);
             forwardLean.Tick(Mathf.Clamp(motion.LocalAcceleration.z / m.Size * d.AccelerationLean, -d.MaximumLean, d.MaximumLean),
                 d.BodyInertiaFrequency, dt);
-            float lean = settings.StandingLean * (1 - input.Crouch * .6f) + settings.CrouchLean * input.Crouch + settings.RunLean * run + forwardLean.Value * detail +
+            float stanceLean = settings.StandingLean * (1 - input.Crouch * .6f) + settings.CrouchLean * input.Crouch;
+            float lean = Mathf.Lerp(stanceLean, settings.RunLean + RunCycle.ChestPitch(gait.Phase), run) - pelvisPitch + forwardLean.Value * detail +
                 reach * d.InteractionLean * Mathf.Clamp01(reachDirection.z);
             float twist = leftSign * gait.Stride * d.ChestCounterTwist * movement * stability * detail;
             float recoilPitch = recoil.BodyAngle;
             pose.SpineRotation = Quaternion.Euler(lean + look.TorsoPitch * .35f - recoilPitch * .35f,
                 look.TorsoYaw * .4f - hipYaw * .4f, 0);
-            // StandingLean describes the final base torso lean; do not cancel part of it at the chest.
+            // StandingLean and RunLean describe absolute torso lean; do not cancel it at the chest.
             pose.ChestRotation = Quaternion.Euler(look.TorsoPitch * .65f + secondary.Breath - recoilPitch * .65f,
                 look.TorsoYaw * .6f + twist - hipYaw * .6f, 0);
             pose.Crouch = input.Crouch; pose.GaitPhase = gait.Phase; pose.Speed = gait.Speed;
             pose.LeftSupport = gait.LeftSupport; pose.RightSupport = gait.RightSupport; pose.Breath = secondary.Breath;
             pose.GaitFlight = gait.FlightWeight;
-            pose.LeftToesRotation = Quaternion.Euler(-Mathf.Sin(gait.LeftSwing * Mathf.PI) * d.ToeFlex * detail, 0, 0);
-            pose.RightToesRotation = Quaternion.Euler(-Mathf.Sin(gait.RightSwing * Mathf.PI) * d.ToeFlex * detail, 0, 0);
+            pose.LeftToesRotation = Quaternion.Euler(-gait.LeftToePitch - Mathf.Sin(gait.LeftSwing * Mathf.PI) * d.ToeFlex * detail, 0, 0);
+            pose.RightToesRotation = Quaternion.Euler(-gait.RightToePitch - Mathf.Sin(gait.RightSwing * Mathf.PI) * d.ToeFlex * detail, 0, 0);
         }
         // Resolve lateral balance once, after gait/kneeling have chosen the displayed feet and hips,
         // and before head stabilization, shoulder contact and hand IK targets are computed.

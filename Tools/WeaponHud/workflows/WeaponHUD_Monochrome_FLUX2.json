@@ -1,0 +1,1068 @@
+{
+  "id": "b1815889-c244-4c40-bfda-332a7f87fe33",
+  "revision": 0,
+  "last_node_id": 21,
+  "last_link_id": 26,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "ParkHUDLoadFolder",
+      "title": "01 · 读取规格化图片 / limit 改为 12 可整批处理",
+      "pos": [
+        0,
+        300
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "images_one_at_a_time",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "asset_name",
+          "type": "STRING",
+          "links": [
+            21,
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ParkHUDLoadFolder"
+      },
+      "widgets_values": [
+        "D:\\PLAY\\unityWorkplace\\kocp\\Tools\\WeaponHud\\references",
+        "*.png",
+        0,
+        12
+      ]
+    },
+    {
+      "id": 2,
+      "type": "ImageScale",
+      "title": "参考图 768×384",
+      "pos": [
+        0,
+        580
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        768,
+        384,
+        "disabled"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "title": "02 · 本机 FLUX.2 Klein 4B",
+      "pos": [
+        460,
+        0
+      ],
+      "size": [
+        420,
+        110
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "flux-2-klein-4b.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "title": "Qwen3 4B 文本编码 / CPU 节省显存",
+      "pos": [
+        460,
+        160
+      ],
+      "size": [
+        420,
+        130
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "flux2",
+        "cpu"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "title": "本机 FLUX.2 VAE / 保留现有文件名",
+      "pos": [
+        0,
+        830
+      ],
+      "size": [
+        400,
+        100
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            5,
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "diffusion_pytorch_model.safetensors"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "title": "Monochrome weapon silhouette / preserve identity",
+      "pos": [
+        460,
+        350
+      ],
+      "size": [
+        490,
+        430
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Create a monochrome white weapon HUD pictogram from the single reference weapon. Preserve its identity and exact side-view proportions: barrel length, stock, sights, grip, magazine, trigger guard, orientation and all distinctive large openings. One whole weapon, centered horizontally, facing the same direction as the reference, generous empty margins, landscape 2:1 canvas.\nUse one opaque pure white #FFFFFF silhouette. Remove photographic lighting, shading, texture, gradients, color panels and tiny mechanical detail. Preserve the stock and trigger openings as transparent negative space represented by the background color. Keep only a few essential negative-space separations for small-size readability. No labels, letters, numbers, badges, shadow, glow or outer stroke.\nThe entire background and every enclosed opening must be uniform pure magenta #FF00FF. No magenta on solid weapon parts. No scenery, no checkerboard, no extra objects. This is a game interface icon, clean and recognizable at 100 pixels wide."
+      ]
+    },
+    {
+      "id": 7,
+      "type": "ConditioningZeroOut",
+      "title": "蒸馏模型 CFG=1",
+      "pos": [
+        1000,
+        640
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "VAEEncode",
+      "title": "原图结构参考",
+      "pos": [
+        460,
+        850
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8,
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "ReferenceLatent",
+      "title": "正向条件 + 武器参考",
+      "pos": [
+        1000,
+        350
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "ReferenceLatent",
+      "title": "零条件 + 同一武器参考",
+      "pos": [
+        1000,
+        850
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 7
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 11,
+      "type": "CFGGuider",
+      "title": "04 · 参考图引导",
+      "pos": [
+        1410,
+        350
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 10
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        1.0
+      ]
+    },
+    {
+      "id": 12,
+      "type": "RandomNoise",
+      "title": "固定种子 / 修改可生成新版本",
+      "pos": [
+        1410,
+        0
+      ],
+      "size": [
+        330,
+        110
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "KSamplerSelect",
+      "title": "Euler",
+      "pos": [
+        1410,
+        170
+      ],
+      "size": [
+        330,
+        100
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "Flux2Scheduler",
+      "title": "4 步 / 生成尺寸与空潜空间保持一致",
+      "pos": [
+        1410,
+        610
+      ],
+      "size": [
+        330,
+        150
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Flux2Scheduler"
+      },
+      "widgets_values": [
+        4,
+        768,
+        384
+      ]
+    },
+    {
+      "id": 15,
+      "type": "EmptyFlux2LatentImage",
+      "title": "生成画布 768×384",
+      "pos": [
+        1410,
+        830
+      ],
+      "size": [
+        330,
+        150
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        768,
+        384,
+        1
+      ]
+    },
+    {
+      "id": 16,
+      "type": "SamplerCustomAdvanced",
+      "title": "05 · 本地采样",
+      "pos": [
+        1820,
+        350
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 13
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 14
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 15
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 16
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 17,
+      "type": "VAEDecode",
+      "title": "解码本地生图",
+      "pos": [
+        2200,
+        350
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 18
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 18,
+      "type": "ParkHUDSaveRaw",
+      "title": "06 · 先保存原始结果",
+      "pos": [
+        2580,
+        350
+      ],
+      "size": [
+        380,
+        350
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 20
+        },
+        {
+          "name": "asset_name",
+          "type": "STRING",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "saved_image",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ParkHUDSaveRaw"
+      },
+      "widgets_values": [
+        "weapon_hud_mono/raw"
+      ]
+    },
+    {
+      "id": 19,
+      "type": "ParkHUDFinish",
+      "title": "White only / transparent alpha / no outer stroke",
+      "pos": [
+        3010,
+        350
+      ],
+      "size": [
+        420,
+        390
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "color",
+          "type": "IMAGE",
+          "links": [
+            23
+          ]
+        },
+        {
+          "name": "transparency",
+          "type": "MASK",
+          "links": [
+            24
+          ]
+        },
+        {
+          "name": "dark_preview",
+          "type": "IMAGE",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ParkHUDFinish"
+      },
+      "widgets_values": [
+        512,
+        256,
+        16,
+        0,
+        "#FF00FF",
+        120,
+        35,
+        true,
+        "#FFFFFF,#FFFFFF"
+      ]
+    },
+    {
+      "id": 20,
+      "type": "ParkHUDSave",
+      "title": "Export 512 x 256 RGBA",
+      "pos": [
+        3490,
+        350
+      ],
+      "size": [
+        420,
+        400
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "color",
+          "type": "IMAGE",
+          "link": 23
+        },
+        {
+          "name": "transparency",
+          "type": "MASK",
+          "link": 24
+        },
+        {
+          "name": "dark_preview",
+          "type": "IMAGE",
+          "link": 25
+        },
+        {
+          "name": "asset_name",
+          "type": "STRING",
+          "link": 26
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "ParkHUDSave"
+      },
+      "widgets_values": [
+        "weapon_hud_mono"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "Note",
+      "title": "本地公园导览图 HUD · 使用说明",
+      "pos": [
+        0,
+        -390
+      ],
+      "size": [
+        1150,
+        290
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "FLUX.2 Klein 4B 本地参考图编辑 → 原始图存盘 → 去底、限色、白描边 → 透明 HUD。\n本机 RTX 3060 Laptop 6GB：默认 768×384 / 4 步 / 单张试跑；确认后把 limit 从 1 改为 12。\n使用已下载模型；文本编码放 CPU，采样由 ComfyUI 管理显存与卸载。\n输出 512×256、2px 白描边。原始图在 output/park_hud_local/raw，成品在 output/park_hud_local。\n另附 LocalRenderFinish 流程，可跨重启读取原始图调色与描边；不需重新生成。\n改生成尺寸时同时修改 ImageScale、Flux2Scheduler、EmptyFlux2LatentImage。"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      4,
+      0,
+      6,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      6,
+      0,
+      7,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      4,
+      2,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      5,
+      0,
+      8,
+      1,
+      "VAE"
+    ],
+    [
+      6,
+      6,
+      0,
+      9,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      7,
+      0,
+      10,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      1,
+      "LATENT"
+    ],
+    [
+      9,
+      8,
+      0,
+      10,
+      1,
+      "LATENT"
+    ],
+    [
+      10,
+      3,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      11,
+      9,
+      0,
+      11,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      10,
+      0,
+      11,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      13,
+      12,
+      0,
+      16,
+      0,
+      "NOISE"
+    ],
+    [
+      14,
+      11,
+      0,
+      16,
+      1,
+      "GUIDER"
+    ],
+    [
+      15,
+      13,
+      0,
+      16,
+      2,
+      "SAMPLER"
+    ],
+    [
+      16,
+      14,
+      0,
+      16,
+      3,
+      "SIGMAS"
+    ],
+    [
+      17,
+      15,
+      0,
+      16,
+      4,
+      "LATENT"
+    ],
+    [
+      18,
+      16,
+      0,
+      17,
+      0,
+      "LATENT"
+    ],
+    [
+      19,
+      5,
+      0,
+      17,
+      1,
+      "VAE"
+    ],
+    [
+      20,
+      17,
+      0,
+      18,
+      0,
+      "IMAGE"
+    ],
+    [
+      21,
+      1,
+      1,
+      18,
+      1,
+      "STRING"
+    ],
+    [
+      22,
+      18,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      19,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      24,
+      19,
+      1,
+      20,
+      1,
+      "MASK"
+    ],
+    [
+      25,
+      19,
+      2,
+      20,
+      2,
+      "IMAGE"
+    ],
+    [
+      26,
+      1,
+      1,
+      20,
+      3,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        40,
+        480
+      ]
+    }
+  },
+  "version": 0.4
+}

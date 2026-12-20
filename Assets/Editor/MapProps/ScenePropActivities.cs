@@ -90,40 +90,6 @@ namespace Kocp.MapProps.Editor
         {B(0,h/2,0,w,h,.4f,material);foreach(float y in new[]{h*.3f,h*.72f})using(g.Transform(P(0,y,-.21f),P(90,0,0))){C(0,0,0,w*.33f,.015f,Black,12);g.Annulus(w*.32f,w*.36f,360,0,.025f,Silver,12);}}
         static void Spotlight()
         {B(0,.05f,0,.4f,.1f,.3f,Paint);B(-.2f,.25f,0,.04f,.4f,.04f,Paint);B(.2f,.25f,0,.04f,.4f,.04f,Paint);using(g.Transform(P(0,.35f,0),P(45,0,0))){C(0,-.2f,0,.17f,.4f,Paint,10);C(0,.2f,0,.14f,.02f,Light,10,-1,false);}}
-        static void Vehicle(int type)
-        {
-            float w=type==4?1.5f:1.8f,d=type==0?4.1f:type==1?4.5f:type==2?4.8f:type==3?4.8f:3.2f,h=type==2?2:type==1?1.8f:1.45f;
-            string m=type==4?"PaintedMetal_Olive":type==1?Paint:type==2?"Polymer_Ivory":type==3?Blue:Red;
-            B(0,.52f,0,w,.4f,d,m);B(0,.35f,0,w*.8f,.12f,d*.85f,Steel);
-            // Bevelled beltline and a tapered cabin replace the original rectangular silhouette.
-            B(0,.75f,0,w*.97f,.18f,d*.94f,m);
-            if(type==2){B(0,1.25f,.4f,w*.95f,1.3f,d*.75f,m);B(0,1.6f,-d*.3f,w*.8f,.55f,.04f,Glass);B(0,h+.02f,.4f,w,.08f,d*.75f,m);}
-            else
-            {
-                float cabinZ=type>=3?-.45f:0,cabinD=type>=3?1.15f:2,roofDepth=cabinD*.65f;
-                Vector3[] shell={P(-w*.43f,.82f,cabinZ-cabinD/2),P(w*.43f,.82f,cabinZ-cabinD/2),P(w*.35f,h,cabinZ-roofDepth/2),P(-w*.35f,h,cabinZ-roofDepth/2),P(-w*.43f,.82f,cabinZ+cabinD/2),P(w*.43f,.82f,cabinZ+cabinD/2),P(w*.35f,h,cabinZ+roofDepth/2),P(-w*.35f,h,cabinZ+roofDepth/2)};
-                g.Raw(shell,new[]{0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5},Glass);
-                B(0,h+.02f,cabinZ,w*.74f,.1f,roofDepth+.12f,m);
-                for(int side=0;side<2;side++){int f=side==0?0:1,b=side==0?4:5;E(shell[f],shell[f+2+(side==0?1:-1)],.055f,m);E(shell[b],shell[b+2+(side==0?1:-1)],.055f,m);E(P(side==0?-w*.43f:w*.43f,.82f,cabinZ+.14f),P(side==0?-w*.35f:w*.35f,h,cabinZ+.14f),.055f,m);}
-                foreach(float z in new[]{cabinZ-cabinD/2,cabinZ+cabinD/2})E(P(-w*.43f,.82f,z),P(w*.43f,.82f,z),.05f,Black,false);
-                if(type>=3){B(-w/2+.05f,.9f,1.1f,.1f,.5f,1.5f,m);B(w/2-.05f,.9f,1.1f,.1f,.5f,1.5f,m);B(0,.9f,1.85f,w,.5f,.1f,m);B(0,.8f,1.1f,w-.15f,.08f,1.5f,Black);}
-            }
-            foreach(float x in new[]{-w/2,w/2})foreach(float z in new[]{-d*.32f,d*.32f})Wheel(P(x,.38f,z),.37f,.22f);
-            foreach(float z in new[]{-d/2-.03f,d/2+.03f}){B(0,.42f,z,w,.12f,.12f,Paint);foreach(float x in new[]{-w*.35f,w*.35f})B(x,.66f,z,.27f,.14f,.06f,z<0?Light:Red,false);B(0,.6f,z,.42f,.12f,.025f,White,false);}
-            foreach(float x in new[]{-w*.55f,w*.55f})B(x,1.15f,-.7f,.14f,.12f,.2f,m);
-            foreach(float side in new[]{-1f,1f})
-            {
-                foreach(float z in new[]{-d*.32f,d*.32f})using(g.Transform(P(side*(w/2+.015f),.38f,z),P(0,0,90)))using(g.Transform(Vector3.zero,P(0,90,0)))g.Annulus(.38f,.44f,180,-.045f,.045f,m,16,false);
-                E(P(side*w*.5f,.43f,-d*.2f),P(side*w*.5f,.43f,d*.2f),.055f,Steel,false);
-                foreach(float z in type>=3?new[]{-.3f}:new[]{-.55f,.55f}){B(side*w*.497f,.76f,z,.025f,.045f,.2f,Silver,false);E(P(side*w*.495f,.45f,z+.35f),P(side*w*.495f,.82f,z+.35f),.014f,Paint,false);}
-                B(side*w*.56f,1.15f,-.71f,.045f,.09f,.15f,Silver,false);
-                E(P(side*w*.38f,1.1f,-.7f),P(side*w*.54f,1.15f,-.7f),.045f,Paint,false);
-            }
-            B(0,.58f,-d/2-.095f,w*.45f,.18f,.035f,Black,false);
-            for(int k=0;k<7;k++)B(-w*.19f+k*w*.063f,.58f,-d/2-.118f,.024f,.14f,.012f,Silver,false);
-            B(0,.37f,-d/2-.135f,.42f,.1f,.02f,White,false);
-            foreach(float x in new[]{-.32f,.32f}){E(P(x,.87f,-.88f),P(x+.15f,1.01f,-.75f),.016f,Black,false);B(x,.3f,d/2,.12f,.08f,.2f,Steel,false);}
-        }
         static void Bicycle(bool motor=false)
         {
             float r=motor?.32f:.34f;foreach(float z in new[]{-.65f,.65f}){Wheel(P(0,r,z),r,motor?.18f:.045f);if(!motor)for(int k=0;k<8;k++){float a=k*Mathf.PI/4;E(P(.03f,r,z),P(.03f,r+Mathf.Cos(a)*r,z+Mathf.Sin(a)*r),.008f,Silver,false);}}

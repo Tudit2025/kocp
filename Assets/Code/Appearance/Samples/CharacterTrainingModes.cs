@@ -1,5 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Kocp.Audio;
+using Kocp.Combat;
+using Kocp.Combat.Presentation;
+using Kocp.Throwables.Samples;
 
 namespace Kocp.Appearance.Samples
 {
@@ -8,6 +12,7 @@ namespace Kocp.Appearance.Samples
     {
         public GameObject WeaponRange, ThrowRange;
         public bool ThrowMode;
+        DamageFeedbackWorld throwFeedback;
         void Start() => SetThrowMode(ThrowMode);
         void Update()
         {
@@ -20,6 +25,16 @@ namespace Kocp.Appearance.Samples
             ThrowMode = enabled;
             if (WeaponRange) WeaponRange.SetActive(!enabled);
             if (ThrowRange) ThrowRange.SetActive(enabled);
+            if (enabled && Application.isPlaying && ThrowRange && !throwFeedback)
+            {
+                var player = ThrowRange.GetComponentInChildren<ThrowableSampleInput>(true);
+                if (player)
+                {
+                    var audio = new GameObject("Throwing Damage Feedback"); audio.transform.SetParent(ThrowRange.transform, false);
+                    throwFeedback = DamageFeedbackWorld.AttachScene(audio, audio.AddComponent<SoundPlaybackSystem>(),
+                        player.GetComponent<DamageableTarget>(), ThrowRange);
+                }
+            }
         }
         void OnGUI()
         {

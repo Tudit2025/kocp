@@ -58,6 +58,11 @@ namespace Kocp.SceneReview.Editor
             Build();
             ParkAiSceneBuilder.Apply();
             ParkPrototype03Builder.Build();
+            ApplyGroundSurfaces();
+            ApplyLayeredParkGrass();
+            ApplyParkDebris();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             Kocp.SceneManagement.Editor.DemoSceneCatalog.ConfigureBuildSettings();
         }
 
@@ -612,8 +617,8 @@ namespace Kocp.SceneReview.Editor
             var volume=new GameObject("Scene-only dusk grading").AddComponent<Volume>();volume.transform.SetParent(lighting);
             ConfigureDusk(sun,volume);
             var camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener)).GetComponent<Camera>();
-            camera.tag="MainCamera";camera.orthographic=true;camera.nearClipPlane=.2f;camera.farClipPlane=100;
-            camera.transform.rotation=Quaternion.Euler(55,30,0);camera.allowHDR=true;camera.backgroundColor=new Color(.16f,.2f,.13f);camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.tag="MainCamera";camera.orthographic=false;camera.nearClipPlane=.2f;camera.farClipPlane=100;
+            camera.transform.rotation=Quaternion.Euler(65,30,0);camera.allowHDR=true;camera.backgroundColor=new Color(.16f,.2f,.13f);camera.clearFlags=CameraClearFlags.SolidColor;
             var data=camera.GetUniversalAdditionalCameraData();data.renderPostProcessing=true;data.renderShadows=true;
             data.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;data.antialiasingQuality=AntialiasingQuality.High;
             return camera;
@@ -622,14 +627,14 @@ namespace Kocp.SceneReview.Editor
         static void ConfigureDusk(Light sun, Volume volume)
         {
             RenderSettings.ambientMode=AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.25f,.30f,.44f);
-            RenderSettings.ambientEquatorColor=new Color(.19f,.22f,.32f);
+            RenderSettings.ambientSkyColor=new Color(.27f,.324f,.4752f);
+            RenderSettings.ambientEquatorColor=new Color(.2128f,.2464f,.3584f);
             RenderSettings.ambientGroundColor=new Color(.10f,.12f,.18f);
             RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture=AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Art/PixelMaterials/Preview/StudioReflection.asset");
             RenderSettings.reflectionIntensity=.22f;
             sun.name="Dusk sun";
-            sun.type=LightType.Directional;sun.color=new Color(1,.64f,.39f);sun.intensity=1.65f;
+            sun.type=LightType.Directional;sun.color=new Color(1,.76f,.56f);sun.intensity=1.5f;
             sun.shadows=LightShadows.Soft;sun.shadowStrength=.9f;sun.shadowBias=.025f;sun.shadowNormalBias=.15f;
             sun.transform.rotation=Quaternion.Euler(20,130,0);RenderSettings.sun=sun;
             if(sun.transform.parent && sun.transform.parent.name=="07 Late afternoon lighting") sun.transform.parent.name="07 Dusk lighting";
@@ -650,13 +655,15 @@ namespace Kocp.SceneReview.Editor
                 value=profile.Add<T>(true);AssetDatabase.AddObjectToAsset(value,profile);return value;
             }
             Effect<Tonemapping>().mode.Override(TonemappingMode.Neutral);
-            Effect<ColorAdjustments>().contrast.Override(8);
+            Effect<ColorAdjustments>().contrast.Override(5);
             Effect<ColorAdjustments>().postExposure.Override(.2f);
             Effect<ColorAdjustments>().saturation.Override(-5);
-            Effect<WhiteBalance>().temperature.Override(3);
-            Effect<WhiteBalance>().tint.Override(4);
-            Effect<Bloom>().intensity.Override(.32f);Effect<Bloom>().threshold.Override(1);
-            Effect<Bloom>().scatter.Override(.65f);
+            Effect<WhiteBalance>().temperature.Override(0);
+            Effect<WhiteBalance>().tint.Override(0);
+            // Soft highlight spill at the park's existing lamp emission and dusk exposure.
+            var bloom=Effect<Bloom>();
+            bloom.intensity.Override(.65f);bloom.threshold.Override(.7f);
+            bloom.scatter.Override(.75f);bloom.highQualityFiltering.Override(true);
             EditorUtility.SetDirty(profile);
             foreach(var component in profile.components)EditorUtility.SetDirty(component);
             volume.name="Scene-only dusk grading";volume.isGlobal=true;volume.priority=10;volume.sharedProfile=profile;

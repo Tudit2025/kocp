@@ -10,15 +10,31 @@ namespace Kocp.AI
         [Tooltip("Optional existing-character adapter. Auto-discovered on this object when empty.")]
         public MonoBehaviour ActorSource;
         public Transform[] PatrolPoints = new Transform[0];
-        public float ReactionSeconds = .6f, BurstSeconds = .65f, BurstPause = 1.1f, CoverRadius = 14;
+        [Min(0), Tooltip("Base delay before reacting to a newly seen target. Reactions adds variation and context; tracking starts afterwards.")]
+        public float ReactionSeconds = .6f;
+        public float BurstSeconds = .45f, BurstPause = 1.25f, CoverRadius = 14;
+        public AiReactionSettings Reactions = new AiReactionSettings();
+        public AiAimSettings Aiming = new AiAimSettings();
+        public AiShootingSettings Shooting = new AiShootingSettings();
+        [Tooltip("Zero gives each actor its own aim noise. A fixed nonzero seed is useful for reviews.")]
+        public int AimSeed;
+        [Tooltip("Independent seed for choosing unaimed/aimed bursts. Zero gives each actor its own sequence.")]
+        public int ShootingSeed;
+        [Tooltip("Independent reaction-time seed. Zero gives each actor its own sequence.")]
+        public int ReactionSeed;
         public bool ShowDebug;
         public AiState State { get; private set; } = AiState.Patrol;
         public AiPerception Perception { get; private set; }
         public AiNavigation Navigation { get; private set; }
         public IAiActor Actor { get; private set; }
         public int StateChanges { get; private set; }
+        public AiAimController Aim { get; private set; }
+        public AiShootingController FireControl { get; private set; }
+        public AiReactionController Reaction { get; private set; }
         Vector3 home, homeFacing, aim;
-        float entered, nextDecision, nextCover, patrolWait, nextTrigger;
+        Vector3 knownPosition, knownAim, heardPosition;
+        float knownAt = float.NegativeInfinity, heardAt = float.NegativeInfinity;
+        float entered, nextDecision, nextCover, patrolWait;
         int patrolIndex;
         AiCoverPoint cover;
         bool bound, hadLife;
@@ -31,10 +47,15 @@ namespace Kocp.AI
             if (Actor == null || !Actor.Available) { Debug.LogError("AI requires an adapter for an existing movable armed character.", this); enabled = false; return; }
             Perception = GetComponent<AiPerception>(); Navigation = GetComponent<AiNavigation>();
             home = Actor.Position; homeFacing = Actor.Root.forward; aim = Actor.AimPoint + homeFacing * 5;
+            Aim = new AiAimController(Aiming ?? (Aiming = new AiAimSettings()), unchecked((uint)(AimSeed == 0 ? GetInstanceID() : AimSeed)));
+            FireControl = new AiShootingController(Shooting ?? (Shooting = new AiShootingSettings()), ShootingSeed == 0 ? GetInstanceID() : ShootingSeed);
+            Reaction = new AiReactionController(Reactions ?? (Reactions = new AiReactionSettings()),
+                ReactionSeed == 0 ? unchecked(GetInstanceID() * 397 ^ 0x3176a59d) : ReactionSeed);
+            Aim.Reset(aim);
             Perception.Bind(Actor); Navigation.Bind(Actor); Actor.TakeControl();
             bound = hadLife = true; entered = Time.time;
         }
-        void OnEnable() { if (bound && Actor.Available) { Actor.TakeControl(); Perception.ClearMemory(); Change(AiState.Patrol, Time.time); } }
+        void OnEnable() { if (bound && Actor.Available) { ResetReactions(); Aim.Reset(aim); FireControl.Reset(); Actor.TakeControl(); Perception.ClearMemory(); Change(AiState.Patrol, Time.time); } }
         void Update()
         {
             if (!bound) Initialize();
@@ -42,32 +63,54 @@ namespace Kocp.AI
             float now = Time.time;
             if (!Actor.Available || !Actor.Alive)
             {
-                if (hadLife) { Change(AiState.Dead, now); Navigation.Suspend(); hadLife = false; }
+                if (hadLife) { ResetReactions(); Change(AiState.Dead, now); Navigation.Suspend(); hadLife = false; }
                 return;
             }
-            if (!hadLife) { Actor.TakeControl(); Navigation.Bind(Actor); Perception.ClearMemory(); Change(AiState.Patrol, now); hadLife = true; }
+            if (!hadLife) { ResetReactions(); Actor.TakeControl(); Navigation.Bind(Actor); Perception.ClearMemory(); Change(AiState.Patrol, now); hadLife = true; }
             Perception.Tick(now);
-            if (now >= nextDecision) { nextDecision = now + .15f; Decide(now); }
+            bool visible = Perception.CanSee(Perception.Target, out var visibleAim, out var region);
+            float bearing = visible ? Vector3.Angle(Actor.Root.forward, Vector3.ProjectOnPlane(visibleAim - Actor.Eye, Vector3.up)) : 0;
+            Reaction.Tick(Time.deltaTime, visible ? Perception.Target : null, ReactionSeconds, bearing, Actor.Suppression,
+                Perception.HasClue(now), Perception.ClueTime, Actor.Suppression < .6f || Actor.NeedsReload || Actor.HealthFraction < .3f);
+            // Tactical memory contains only recognized observations, not raw perception candidates.
+            if (Reaction.VisualReady)
+            { knownPosition = Perception.Target.Position; knownAim = visibleAim; knownAt = now; }
+            if (Reaction.HearingReady && Reaction.AcceptedClueTime == Perception.ClueTime && heardAt != Reaction.AcceptedClueTime)
+            {
+                heardAt = Reaction.AcceptedClueTime; heardPosition = Perception.CluePosition;
+                if (State == AiState.Investigate) { Navigation.Stop(); nextDecision = 0; }
+            }
+            if (now >= nextDecision) { nextDecision = now + .15f; Decide(now, visible); }
             bool run = State == AiState.SeekCover && !Actor.Reloading;
             bool crouch = State == AiState.HoldCover;
             Vector3 movement = Navigation.Steering(now, run, crouch);
-            bool visible = Perception.CanSee(Perception.Target, out var visibleAim);
-            if (visible) aim = visibleAim;
-            else if (Perception.HasMemory(now)) aim = Perception.LastSeenAim;
-            else if (State == AiState.Investigate) aim = Perception.CluePosition;
+            Aim.Translate(Kocp.Spatial.WorldSpace.Nearest(Actor.Root, Aim.Point) - Aim.Point);
+            aim = Kocp.Spatial.WorldSpace.Nearest(Actor.Root, aim);
+            float moving = Mathf.Max(movement.magnitude, Vector3.ProjectOnPlane(Actor.Velocity, Vector3.up).magnitude / Mathf.Max(.1f, Actor.Speed(false, false)));
+            // Recognition is paid once here; the aim motor still owns observation/region/turn delays.
+            Aim.Tick(Time.deltaTime, Reaction.VisualReady ? Perception.Target : null, region, visibleAim,
+                Actor.Eye, Actor.Root.forward, 0, moving, Actor.Suppression);
+            if (Reaction.VisualReady) aim = Aim.Point;
+            else if (visible) { /* Keep the previous aim until this visual event has been processed. */ }
+            else if (HasKnownTarget(now)) aim = KnownAim;
+            else if (State == AiState.Investigate && Reaction.HearingReady) aim = HeardPosition;
             else if (movement.sqrMagnitude > .001f) aim = Actor.Eye + movement * 5;
             else aim = Actor.Eye + Quaternion.Euler(0, Mathf.Sin(now * .9f) * 35, 0) * homeFacing * 5;
-            float phase = Mathf.Repeat(now - entered - ReactionSeconds, BurstSeconds + BurstPause);
-            bool fire = State == AiState.Engage && visible && now - entered >= ReactionSeconds && phase < BurstSeconds && !Actor.Reloading && !Actor.NeedsReload &&
-                Perception.CanFireAt(Perception.Target, visibleAim);
-            // Pulses work for semi-auto and automatic weapons; actual rate remains weapon-owned.
-            bool pulse = fire && now >= nextTrigger;
-            if (pulse) nextTrigger = now + .19f;
+            bool canShoot = State == AiState.Engage && Reaction.VisualReady && visible && Aim.Ready && !run && !Actor.Reloading && !Actor.NeedsReload;
+            bool isMoving = movement.sqrMagnitude > .001f || Vector3.ProjectOnPlane(Actor.Velocity, Vector3.up).sqrMagnitude > .0025f;
+            FireControl.Tick(Time.deltaTime, visible ? Perception.Target : null, region, canShoot, isMoving,
+                Actor.Suppression, visible ? Vector3.Distance(Actor.Muzzle, visibleAim) : 0, BurstSeconds, BurstPause);
+            bool fire = FireControl.Fire && Perception.CanFireAt(Perception.Target, aim);
             Vector3 facing = run && movement.sqrMagnitude > .001f ? movement : aim - Actor.Position;
-            Actor.Command(movement, facing, run, crouch, aim, State == AiState.Engage && visible, pulse);
+            Actor.Command(movement, facing, run, crouch, aim, FireControl.Aiming, fire);
             if (Actor.NeedsReload && Actor.HasReserve && !Actor.Reloading && !run) Actor.Reload();
         }
-        void Decide(float now)
+        Vector3 KnownPosition => Kocp.Spatial.WorldSpace.Nearest(Actor.Root, knownPosition);
+        Vector3 KnownAim => Kocp.Spatial.WorldSpace.Nearest(Actor.Root, knownAim);
+        Vector3 HeardPosition => Kocp.Spatial.WorldSpace.Nearest(Actor.Root, heardPosition);
+        bool HasKnownTarget(float now) => now - knownAt < Perception.MemorySeconds;
+        void ResetReactions() { Reaction?.Reset(); knownAt = heardAt = float.NegativeInfinity; nextDecision = 0; }
+        void Decide(float now, bool visible)
         {
             if (State == AiState.SeekCover)
             {
@@ -80,41 +123,43 @@ namespace Kocp.AI
                 if (now - entered > 1.8f && !Actor.Reloading && (Actor.Suppression > .7f || now - entered > 5))
                 {
                     Vector3 peek = cover ? cover.PeekPosition : Actor.Position;
-                    Change(Perception.HasMemory(now) ? AiState.Engage : AiState.Search, now);
+                    Change(Reaction.VisualReady ? AiState.Engage : AiState.Search, now);
                     Navigation.MoveTo(peek, now); nextCover = now + 5;
                 }
                 return;
             }
-            if (Perception.Visible)
+            if (Reaction.VisualReady)
             {
                 if (State != AiState.Engage) Change(AiState.Engage, now);
-                if (now >= nextCover && (Actor.Suppression < .6f || Actor.NeedsReload || Actor.HealthFraction < .3f))
+                if (now >= nextCover && Reaction.ThreatReady)
                 { nextCover = now + 4; if (TryCover(now)) return; }
                 float preferred = Mathf.Clamp(Actor.WeaponRange * .45f, 5, 11);
-                float d = Vector3.Distance(Actor.Position, Perception.LastSeenPosition);
-                if (!AiVisibility.Clear(Actor.Muzzle, Perception.LastSeenAim, Actor.Root, Perception.Target.Root, Perception.OcclusionMask))
+                float d = Vector3.Distance(Actor.Position, KnownPosition);
+                if (!AiVisibility.Clear(Actor.Muzzle, KnownAim, Actor.Root, Perception.Target.Root, Perception.OcclusionMask))
                 { TryFiringPosition(now); return; }
                 if (Actor.NeedsReload && !Actor.HasReserve)
                 {
-                    Vector3 retreat = Actor.Position + (Actor.Position - Perception.LastSeenPosition).normalized * 4;
+                    Vector3 retreat = Actor.Position + (Actor.Position - KnownPosition).normalized * 4;
                     Navigation.MoveTo(retreat, now); return;
                 }
                 if (d > preferred + 2)
-                    Navigation.MoveTo(Perception.LastSeenPosition + (Actor.Position - Perception.LastSeenPosition).normalized * preferred, now);
+                    Navigation.MoveTo(KnownPosition + (Actor.Position - KnownPosition).normalized * preferred, now);
                 else if (Navigation.Status == AiNavigationStatus.Arrived || d < preferred - 1) Navigation.Stop();
                 return;
             }
-            if (Perception.HasMemory(now))
+            // A raw candidate must not leak into Engage, navigation or search during recognition.
+            if (visible) return;
+            if (HasKnownTarget(now))
             {
                 if (State != AiState.Search) Change(AiState.Search, now);
-                if (Navigation.Status == AiNavigationStatus.Idle) Navigation.MoveTo(Perception.LastSeenPosition, now, .7f);
+                if (Navigation.Status == AiNavigationStatus.Idle) Navigation.MoveTo(KnownPosition, now, .7f);
                 return;
             }
-            if (Perception.HasClue(now))
+            if (Reaction.HearingReady)
             {
                 if (State != AiState.Investigate) Change(AiState.Investigate, now);
                 if (Navigation.Status == AiNavigationStatus.Idle)
-                    Navigation.MoveTo(new Vector3(Perception.CluePosition.x, Actor.Position.y, Perception.CluePosition.z), now, 1);
+                    Navigation.MoveTo(new Vector3(HeardPosition.x, Actor.Position.y, HeardPosition.z), now, 1);
                 return;
             }
             if (State != AiState.Patrol && State != AiState.Return) { Change(AiState.Return, now); Navigation.MoveTo(home, now); }
@@ -133,13 +178,13 @@ namespace Kocp.AI
         void TryFiringPosition(float now)
         {
             if (Navigation.Status == AiNavigationStatus.Moving || Navigation.Status == AiNavigationStatus.Pending) return;
-            Vector3 direction = Vector3.ProjectOnPlane(Perception.LastSeenPosition - Actor.Position, Vector3.up).normalized;
+            Vector3 direction = Vector3.ProjectOnPlane(KnownPosition - Actor.Position, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, direction);
             Vector3 offset = Actor.Muzzle - Actor.Position;
             foreach (var delta in new[] { right * 2.5f, -right * 2.5f, right * 4, -right * 4, direction * 3 })
             {
                 Vector3 point = Actor.Position + delta;
-                if (AiVisibility.Clear(point + offset, Perception.LastSeenAim, Actor.Root, Perception.Target.Root, Perception.OcclusionMask) && Navigation.CanReach(point))
+                if (AiVisibility.Clear(point + offset, KnownAim, Actor.Root, Perception.Target.Root, Perception.OcclusionMask) && Navigation.CanReach(point))
                 { Navigation.MoveTo(point, now); return; }
             }
         }
@@ -149,8 +194,10 @@ namespace Kocp.AI
             foreach (var point in AiCoverPoint.Active)
             {
                 if (!point || (point.Occupant && point.Occupant != this)) continue;
-                float d = (point.transform.position - Actor.Position).sqrMagnitude;
-                if (d > score || AiVisibility.Clear(Perception.LastSeenAim, point.transform.position + Vector3.up * Actor.Height * .6f, Perception.Target?.Root, Actor.Root)) continue;
+                if (!Kocp.Spatial.WorldSpace.SharesSpace(Actor.Root, point.transform)) continue;
+                Vector3 position = Kocp.Spatial.WorldSpace.Nearest(Actor.Root, point.transform.position);
+                float d = (position - Actor.Position).sqrMagnitude;
+                if (d > score || AiVisibility.Clear(KnownAim, position + Vector3.up * Actor.Height * .6f, Perception.Target?.Root, Actor.Root)) continue;
                 if (!Navigation.CanReach(point.transform.position)) continue;
                 score = d; best = point;
             }
@@ -163,19 +210,24 @@ namespace Kocp.AI
             if (State == state) return;
             if (cover && state != AiState.SeekCover && state != AiState.HoldCover) { cover.Release(this); cover = null; }
             Navigation.Stop(); State = state; entered = now; StateChanges++;
+            Aim?.Reset(aim); FireControl?.Reset();
             if (Actor.Available) Actor.Command(Vector3.zero, Actor.Root.forward, false, false, aim, false, false);
         }
         void OnDisable()
         {
             if (cover) cover.Release(this); cover = null;
             if (Navigation) Navigation.Suspend();
+            Aim?.Reset(aim); FireControl?.Reset();
+            ResetReactions();
             if (bound) { Actor.ReleaseControl(); Perception.ClearMemory(); }
         }
         void OnGUI()
         {
             if (!ShowDebug || !bound || !Camera.main || !Actor.Available) return;
             Vector3 p = Camera.main.WorldToScreenPoint(Actor.Eye + Vector3.up * .35f);
-            if (p.z > 0) GUI.Label(new Rect(p.x - 70, Screen.height - p.y, 160, 25), State + " / " + Navigation.Status);
+            if (p.z > 0) GUI.Label(new Rect(p.x - 100, Screen.height - p.y, 280, 80), State + " / " + Navigation.Status + "\n" + FireControl.Phase +
+                $"\n{Reaction.VisualKind}: {Reaction.VisualRemaining:F2}s  {(Reaction.VisualReady ? "ready" : "waiting")}" +
+                $"\nHearing: {Reaction.HearingRemaining:F2}s  Cover: {Reaction.ThreatRemaining:F2}s");
         }
     }
 }

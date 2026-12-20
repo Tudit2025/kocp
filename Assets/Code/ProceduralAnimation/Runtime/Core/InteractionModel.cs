@@ -10,6 +10,9 @@ namespace Kocp.ProceduralAnimation
         InteractionRequest request;
         float elapsed, returnStart = 1;
         float bodyReturnStart;
+        float totalElapsed;
+        public float Progress => Active ? Mathf.Clamp01(totalElapsed / (request.PrepareTime + request.ReachTime + request.HoldTime + request.ReturnTime)) : 0;
+        public bool Cancelled { get; private set; }
         Pose returnTarget;
         public InteractionPhase Phase { get; private set; }
         public float Weight { get; private set; }
@@ -41,7 +44,7 @@ namespace Kocp.ProceduralAnimation
                 !AnimationMath.Finite(value.ApproachOffset) || !AnimationMath.Finite(value.ContactOffset) || !float.IsFinite(value.Curl) || value.Curl < 0 || value.Curl > 1 ||
                 value.ReachTime <= 0 || value.ReturnTime <= 0 || value.HoldTime < 0 || value.PrepareTime < 0)
                 throw new ArgumentException("Invalid interaction request.");
-            request = value; elapsed = 0; Weight = BodyWeight = 0; returnStart = 1;
+            request = value; elapsed = totalElapsed = 0; Weight = BodyWeight = 0; returnStart = 1; Cancelled = false;
             Phase = value.PrepareTime > 0 ? InteractionPhase.Prepare : InteractionPhase.Reach;
             return true;
         }
@@ -53,7 +56,9 @@ namespace Kocp.ProceduralAnimation
         }
         public void Cancel()
         {
-            if (!Active || Phase == InteractionPhase.Return) return;
+            if (!Active) return;
+            Cancelled = true;
+            if (Phase == InteractionPhase.Return) return;
             returnStart = Weight; bodyReturnStart = BodyWeight; returnTarget = Target; elapsed = 0; Phase = InteractionPhase.Return;
         }
         public void Tick(float dt)
@@ -64,7 +69,7 @@ namespace Kocp.ProceduralAnimation
                 float duration = Phase == InteractionPhase.Prepare ? request.PrepareTime : Phase == InteractionPhase.Reach ? request.ReachTime :
                     Phase == InteractionPhase.Hold ? request.HoldTime : request.ReturnTime;
                 float consumed = Mathf.Min(dt, Mathf.Max(0, duration - elapsed));
-                elapsed += consumed; dt -= consumed;
+                elapsed += consumed; totalElapsed += consumed; dt -= consumed;
                 float t = duration > 0 ? elapsed / duration : 1;
                 Weight = Phase == InteractionPhase.Prepare ? 0 : Phase == InteractionPhase.Reach ? AnimationMath.Smooth(t) :
                     Phase == InteractionPhase.Hold ? 1 : returnStart * (1 - AnimationMath.Smooth(t));

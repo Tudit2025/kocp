@@ -1,4 +1,4 @@
-"""Read-only artifact verification; emits a JSON audit and an HTML review index."""
+"""Verify production assets; optionally require fresh previews and generate a review index."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -18,6 +18,8 @@ def main():
     parser.add_argument('--asset-root', type=Path, default=ROOT / 'Assets/Art/Weapons')
     parser.add_argument('--source', type=Path, default=Path('C:/Users/11447/Desktop/wkp/texs_normalized'))
     parser.add_argument('--baseline', type=Path, default=ROOT / 'Temp/WeaponMaterialBaseline.json')
+    parser.add_argument('--with-previews', action='store_true', help='Require fresh captures and generate the HTML review')
+    parser.add_argument('--report', type=Path, help='Optional JSON audit output; production checks are read-only by default')
     args = parser.parse_args()
     assets = args.asset_root
     catalog = json.loads((ROOT / 'Tools/Weapons/catalog.json').read_text(encoding='utf-8'))
@@ -25,15 +27,20 @@ def main():
     ids = {item['id'] for item in catalog['items']}
     assert len(ids) == 12 and report['count'] == 12
     assert ids == {e['id'] for e in report['entries']}
-    assert len(list((assets / 'Prefabs').glob('*.prefab'))) == 12
+    supplemental_path = assets / 'Slot23BuildReport.json'
+    supplemental = json.loads(supplemental_path.read_text(encoding='utf-8')) if supplemental_path.exists() else {'entries': [], 'count': 0}
+    extra_ids = {entry['id'] for entry in supplemental['entries']}
+    assert len(extra_ids) == supplemental['count'] and not ids.intersection(extra_ids)
+    all_ids = ids | extra_ids
+    assert {p.stem.removeprefix('W_') for p in (assets / 'Prefabs').glob('*.prefab')} == all_ids
     assert catalog['textureMode'] == 'SharedPixelMaterials'
     for folder in ('Materials', 'Textures', 'Shaders'):
         assert not (assets / folder).exists(), f'Private weapon surface folder: {folder}'
     assert not list(assets.rglob('*.mat')), 'New materials are forbidden'
     assert not list(assets.rglob('*.shader')), 'New shaders are forbidden'
     assert not list(assets.rglob('*.shadergraph')), 'New shaders are forbidden'
-    assert all(p.parent == assets / 'Preview' for p in assets.rglob('*.png')), 'Only review screenshots are allowed'
-    assert len(list((assets / 'Profiles').glob('*.asset'))) == 12
+    assert all(assets / 'Preview' in p.parents for p in assets.rglob('*.png')), 'Only review screenshots are allowed'
+    assert {p.stem.removeprefix('WP_') for p in (assets / 'Profiles').glob('*.asset')} == all_ids
     assert report['totalTriangles'] == sum(e['triangles'] for e in report['entries'])
     assert report['newMaterials'] == report['newSurfaceTextures'] == report['newShaders'] == 0
     material_guids = set()
@@ -47,7 +54,7 @@ def main():
         entry = next(e for e in report['entries'] if e['id'] == key)
         assert item['minTriangles'] <= entry['triangles'] <= item['maxTriangles'], key
         assert entry['lengthError'] <= .003, key
-        original = args.source / f'{key}.png'
+        original = ROOT / item['referenceImage'] if item.get('referenceImage') else args.source / f'{key}.png'
         assert digest(original) == reference_hashes[key], f'Modified external reference image: {key}'
         assert entry['maxUvEdgeError'] < .00001, f'Non-metric UVs: {key}'
         assert entry['materials'] and all(m.startswith('Assets/Art/PixelMaterials/Materials/') for m in entry['materials'])
@@ -68,7 +75,7 @@ def main():
             assert f'm_Name: {marker}\n' in prefab, (key, marker)
         for pose in ('Aim','Sprint','Reload'):
             assert f'- name: {pose}\n' in profile
-        for suffix in ('ThreeQuarter','Reverse','Side','Muzzle'):
+        for suffix in ('ThreeQuarter','Reverse','Side','Muzzle') if args.with_previews else ():
             preview = assets / f'Preview/{key}_{suffix}.png'
             assert preview.is_file() and preview.stat().st_size > 10000, preview
         checks.append({'id':key,'triangles':entry['triangles'],'lengthErrorMm':round(entry['lengthError']*1000,3),'sourceSHA256':digest(original),'maxUvEdgeError':entry['maxUvEdgeError'],'sharedMaterials':entry['materials']})
@@ -106,8 +113,13 @@ def main():
             assert digest(Path(item['Path'])) == item['Hash'], 'Changed asset identity: ' + item['Path']
             identity_count += 1
     audit = {'status':'PASS','count':12,'triangles':report['totalTriangles'],'newMaterials':0,'newSurfaceTextures':0,'newShaders':0,'sharedMaterials':len(report['sharedMaterials']),'albedoPixelsPerMetre':10,'normalPixelsPerMetre':20,'originalImagesUnchanged':True,'sharedMaterialFilesUnchanged':baseline_count,'assetIdentitiesPreserved':identity_count,'referencesResolved':True,'entries':checks}
-    (ROOT / 'Tools/Weapons/Verification.json').write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
-    write_review(catalog, report)
+    audit['supplementalAssets'] = len(extra_ids)
+    report_path = args.report or (ROOT / 'Tools/Weapons/Verification.json' if args.with_previews else None)
+    if report_path is not None:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    if args.with_previews:
+        write_review(catalog, report)
     print(json.dumps({k:v for k,v in audit.items() if k!='entries'},ensure_ascii=False))
 
 

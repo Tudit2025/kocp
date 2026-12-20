@@ -29,6 +29,7 @@ namespace Kocp.AI
         float Speed(bool run, bool crouch);
         void TakeControl();
         void ReleaseControl();
+        // Aiming requests precise weapon accuracy; fire may raise the weapon even when aiming is false.
         void Command(Vector3 move, Vector3 facing, bool run, bool crouch, Vector3 aim, bool aiming, bool fire);
         bool Reload();
     }

@@ -146,5 +146,128 @@ namespace Kocp.WorldMap.Tests
             Object.DestroyImmediate(entity.gameObject); system.Refresh(); Assert.That(system.Replicas.Any(r=>!r.Authority), Is.False);
             system.Clear(); Assert.That(system.ReplicaCount, Is.Zero);
         }
+
+        MapReplicaSystem ContactSystem(MapEntity observer, bool withCamera = true)
+        {
+            var system = Track(new GameObject("Contact replicas")).AddComponent<MapReplicaSystem>();
+            system.World = world; system.IncludeContactObservers = true; system.SimulationRadius = 10; system.ViewRadius = 8;
+            if (withCamera)
+            {
+                system.Observer = Track(new GameObject("Remote view")).transform;
+                system.Observer.position = new Vector3(300, 0, 200);
+            }
+            return system;
+        }
+
+        [Test] public void WrappingPickupDoesNotRequestContactImagesButExplicitObserverDoes()
+        {
+            var target = Entity(new Vector3(5, 1, 100));
+            var pickup = Entity(new Vector3(599, 1, 100));
+            var system = ContactSystem(pickup);
+            system.Refresh();
+            Assert.That(system.ContactObserverCount, Is.Zero);
+            Assert.That(system.ReplicaCount, Is.Zero, "A wrapping pickup must not create a simulation neighborhood.");
+            pickup.WrapPosition = false; pickup.RequiresContactReplicas = true;
+            system.RefreshContacts();
+            Assert.That(system.ContactObserverCount, Is.EqualTo(1), "Contact demand is independent of wrapping.");
+            Assert.That(system.Replicas.Any(r => r.Authority == target && !r.HasPresentation), Is.True);
+            pickup.RequiresContactReplicas = false; system.RefreshContacts();
+            Assert.That(system.ReplicaCount, Is.Zero);
+            Physics.SyncTransforms();
+            Assert.That(world.RaycastAll(new Vector3(601, 1, 100), Vector3.right, 10, ~0, QueryTriggerInteraction.Ignore)
+                .Any(h => h.collider == target.GetComponent<Collider>()), Is.True, "Periodic queries do not require proxies.");
+        }
+
+        [Test] public void ContactOnlyImagesContainOnlyCollisionHierarchyAndResolveTheOriginal()
+        {
+            var target = Entity(new Vector3(5, 1, 100)); target.gameObject.AddComponent<MapTestProbe>();
+            var decoration = GameObject.CreatePrimitive(PrimitiveType.Sphere); decoration.transform.SetParent(target.transform);
+            Object.DestroyImmediate(decoration.GetComponent<Collider>());
+            decoration.AddComponent<Light>(); decoration.AddComponent<AudioSource>();
+            var pawn = Entity(new Vector3(599, 1, 100)); pawn.RequiresContactReplicas = true;
+            var system = ContactSystem(pawn, false); system.RefreshContacts();
+            var copy = system.Replicas.Single(r => r.Authority == target);
+            Assert.That(copy.HasPresentation, Is.False);
+            Assert.That(target.Images, Is.Empty, "Contact-only proxies must not enter presentation/vision image lists.");
+            Assert.That(copy.transform.childCount, Is.Zero, "Decorative transforms are not needed for native contacts.");
+            Assert.That(copy.GetComponentsInChildren<Renderer>(true), Is.Empty);
+            Assert.That(copy.GetComponentsInChildren<Light>(true), Is.Empty);
+            Assert.That(copy.GetComponentsInChildren<AudioSource>(true), Is.Empty);
+            Assert.That(copy.GetComponentsInChildren<Rigidbody>(true), Is.Empty);
+            Assert.That(copy.GetComponents<MonoBehaviour>().Select(x => x.GetType()), Is.EqualTo(new[] { typeof(MapReplica) }));
+            Physics.SyncTransforms();
+            Assert.That(Physics.Raycast(new Vector3(601, 1, 100), Vector3.right, out var hit, 10), Is.True);
+            Assert.That(MapInteractions.Find(hit.collider), Is.SameAs(copy));
+            Assert.That(Kocp.Spatial.WorldSpace.Source(hit.collider.transform), Is.SameAs(target.transform));
+            Assert.That(copy.Apply(new MapEffect("contact", 1, hit.point, new Vector3(601, 1, 100)), new MapInteraction()), Is.True);
+            Assert.That(target.GetComponent<MapTestProbe>().Hits, Is.EqualTo(1));
+        }
+
+        [Test] public void PhysicsRefreshUpdatesContactShapesWithoutReplayingPresentation()
+        {
+            var target = Entity(new Vector3(5, 1, 100)); var probe = target.gameObject.AddComponent<MapTestProbe>();
+            var pawn = Entity(new Vector3(599, 1, 100)); pawn.RequiresContactReplicas = true;
+            var system = ContactSystem(pawn); system.Observer.position = pawn.transform.position; system.Refresh();
+            var copy = system.Replicas.Single(r => r.Authority == target); int updates = probe.PresentationUpdates;
+            target.transform.position += Vector3.right;
+            target.GetComponent<BoxCollider>().size = new Vector3(2, 3, 4);
+            var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", Color.magenta);
+            target.GetComponent<Renderer>().SetPropertyBlock(block);
+            system.RefreshContacts(); system.RefreshContacts();
+            Assert.That(copy.transform.position, Is.EqualTo(target.transform.position + Vector3.right * 600));
+            Assert.That(copy.GetComponent<BoxCollider>().size, Is.EqualTo(new Vector3(2, 3, 4)));
+            Assert.That(probe.PresentationUpdates, Is.EqualTo(updates));
+            copy.GetComponent<Renderer>().GetPropertyBlock(block); Assert.That(block.GetColor("_BaseColor"), Is.Not.EqualTo(Color.magenta));
+            system.Refresh();
+            Assert.That(probe.PresentationUpdates, Is.EqualTo(updates + 1));
+            copy.GetComponent<Renderer>().GetPropertyBlock(block); Assert.That(block.GetColor("_BaseColor"), Is.EqualTo(Color.magenta));
+        }
+
+        [Test] public void OneImageChangesPurposeWithoutDuplicateEndpointsOrStaleVisualRegistration()
+        {
+            var target = Entity(new Vector3(5, 1, 100));
+            var pawn = Entity(new Vector3(599, 1, 100)); pawn.RequiresContactReplicas = true;
+            var system = ContactSystem(pawn); system.Refresh();
+            var contact = system.Replicas.Single(r => r.Authority == target); Assert.That(contact.HasPresentation, Is.False);
+            system.Observer.position = pawn.transform.position; system.Refresh();
+            var visual = system.Replicas.Single(r => r.Authority == target);
+            Assert.That(contact == null, Is.True); Assert.That(visual.HasPresentation, Is.True);
+            Assert.That(target.Images.Single(), Is.SameAs(visual.transform));
+            system.Observer.position = new Vector3(300, 0, 200); system.Refresh();
+            Assert.That(visual == null, Is.True); Assert.That(target.Images.Count(), Is.Zero);
+            Assert.That(system.Replicas.Single(r => r.Authority == target).HasPresentation, Is.False);
+            target.gameObject.SetActive(false);
+            // Runtime callbacks are not driven in this EditMode fixture; test the explicit refresh contract.
+            system.RefreshContacts();
+            Assert.That(system.Replicas.Any(r => r.Authority == target), Is.False);
+        }
+
+        [Test] public void ContactNeighborhoodFollowsRagdollAnchorAndMapRebuildReleasesIt()
+        {
+            var target = Entity(new Vector3(5, 1, 100));
+            var pawn = Entity(new Vector3(300, 1, 100)); pawn.RequiresContactReplicas = true;
+            var anchor = Track(new GameObject("Physical body")).transform; anchor.position = new Vector3(599, 1, 100);
+            pawn.WrapAnchor = anchor;
+            var system = ContactSystem(pawn, false); system.RefreshContacts();
+            Assert.That(system.Replicas.Any(r => r.Authority == target), Is.True);
+            anchor.position = pawn.transform.position; system.RefreshContacts();
+            Assert.That(system.ReplicaCount, Is.Zero);
+            anchor.position = new Vector3(599, 1, 100); system.RefreshContacts();
+            Assert.That(system.ReplicaCount, Is.GreaterThan(0));
+            world.Build(new Provider());
+            Assert.That(system.ReplicaCount, Is.Zero, "Topology rebuild must immediately invalidate both purposes.");
+        }
+
+        [Test] public void NativeControllerIsBlockedByContactImageOutsideTheCamera()
+        {
+            var target = Entity(new Vector3(5, 1, 100)); target.GetComponent<BoxCollider>().size = new Vector3(1, 4, 4);
+            var pawn = Track(new GameObject("Native mover")).AddComponent<MapEntity>();
+            pawn.transform.position = new Vector3(599, 1, 100); pawn.RequiresContactReplicas = true; pawn.Bind(world);
+            var capsule = pawn.gameObject.AddComponent<CharacterController>(); capsule.radius = .4f; capsule.height = 2;
+            var system = ContactSystem(pawn); system.RefreshContacts(); Physics.SyncTransforms();
+            capsule.Move(Vector3.right * 10);
+            Assert.That(pawn.transform.position.x, Is.InRange(600, 604.2f), "Native movement must hit the image wall before wrapping.");
+            pawn.WrapNow(); Assert.That(pawn.transform.position.x, Is.LessThan(4.3f));
+        }
     }
 }

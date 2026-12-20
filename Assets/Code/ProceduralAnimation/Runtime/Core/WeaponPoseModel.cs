@@ -22,20 +22,43 @@ namespace Kocp.ProceduralAnimation
             float aimYaw = Mathf.Clamp(Mathf.Atan2(localAim.x, localAim.z) * Mathf.Rad2Deg, -settings.MaximumYaw, settings.MaximumYaw);
             float aimPitch = Mathf.Clamp(-Mathf.Atan2(localAim.y, new Vector2(localAim.x, localAim.z).magnitude) * Mathf.Rad2Deg,
                 -settings.MaximumPitch, settings.MaximumPitch);
-            float targetYaw = Mathf.Lerp(aimYaw, d.CarryYaw, carry);
+            float targetYaw = Mathf.Lerp(aimYaw, -d.CarryYaw, carry);
             float targetPitch = Mathf.Lerp(Mathf.Lerp(settings.ReadyPitch, aimPitch, input.Aim), d.CarryPitch, carry);
             if (!initialized) { yaw = targetYaw; pitch = targetPitch; initialized = true; }
             float response = Mathf.Lerp(12, 35, input.Aim);
             yaw = AnimationMath.Damp(yaw, targetYaw, response, dt); pitch = AnimationMath.Damp(pitch, targetPitch, response, dt);
-            Quaternion rotation = frame.Rotation * Quaternion.Euler(pitch, yaw, d.CarryRoll * carry * detail);
+            Quaternion rotation = frame.Rotation * Quaternion.Euler(pose.WeaponCarryEuler) * Quaternion.Euler(pitch, yaw, -d.CarryRoll * carry * detail);
             if (grips.HasStock)
-                anchor = Vector3.Lerp(ShoulderContact(frame, m, pose) - rotation * (grips.StockPosition * m.Size * frame.Scale), anchor, carry);
+                anchor = ShoulderContact(frame, m, pose) - rotation * (grips.StockPosition * m.Size * frame.Scale);
             pose.WeaponPose = new Pose(anchor + rotation * (recoil.Position * m.Size * frame.Scale), rotation * Quaternion.Euler(recoil.Euler));
+            pose.WeaponPose.position = ReachableAnchor(frame, m, pose, grips.LeftPosition * m.Size, grips.RightPosition * m.Size);
+        }
+        // Keep the rigid weapon in reach instead of asking IK to stretch or detach a wrist.
+        // Leave a small bend while using the same workspace in standalone and equipped poses.
+        public static Vector3 ReachableAnchor(CharacterFrame frame, SkeletonMetrics m, CharacterPose pose,
+            Vector3 leftGrip, Vector3 rightGrip, bool leftHeld = true, bool rightHeld = true)
+        {
+            Vector3 anchor = pose.WeaponPose.position;
+            for (int i = 0; i < 4; i++)
+            {
+                if (leftHeld) Constrain(leftGrip, HandSide.Left, m.LeftArmLength);
+                if (rightHeld) Constrain(rightGrip, HandSide.Right, m.RightArmLength);
+            }
+            void Constrain(Vector3 local, HandSide side, float length)
+            {
+                Vector3 shoulder = frame.Point(PoseComposer.ArmOrigin(side, m, pose));
+                Vector3 reach = anchor + pose.WeaponPose.rotation * (local * frame.Scale) - shoulder;
+                anchor -= reach - Vector3.ClampMagnitude(reach, length * frame.Scale * .98f - .0001f * frame.Scale);
+            }
+            return anchor;
         }
         public static Vector3 ShoulderContact(CharacterFrame frame, SkeletonMetrics m, CharacterPose pose)
         {
-            Vector3 shoulder = m.RightShoulder + new Vector3(-Mathf.Sign(m.RightShoulder.x) * .035f, -.045f, -.02f) * m.Size;
-            return frame.Point(PoseComposer.ArmPoint(HandSide.Right, shoulder, m, pose));
+            HandSide side = WeaponHandRoles.ShoulderFor(m);
+            Vector3 origin = side == HandSide.Left ? m.LeftShoulder : m.RightShoulder;
+            // The butt belongs in the anterior shoulder pocket, not behind the arm joint.
+            Vector3 shoulder = origin + new Vector3(-Mathf.Sign(origin.x) * .035f, -.045f, .055f) * m.Size;
+            return frame.Point(PoseComposer.ArmPoint(side, shoulder, m, pose));
         }
         public static Quaternion ReadyRotation(CharacterFrame frame, float downwardPitch, Vector3 aimDirection)
         {

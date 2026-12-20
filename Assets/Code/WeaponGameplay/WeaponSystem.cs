@@ -1,5 +1,6 @@
 using System;
 using Kocp.WeaponAssets;
+using Kocp.Combat;
 using UnityEngine;
 
 namespace Kocp.WeaponGameplay
@@ -10,8 +11,14 @@ namespace Kocp.WeaponGameplay
         readonly WeaponState[] states;
         bool triggerHeld, triggerPressed, wasTriggerHeld, sprinting;
         float clock, cycleRemaining, cycleDuration, semiPending;
+        int burstRemaining;
+        float burstReadyTime;
         int pendingIndex = -1;
         bool pendingHolster, processingShot;
+        bool requestedAim, requestedMove;
+        float nextDeniedTrace;
+        public Transform DiagnosticOwner;
+        public string DiagnosticRole = "actor";
         WeaponAccuracyState requestedAccuracyState = WeaponAccuracyState.Unaimed;
 
         public Func<bool> ActionReady;
@@ -24,7 +31,8 @@ namespace Kocp.WeaponGameplay
         public WeaponReloadSession Reload { get; private set; }
         public bool Holstered { get; private set; }
         public bool IsReloading => Reload.Active;
-        public bool WantsFire => State.Definition.fireMode == WeaponFireMode.Automatic ? triggerHeld : semiPending > 0;
+        public bool IsSprinting => sprinting;
+        public bool WantsFire => State.Definition.fireMode == WeaponFireMode.Automatic ? triggerHeld : semiPending > 0 || burstRemaining > 0;
         public Vector3 InputAimPoint { get; private set; }
         public Vector3 EffectiveAimPoint => AimPointResolver != null
             ? AimPointResolver(InputAimPoint + State.RecoilOffset) : InputAimPoint + State.RecoilOffset;
@@ -48,17 +56,20 @@ namespace Kocp.WeaponGameplay
         }
 
         public WeaponState StateAt(int index) => states[index];
-        public float CurrentAccuracy(float suppression) => State.Accuracy * suppression;
+        public float SpreadHalfAngleDegrees(float suppression) => WeaponBallistics.IsProjectile(State.Definition.delivery)
+            ? 0 : State.EffectiveHalfAngleDegrees(suppression);
         public void SetCommand(bool held, bool pressed, bool sprint, Vector3 aim, bool aiming = false, bool moving = false)
         {
             triggerHeld = held; triggerPressed |= pressed; sprinting = sprint; InputAimPoint = aim;
+            requestedAim = aiming; requestedMove = moving;
             requestedAccuracyState = aiming && !moving && !sprint ? WeaponAccuracyState.Aimed : WeaponAccuracyState.Unaimed;
             ApplyAccuracyState();
         }
         void ApplyAccuracyState() => State.SetAccuracyState(Holstered || IsReloading ? WeaponAccuracyState.Unaimed : requestedAccuracyState);
         public void SetAimPoint(Vector3 aim) => InputAimPoint = aim;
+        public void SetAimAngularSpeed(float degreesPerSecond) => State.SetAimAngularSpeed(degreesPerSecond);
         public void ClearCommand()
-        { triggerHeld = triggerPressed = wasTriggerHeld = false; semiPending = 0; }
+        { triggerHeld = triggerPressed = wasTriggerHeld = false; semiPending = 0; burstRemaining = 0; }
 
         public void RequestEquip(int index)
         {
@@ -81,14 +92,15 @@ namespace Kocp.WeaponGameplay
         public bool RequestReload()
         {
             if (Holstered || sprinting || cycleRemaining > 0 || !Ready) return false;
-            semiPending = 0; bool started = Reload.Begin(); ApplyAccuracyState(); return started;
+            semiPending = 0; burstRemaining = 0; bool started = Reload.Begin(); ApplyAccuracyState(); return started;
         }
 
         public bool CancelReload() => Reload.Cancel();
-        public void Suspend() { Reload.Cancel(true); ClearCommand(); requestedAccuracyState = WeaponAccuracyState.Unaimed; ApplyAccuracyState(); }
+        public void Suspend() { Reload.Cancel(true); ClearCommand(); State.SetAimAngularSpeed(0); requestedAccuracyState = WeaponAccuracyState.Unaimed; ApplyAccuracyState(); }
 
         void EquipNow(int index)
         {
+            State.SetAimAngularSpeed(0);
             State.SetAccuracyState(WeaponAccuracyState.Unaimed);
             Equipping?.Invoke();
             CurrentIndex = index; pendingIndex = -1; cycleRemaining = 0; wasTriggerHeld = false; Holstered = false;
@@ -126,7 +138,8 @@ namespace Kocp.WeaponGameplay
             }
             ApplyAccuracyState();
             semiPending = Mathf.Max(0, semiPending - dt);
-            if (triggerPressed && !wasTriggerHeld) semiPending = .22f;
+            if (sprinting) { burstRemaining = 0; semiPending = 0; }
+            if (triggerPressed && !wasTriggerHeld && !sprinting && burstRemaining == 0) semiPending = .22f;
             wasTriggerHeld = triggerHeld; triggerPressed = false;
             if (triggerHeld && IsReloading && State.Definition.animationProfile.feedStyle == FeedStyle.Tube && State.Rounds > 0)
                 Reload.Cancel();
@@ -134,6 +147,7 @@ namespace Kocp.WeaponGameplay
 
         void StartCycle()
         {
+            if(State.Definition.animationProfile&&State.Definition.animationProfile.feedStyle==FeedStyle.Crossbow&&State.Rounds==0)return;
             cycleDuration = State.Definition.manualCycle ? State.Definition.cycleSeconds : Mathf.Min(.09f, State.Definition.secondsPerShot * .65f);
             cycleRemaining = cycleDuration;
         }
@@ -144,23 +158,90 @@ namespace Kocp.WeaponGameplay
             var state = State;
             var definition = state.Definition;
             bool allowed = permitted && !Holstered && !sprinting && pendingIndex < 0 && !pendingHolster && Ready;
-            if (processingShot || !WantsFire || !state.CanFire(clock, allowed)) return false;
+            if (processingShot || !WantsFire || !state.CanFire(clock, allowed))
+            {
+                TraceDenied(processingShot ? "reentrant" : Holstered ? "holstered" : sprinting ? "sprinting" :
+                    !allowed ? "not_permitted_or_action_busy" : state.Reloading ? "reloading" : !state.MechanismReady ? "mechanism_not_ready" :
+                    state.Rounds <= 0 ? "empty" : "cooldown_or_no_pending_trigger");
+                return false;
+            }
+            if (definition.fireMode == WeaponFireMode.Burst && burstRemaining == 0 && clock < burstReadyTime) return false;
             if (world == null) throw new ArgumentNullException(nameof(world));
             Vector3 cursor = EffectiveAimPoint;
             uint seed = unchecked((uint)randomSeed + (uint)(state.ShotCount + 1) * 747796405u + (uint)CurrentIndex * 2891336453u);
             processingShot = true;
+            using var traceScope = CombatTrace.BeginShot();
             try
             {
-                LastShot = world.Resolve(new WeaponFireContext(definition, origin, aimOrigin, cursor, state.Bloom, suppression, seed, state.StanceLoss));
+                if (CombatTrace.Enabled)
+                {
+                    var record = TraceState("shot_begin");
+                    record.seed = seed; record.origin = origin; record.aimOrigin = aimOrigin; record.effectiveAim = cursor;
+                    record.suppression = suppression;
+                    record.weaponShot = state.ShotCount + 1; record.cameraAimProjection = AimPointResolver != null;
+                    record.spreadHalfAngleDegrees = SpreadHalfAngleDegrees(suppression);
+                    CombatTrace.Write(record);
+                }
+                LastShot = world.Resolve(new WeaponFireContext(definition, origin, aimOrigin, cursor, state.BloomDegrees, suppression, seed, state.StanceSpreadDegrees));
                 state.TryFire(clock, true);
-                state.AddGunplayImpulse(GunplayMath.ShotUp(cursor - origin));
+                if (CombatTrace.Enabled)
+                {
+                    var record = TraceState("shot_end");
+                    record.seed = seed; record.blocked = LastShot.Blocked; record.hitPellets = LastShot.Hits;
+                    record.origin = origin; record.aimOrigin = aimOrigin; record.effectiveAim = LastShot.Cursor;
+                    record.suppression = suppression; record.cameraAimProjection = AimPointResolver != null;
+                    record.spreadHalfAngleDegrees = LastShot.SpreadHalfAngleDegrees;
+                    record.healthDamage = LastShot.HealthDamage; record.armorDamage = LastShot.ArmorDamage;
+                    record.reason = WeaponBallistics.IsProjectile(definition.delivery) ? "projectile_launched" : "resolved";
+                    foreach (var pellet in LastShot.Pellets) { record.healthLost += pellet.Damage.HealthLost; record.deferredDamage += pellet.Damage.DeferredDamage; }
+                    CombatTrace.Write(record);
+                }
+                if (definition.fireMode == WeaponFireMode.Burst)
+                {
+                    if (burstRemaining == 0) burstRemaining = definition.burstCount;
+                    burstRemaining--;
+                    if (state.Rounds == 0) burstRemaining = 0;
+                    if (burstRemaining == 0) burstReadyTime = clock + definition.burstRecovery;
+                }
+                Vector3 direction=(cursor-origin).normalized,up=GunplayMath.ShotUp(direction);
+                state.AddGunplayImpulse(up,seed,suppression,Vector3.Cross(up,direction));
                 semiPending = 0; StartCycle();
                 GunplayResolved?.Invoke(LastShot);
                 // One event per accepted shell, regardless of pellet count.
                 ShotFired?.Invoke(new WeaponShot(definition.id, origin, LastShot.Pellets[0].End, LastShot.Hits > 0));
                 return true;
             }
+            catch (Exception e)
+            {
+                if (CombatTrace.Enabled) { var record = TraceState("shot_error"); record.reason = e.GetType().Name + ": " + e.Message; CombatTrace.Write(record); }
+                throw;
+            }
             finally { processingShot = false; }
+        }
+
+        public void TraceDenied(string reason)
+        {
+            if (!CombatTrace.Enabled || (!triggerHeld && !WantsFire) || clock < nextDeniedTrace) return;
+            nextDeniedTrace = clock + .5f;
+            var record = TraceState("fire_gate"); record.reason = reason; CombatTrace.Write(record);
+        }
+        WeaponShotTrace TraceState(string kind)
+        {
+            var s = State; var d = s.Definition;
+            return new WeaponShotTrace { kind = kind, weapon = d.id, delivery = d.delivery.ToString(),
+                spreadModel = WeaponBallistics.IsProjectile(d.delivery) ? "projectile_launch" : "angular_ray_v1",
+                shooter = DiagnosticOwner ? DiagnosticOwner.gameObject.GetInstanceID() : 0,
+                shooterName = DiagnosticOwner ? DiagnosticOwner.name : "standalone", role = DiagnosticRole,
+                scene = DiagnosticOwner ? DiagnosticOwner.gameObject.scene.path : null,
+                rounds = s.Rounds, reserve = s.Reserve, weaponShot = s.ShotCount, pellets = d.pellets,
+                inputAim = InputAimPoint, recoil = s.RecoilOffset, accuracyState = s.AccuracyState.ToString(),
+                aimedHalfAngleDegrees = d.aimedHalfAngleDegrees, maxHalfAngleDegrees = d.maxHalfAngleDegrees,
+                bloomDegrees = s.BloomDegrees, stanceSpreadDegrees = s.StanceSpreadDegrees,
+                aimAngularSpeed = s.AimAngularSpeed, turnSpreadDegrees = s.TurnSpreadDegrees, recoveryHalfAngleDegrees = s.RecoveryHalfAngleDegrees,
+                damage = d.damage, penetration = d.penetration, range = d.range, secondsPerShot = d.secondsPerShot,
+                unaimedHalfAngleDegrees = d.unaimedHalfAngleDegrees, bloomPerShotDegrees = d.bloomPerShotDegrees,
+                spreadRecoveryRate = d.spreadRecoveryRate, recoilPerShot = d.recoilPerShot,
+                aiming = requestedAim, moving = requestedMove, sprinting = sprinting };
         }
     }
 }

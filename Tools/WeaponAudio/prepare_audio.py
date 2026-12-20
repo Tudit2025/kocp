@@ -11,7 +11,7 @@ BANKS=[('Carbine300','T_27P.wav',.78),('Rifle556','D_32P.wav',.78),('Rifle762','
        ('SMG9','G_31P.wav',.68),('PDW','P_30P.wav',.65),('ShotgunSemi','O_21P.wav',1.0),
        ('ShotgunPump','K_22P.wav',1.0),('HeavyRifle','W_29P.wav',1.10)]
 MAPPINGS=[('300ss','Carbine300',1,0),('bcar','HeavyRifle',1.02,0),('bm4','ShotgunSemi',1,0),
-          ('gali','Rifle762',1,0),('hka','Rifle556',1,0),('hks','SMG9',1,0),('hkt','PDW',1.08,-1),
+          ('gali','Rifle556',1,0),('hka','Rifle556',1,0),('hks','SMG9',1,0),('hkt','PDW',1.08,-1),
           ('m500','ShotgunPump',1,0),('rambo','HeavyRifle',.95,-1),('sbar','Rifle556',.97,0),
           ('sr25sr93j1','HeavyRifle',1,0),('sscm','HeavyRifle',.92,1)]
 

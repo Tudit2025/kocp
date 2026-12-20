@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_sw686
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: sw686
+  displayName: S&W 686
+  visualPrefab: {fileID: 394135347858149169, guid: 611fe7f7134f9934cb887611ba1e8375, type: 3}
+  animationProfile: {fileID: 11400000, guid: 30035fc0b65bafa4488996c21c002e07, type: 2}
+  fireMode: 0
+  slot: 1
+  delivery: 0
+  burstCount: 3
+  burstRecovery: 0.24
+  hudIcon: {fileID: 2800000, guid: 751c6246128d5ca41bfe3eac49c82abd, type: 3}
+  projectileSpeed: 40
+  blastRadius: 4
+  capacity: 6
+  initialReserve: 24
+  pellets: 1
+  secondsPerShot: 0.24
+  damage: 40
+  range: 45
+  manualCycle: 0
+  cycleSeconds: 0.52
+  gunplayVersion: 6
+  penetration: 1
+  aimedHalfAngleDegrees: 0.88
+  unaimedHalfAngleDegrees: 3.52
+  maxHalfAngleDegrees: 6.16
+  bloomPerShotDegrees: 0.5443299
+  spreadRecoveryRate: 6.8041237
+  rotationAccuracyMaxLoss: 0.21666667
+  recoilPerShot: 0.14
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  impactImpulsePerDamage: 1.1
+  shotAudio: {fileID: 11400000, guid: 7e1d8ce7a52c371459801425c7adfa5b, type: 2}
+  shotPitch: 1
+  shotGainDb: 0

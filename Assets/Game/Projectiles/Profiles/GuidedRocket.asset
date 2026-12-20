@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: GuidedRocket
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: GUIDED
+  Motion: 2
+  Trigger: 2
+  FuseSeconds: 2.5
+  MaximumLifetime: 8
+  ArmingSeconds: 0
+  Radius: 0.07
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0.35
+  BodyPrefab: {fileID: 3722019556356861266, guid: 9c7345c0c7f4dc94987903c65c71e579, type: 3}
+  TrailPrefab: {fileID: 559477708131019423, guid: fcc4a9baa37be044f95e24d9970fbcce, type: 3}
+  ExplosionPrefab: {fileID: 1831934746515649757, guid: 1f4397551a6eb91479cd3f8e7f47ea0b, type: 3}
+  EffectScale: 1.5
+  ShowWarning: 1
+  WarningColor: {r: 1, g: 0.69, b: 0.18, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 (CC0): https://kenney.nl/assets/particle-pack
+    ; layering reference: CFXR Explosion / Explosion Smoke / Fireball + Fire Trail,
+    https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Project-authored
+    Shuriken emitters; no CFX textures, shaders or prefabs redistributed.'

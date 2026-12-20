@@ -88,8 +88,12 @@ namespace Kocp.WeaponGameplay
                 case "InsertMagazine":state.Insert(state.Definition.capacity);state.MagazineInstalled=true;break;
                 case "InsertShell":state.Insert(1);break;
                 case "OpenCover":state.CoverOpen=true;break;
+                case "OpenAction":state.CoverOpen=true;break;
+                case "LoadCylinder":state.Insert(state.Definition.capacity);break;
+                case "LoadRound":state.Insert(1);break;
                 case "SeatBelt":state.Insert(state.Definition.capacity);break;
                 case "CloseCover":state.CoverOpen=false;break;
+                case "CloseAction":state.CoverOpen=false;break;
                 case "CycleAction":state.CompleteCycle();break;
             }
         }

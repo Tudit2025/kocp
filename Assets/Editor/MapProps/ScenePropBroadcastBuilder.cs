@@ -18,7 +18,7 @@ namespace Kocp.MapProps.Editor
             Catalog catalog=JsonUtility.FromJson<Catalog>(File.ReadAllText(Path.Combine(Root,"catalog.json")));
             Report existing=JsonUtility.FromJson<Report>(File.ReadAllText(Output+"/BuildReport.json"));
             entries=existing.entries.ToList();
-            materials=AssetDatabase.FindAssets("t:Material",new[]{MaterialRoot+"/Materials"}).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).ToDictionary(m=>m.name.Substring(2),m=>m);
+            materials = MapSurfaceLibrary.Load();
             if(materials.Count!=73)throw new InvalidOperationException("Expected the supplied material library");
             Item item=catalog.items.Single(i=>i.id=="broadcast");
             string variant=item.variants.Single(),name=item.id+"_"+variant;

@@ -41,10 +41,10 @@ namespace Kocp.PlayerVisualHints.Tests
         }
 
         [Test]
-        public void PredictorAndRendererDependOnlyOnVisualContracts()
+        public void PredictorAndRendererDependOnlyOnVisualAndSpatialContracts()
         {
             var refs = typeof(PlayerThrowPreviewHint).Assembly.GetReferencedAssemblies().Select(a => a.Name);
-            Assert.That(refs.Any(n => n.StartsWith("Kocp.") && n != "Kocp.PlayerVisualHints"), Is.False);
+            Assert.That(refs.Any(n => n.StartsWith("Kocp.") && n != "Kocp.PlayerVisualHints" && n != "Kocp.Spatial"), Is.False);
         }
         [Test]
         public void GravityAndInheritedVelocityUseFixedStepBallistics()
@@ -54,6 +54,30 @@ namespace Kocp.PlayerVisualHints.Tests
             Assert.That(Vector3.Distance(model.Points[model.Points.Count - 1], new Vector3(2, -2.1f, 8)), Is.LessThan(.001f));
             Assert.That(model.HasImpact, Is.False); Assert.That(model.FlightTime, Is.EqualTo(1).Within(.0001));
         }
+        [Test]
+        public void PreviewClipsAtActorRangeEvenWithoutGroundAndDoesNotInventAnImpact()
+        {
+            var origin = Offset + new Vector3(.3f, 1.6f, .2f);
+            var launch = new PlayerThrowPreviewState(origin, new Vector3(0, 6, 10), Physics.gravity, .11f, 2.5f,
+                maximumHorizontalRange: 15, rangeOrigin: Offset);
+            var model = new ThrowPreviewModel(); model.Predict(launch, new EmptySpace(), .02f);
+            Assert.That(model.HasImpact, Is.False);
+            foreach (var point in model.Points)
+                Assert.That(Vector3.ProjectOnPlane(point - Offset, Vector3.up).magnitude, Is.LessThanOrEqualTo(15.001f));
+            Assert.That(Vector3.ProjectOnPlane(model.Points.Last() - Offset, Vector3.up).magnitude, Is.EqualTo(15).Within(.001f));
+        }
+
+        [Test]
+        public void RangeLimitStillReportsAnObstacleBeforeTheBoundary()
+        {
+            Box(new Vector3(0, 1, 5), new Vector3(2, 2, .1f));
+            var launch = new PlayerThrowPreviewState(Offset + Vector3.up, Vector3.forward * 20, Vector3.zero, .11f, 2.5f,
+                collisionMask: 1 << Layer, releaseMask: 1 << Layer, maximumHorizontalRange: 15, rangeOrigin: Offset);
+            var model = new ThrowPreviewModel(); model.Predict(launch, new PhysicsThrowPreviewCollision(), .02f);
+            Assert.That(model.HasImpact, Is.True);
+            Assert.That(model.Impact.Center.z - Offset.z, Is.LessThan(5));
+        }
+
         [Test]
         public void SphereStopsAtGroundAndReportsSurfaceContactNotCenter()
         {

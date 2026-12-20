@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: round_concussion
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: CONCUSS ROUND
+  Id: round_concussion
+  Family: 1
+  Payload: {fileID: 11400000, guid: eda3c3adeb494dc4da334654e786e7cb, type: 2}
+  HudIcon: {fileID: 2800000, guid: e3ef1aafaeac1294e880c250b33d919c, type: 2}
+  EffectLabel: CONCUSS
+  Motion: 0
+  Radius: 0.075
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0.42
+  BodyPrefab: {fileID: 8319712198635924415, guid: 6801c09e23800fa47b1dd6207f3fada7, type: 3}
+  TrailPrefab: {fileID: 5214865021017200607, guid: d253a367622eddf47a8d755897793ee2, type: 3}
+  ExplosionPrefab: {fileID: 9183273247165306096, guid: 083ed8f6a945337499f9e440b2c5b91a, type: 3}
+  EffectScale: 1
+  ShowWarning: 1
+  WarningColor: {r: 1, g: 0.86, b: 0.38, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

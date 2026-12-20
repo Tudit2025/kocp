@@ -22,7 +22,7 @@ namespace Kocp.ProceduralAnimation
         readonly Dictionary<Behaviour,bool> behaviours = new Dictionary<Behaviour,bool>();
         readonly Dictionary<Collider,bool> rootColliders = new Dictionary<Collider,bool>();
         readonly Dictionary<SkinnedMeshRenderer,bool> renderers = new Dictionary<SkinnedMeshRenderer,bool>();
-        Transform weapon;
+        Transform weapon, weaponHand;
         Vector3 weaponLocalPosition, gripOffset; Quaternion weaponLocalRotation, gripRotation;
         bool weaponActive;
 
@@ -50,7 +50,8 @@ namespace Kocp.ProceduralAnimation
             {
                 weapon = Animation.Weapon.transform;
                 weaponLocalPosition = weapon.localPosition; weaponLocalRotation = weapon.localRotation; weaponActive = weapon.gameObject.activeSelf;
-                var hand = rig[BoneId.RightHand].Transform;
+                var hand = rig[WeaponHandRoles.PrimaryFor(rig.CreateMetrics()) == HandSide.Left ? BoneId.LeftHand : BoneId.RightHand].Transform;
+                weaponHand = hand;
                 gripOffset = hand.InverseTransformPoint(weapon.position); gripRotation = Quaternion.Inverse(hand.rotation) * weapon.rotation;
             }
             behaviours.Clear(); rootColliders.Clear(); renderers.Clear();
@@ -79,7 +80,7 @@ namespace Kocp.ProceduralAnimation
             if (!IsRagdoll) return;
             physics.SetDynamic(false);
             if (weapon) { weapon.SetLocalPositionAndRotation(weaponLocalPosition, weaponLocalRotation); weapon.gameObject.SetActive(weaponActive); }
-            weapon = null;
+            weapon = weaponHand = null;
             IsRagdoll = false;
             Animation.SetPhysicsOwnership(false);
             foreach (var entry in rootColliders) if (entry.Key) entry.Key.enabled = entry.Value;
@@ -96,7 +97,7 @@ namespace Kocp.ProceduralAnimation
         public void SyncAttachments()
         {
             if (!IsRagdoll || !weapon) return;
-            var hand = Animation.Rig[BoneId.RightHand].Transform;
+            var hand = weaponHand;
             weapon.SetPositionAndRotation(hand.TransformPoint(gripOffset), hand.rotation * gripRotation);
         }
         static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);

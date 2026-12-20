@@ -39,6 +39,7 @@ namespace Kocp.PlayerVisualHints.Trajectory
             if (!float.IsFinite(step) || step <= 0 || maxSteps < 1) throw new ArgumentOutOfRangeException(nameof(step));
             if (!collision.CanRelease(launch)) { ReleaseBlocked = true; return; }
             Vector3 position = launch.Origin, velocity = launch.Velocity;
+            if (HorizontalDistanceSquared(position, launch.RangeOrigin) > launch.MaximumHorizontalRange * launch.MaximumHorizontalRange) return;
             points.Add(position);
             for (int i = 0; i < maxSteps && FlightTime < launch.Lifetime; i++)
             {
@@ -46,6 +47,17 @@ namespace Kocp.PlayerVisualHints.Trajectory
                 // The supported Rigidbody projectile uses zero drag and gravity-before-position integration.
                 velocity += launch.Gravity * dt;
                 Vector3 next = position + velocity * dt;
+                bool rangeLimit = HorizontalDistanceSquared(next, launch.RangeOrigin) > launch.MaximumHorizontalRange * launch.MaximumHorizontalRange;
+                if (rangeLimit)
+                {
+                    // Intersect this sample segment with the horizontal range circle, without extending the preview.
+                    Vector3 offset = position - launch.RangeOrigin, segment = next - position;
+                    offset.y = segment.y = 0;
+                    float a = segment.sqrMagnitude, b = Vector3.Dot(offset, segment);
+                    float c = offset.sqrMagnitude - launch.MaximumHorizontalRange * launch.MaximumHorizontalRange;
+                    float fraction = Mathf.Clamp01((-b + Mathf.Sqrt(Mathf.Max(0, b * b - a * c))) / a);
+                    next = Vector3.Lerp(position, next, fraction); dt *= fraction;
+                }
                 float length = Vector3.Distance(position, next);
                 if (length > .000001f && collision.Sweep(position, next, launch.Radius, out var hit))
                 {
@@ -55,8 +67,14 @@ namespace Kocp.PlayerVisualHints.Trajectory
                 }
                 if (length > .000001f) points.Add(next);
                 position = next; FlightTime += dt;
+                if (rangeLimit) return;
             }
             // No collision before fuse expiry / the sample budget: deliberately no invented landing marker.
+        }
+        static float HorizontalDistanceSquared(Vector3 point, Vector3 origin)
+        {
+            Vector3 offset = point - origin;
+            return offset.x * offset.x + offset.z * offset.z;
         }
     }
 }

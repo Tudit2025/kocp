@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64292d625d871f94e994d8c3bcde11f7, type: 3}
+  m_Name: WD_r10
+  m_EditorClassIdentifier: Kocp.WeaponGameplay::Kocp.WeaponGameplay.WeaponDefinition
+  id: r10
+  displayName: Ravin R10
+  visualPrefab: {fileID: 8700394663936565214, guid: b8d1374b0a23bfe43aaa28e20b33fe40, type: 3}
+  animationProfile: {fileID: 11400000, guid: baa0ea89e635c1740b28db1fab3c5c3a, type: 2}
+  fireMode: 0
+  slot: 2
+  delivery: 1
+  burstCount: 3
+  burstRecovery: 0.24
+  hudIcon: {fileID: 2800000, guid: ea5f8caf010422d4fa211a3d743af260, type: 3}
+  projectileSpeed: 22
+  blastRadius: 3
+  projectileProfile: {fileID: 11400000, guid: 2d4e7d1b703a8644289e1f8ea0cfee59, type: 2}
+  projectileLaunch:
+    Trigger: 2
+    FuseSeconds: 2.5
+    MaximumLifetime: 8
+    ArmingSeconds: 0
+  capacity: 1
+  initialReserve: 3
+  pellets: 1
+  secondsPerShot: 0.65
+  damage: 24
+  range: 70
+  manualCycle: 0
+  cycleSeconds: 0.52
+  gunplayVersion: 6
+  penetration: 3
+  aimedHalfAngleDegrees: 0.88
+  unaimedHalfAngleDegrees: 3.52
+  maxHalfAngleDegrees: 6.16
+  bloomPerShotDegrees: 0.53877551
+  spreadRecoveryRate: 6.7346939
+  rotationAccuracyMaxLoss: 0.21666667
+  recoilPerShot: 0.1
+  recoilRecovery: 0.65
+  maximumRecoil: 1.2
+  pelletSpacingDegrees: 3
+  suppressionEfficiency: 0.2
+  impactImpulsePerDamage: 1.1
+  shotAudio: {fileID: 11400000, guid: b8e01f1dd77a63341839ff402fb47d4f, type: 2}
+  shotPitch: 1
+  shotGainDb: 0

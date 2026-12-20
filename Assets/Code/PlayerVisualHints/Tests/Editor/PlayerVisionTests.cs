@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Kocp.PlayerVisualHints.Vision;
+using Kocp.Vision;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -56,16 +57,85 @@ namespace Kocp.PlayerVisualHints.Tests
         }
 
         [Test]
-        public void Forward120DegreesIsClearAndTurnsWithThePlayer()
+        public void VisionNeverExceeds15MetresIncludingLegacyUnlimitedSettings()
+        {
+            var hint = Hint(Camera());
+            foreach (float distance in new[] { 0, 15, 22, 100 })
+            {
+                hint.ViewDistance = distance; hint.Present(State());
+                Assert.That(hint.Model.Distance, Is.EqualTo(15));
+                Assert.That(hint.Model.IsVisible(Feet + Vector3.forward * 15), Is.True);
+                Assert.That(hint.Model.IsVisible(Feet + Vector3.forward * 15.01f), Is.False);
+            }
+            hint.ViewDistance = 8; hint.Present(State());
+            Assert.That(hint.Model.Distance, Is.EqualTo(8));
+        }
+
+        [TestCase(1f)]
+        [TestCase(1.7777778f)]
+        [TestCase(2.3333333f)]
+        public void FollowCameraShows20MetresAcrossAspectRatios(float aspect)
+        {
+            Assert.That(PlayerViewFraming.OrthographicSize(aspect) * 2 * aspect, Is.EqualTo(20).Within(.001f));
+            float distance = PlayerViewFraming.PerspectiveDistance(aspect, 60);
+            Assert.That(2 * distance * Mathf.Tan(30 * Mathf.Deg2Rad) * aspect, Is.EqualTo(20).Within(.001f));
+        }
+
+        [Test]
+        public void ForwardFanAndRoundedSidesTurnWithThePlayer()
         {
             var model = Build(new OpenSpace());
             foreach (float angle in new[] { -59f, 0, 59f })
                 Assert.That(model.IsVisible(Feet + Quaternion.Euler(0, angle, 0) * Vector3.forward * 5), Is.True);
-            foreach (float angle in new[] { -61f, 61f, 180f })
+            foreach (float angle in new[] { -85f, 85f, 180f })
                 Assert.That(model.IsVisible(Feet + Quaternion.Euler(0, angle, 0) * Vector3.forward * 5), Is.False);
             model = Build(new OpenSpace(), Vector3.right);
             Assert.That(model.IsVisible(Feet + Vector3.right * 5), Is.True);
             Assert.That(model.IsVisible(Feet + Vector3.forward * 5), Is.False);
+        }
+
+        [Test]
+        public void FlipperHasShortRearArcAndTangentSidesWithin15Metres()
+        {
+            var model = Build(new OpenSpace());
+            Assert.That(model.IsVisible(Feet - Vector3.forward * 2), Is.True);
+            Assert.That(model.IsVisible(Feet - Vector3.forward * 2.01f), Is.False);
+            Assert.That(model.IsVisible(Feet + Vector3.right * 3.9f), Is.True);
+            Assert.That(model.IsVisible(Feet + Vector3.right * 4.1f), Is.False);
+            foreach (float bearing in new[] { -179.9f, 179.9f, -180, 180 })
+                Assert.That(model.IsVisible(Feet + Quaternion.Euler(0, bearing, 0) * Vector3.forward * 1.9f), Is.True,
+                    "The rear texture seam must not create a blind slit");
+            Assert.That(HorizontalFieldOfView.ReachAtAngle(90, 120, 15), Is.EqualTo(4).Within(.001f));
+            Assert.That(HorizontalFieldOfView.ReachAtAngle(120, 120, 15), Is.EqualTo(2.3094f).Within(.001f));
+            float previous = 15;
+            for (int bearing = 0; bearing <= 180; bearing++)
+            {
+                float reach = HorizontalFieldOfView.ReachAtAngle(bearing, 120, 15);
+                Assert.That(reach, Is.InRange(2, previous + .0001f), "Sides taper continuously toward the rear");
+                Assert.That(reach, Is.EqualTo(HorizontalFieldOfView.ReachAtAngle(-bearing, 120, 15)).Within(.0001f));
+                previous = reach;
+            }
+            model = Build(new OpenSpace(), Vector3.right);
+            Assert.That(model.IsVisible(Feet - Vector3.right * 1.9f), Is.True);
+            Assert.That(model.IsVisible(Feet - Vector3.right * 2.1f), Is.False);
+        }
+
+        [Test]
+        public void RearRangeIsConfigurableAndWallsStillBlockIt()
+        {
+            var hint = Hint(Camera()); hint.RearViewDistance = 3; hint.Present(State());
+            Assert.That(hint.Model.IsVisible(Feet - Vector3.forward * 2.9f), Is.True);
+            hint.RearViewDistance = 0; hint.Present(State());
+            Assert.That(hint.Model.IsVisible(Feet - Vector3.forward), Is.False);
+            Assert.That(hint.Model.IsVisible(Feet + Quaternion.Euler(0, 61, 0) * Vector3.forward * 5), Is.False);
+            hint.RearViewDistance = 100; hint.ViewDistance = 1; hint.Present(State());
+            Assert.That(hint.Model.RearDistance, Is.EqualTo(1), "Rear range cannot exceed the configured total range");
+            Assert.That(hint.Model.IsVisible(Feet - Vector3.forward * 1.1f), Is.False);
+            hint.RearViewDistance = 2; hint.ViewDistance = 15;
+            var wall = Box(new Vector3(0, 1.5f, -.75f), new Vector3(3, 3, .2f)); hint.Present(State());
+            Assert.That(hint.Model.IsVisible(Feet - Vector3.forward * 1.5f), Is.False);
+            wall.transform.position += Vector3.right * 5; hint.Present(State());
+            Assert.That(hint.Model.IsVisible(Feet - Vector3.forward * 1.5f), Is.True);
         }
 
         [Test]
@@ -191,6 +261,51 @@ namespace Kocp.PlayerVisualHints.Tests
             }
             finally { GL.PopMatrix(); RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); }
             return image;
+        }
+
+        [Test]
+        public void FullFlipperShaderFootprintMatchesTheCpuVisibilityModel()
+        {
+            var camera = Camera(); camera.orthographicSize = 18;
+            var hint = Hint(camera); hint.BindOcclusion(new OpenSpace());
+            hint.HatchColor = Color.white; hint.StripeSpacing = hint.StripeWidth = 16; hint.Present(State());
+            var image = Draw(hint);
+            try
+            {
+                for (int y = 4; y < 256; y += 8)
+                for (int x = 4; x < 256; x += 8)
+                {
+                    Assert.That(PlayerVisionProjection.PointOnFeetPlane(camera, new Vector2((x + .5f) / 256, (y + .5f) / 256),
+                        Feet.y, out var point), Is.True);
+                    bool clearPixel = image.GetPixel(x, y).r < .2f;
+                    Assert.That(clearPixel, Is.EqualTo(hint.Model.IsVisible(point)), "Pixel " + x + ", " + y);
+                }
+                string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/PlayerVisualHints"));
+                Directory.CreateDirectory(directory); File.WriteAllBytes(Path.Combine(directory, "FlipperVision.png"), image.EncodeToPNG());
+            }
+            finally { Object.DestroyImmediate(image); }
+        }
+
+        [Test]
+        public void ShaderShowsRearArcButHatchesRearWallsAndOutsideRange()
+        {
+            var hint = Hint(Camera()); hint.Present(State());
+            var open = Draw(hint);
+            Box(new Vector3(0, 1.5f, -.75f), new Vector3(3, 3, .2f)); hint.Present(State());
+            var blocked = Draw(hint);
+            try
+            {
+                float blockedMax = 0, farMax = 0;
+                for (int x = 112; x < 144; x++)
+                {
+                    Assert.That(open.GetPixel(x, 104).r, Is.EqualTo(.1f).Within(.008f), "Nearby rear arc remains clear");
+                    blockedMax = Mathf.Max(blockedMax, blocked.GetPixel(x, 104).r);
+                    farMax = Mathf.Max(farMax, open.GetPixel(x, 80).r);
+                }
+                Assert.That(blockedMax, Is.GreaterThan(.15f), "Nearby rear walls still produce a hatch");
+                Assert.That(farMax, Is.GreaterThan(.15f), "Beyond the rear range remains hidden");
+            }
+            finally { Object.DestroyImmediate(open); Object.DestroyImmediate(blocked); }
         }
 
         [Test]

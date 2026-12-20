@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Kocp.WeaponAssets
 {
-    public enum FeedStyle { Magazine, Tube, Belt }
+    public enum FeedStyle { Magazine, Tube, Belt, Cylinder, Launcher, Crossbow }
     [Serializable] public class WeaponPoseSetting
     {
         public string name; public Vector3 offset,euler; public float primaryWeight=1,supportWeight=1,transitionSeconds=.2f;
@@ -31,7 +31,7 @@ namespace Kocp.WeaponAssets
         public string id,displayName,dimensionSource,dimensionNote;
         public FeedStyle feedStyle;public float referenceLength;
         public WeaponPoseSetting[] poses;
-        public float aimingTorsoYaw=-30;
+        public float aimingTorsoYaw=0;
         [Range(0,1)] public float primaryHandCurl=.85f,supportHandCurl=.55f;
         public VisualRecoilSetting recoil=new VisualRecoilSetting();
         public ReloadStageSetting[] reloadStages;

@@ -445,11 +445,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 0
-  MaximumHealth: 200
-  HeadArmorGrade: 2
-  TorsoArmorGrade: 2
-  MaximumHeadArmor: 0
-  MaximumTorsoArmor: 0
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 0
+    ArmorGrade: 0
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -457,25 +480,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 1.77, z: 0}
     SphereRadius: 0.16
     InnerRadius: 0.025
-    OuterRadius: 0.13
+    OuterRadius: 0.28
     DamageMultiplier: 2
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.36, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.04, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 0.67, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!114 &2040300001017557416
 MonoBehaviour:

@@ -1,19 +1,25 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Kocp.PlayerVisualHints
 {
     /// <summary>Presentation data only. Never writes back to gameplay health or armor.</summary>
     public readonly struct PlayerVitals
     {
-        public readonly float Health, MaximumHealth, HeadArmor, TorsoArmor;
+        public readonly float Health, MaximumHealth, Armor, MaximumArmor, TemporaryArmor, PendingDamage;
+        public readonly float MaximumTemporaryArmor;
         public float HealthFraction => MaximumHealth > 0 ? Health / MaximumHealth : 0;
+        public bool HasLethalDebt => Health > 0 && PendingDamage >= Health;
 
-        public PlayerVitals(float health, float maximumHealth, float headArmor = 0, float torsoArmor = 0)
+        public PlayerVitals(float health, float maximumHealth, float armor = 0, float maximumArmor = 0,
+            float temporaryArmor = 0, float pendingDamage = 0, float maximumTemporaryArmor = 30)
         {
             MaximumHealth = NonNegative(maximumHealth);
             Health = Mathf.Min(NonNegative(health), MaximumHealth);
-            HeadArmor = NonNegative(headArmor);
-            TorsoArmor = NonNegative(torsoArmor);
+            MaximumArmor = NonNegative(maximumArmor);
+            Armor = Mathf.Min(NonNegative(armor), MaximumArmor);
+            TemporaryArmor = NonNegative(temporaryArmor);
+            MaximumTemporaryArmor = NonNegative(maximumTemporaryArmor);
+            PendingDamage = NonNegative(pendingDamage);
         }
 
         static float NonNegative(float value) => float.IsFinite(value) ? Mathf.Max(0, value) : 0;

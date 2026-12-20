@@ -73,6 +73,7 @@ namespace Kocp.Throwables.Editor
                 Vector3 position = i == 0 ? new Vector3(-3, 0, 6) : i == 1 ? new Vector3(0, 0, 9) : new Vector3(3, 0, 7.5f);
                 var root = new GameObject(i == 2 ? "Behind cover" : "Target " + (i + 1)); root.transform.position = position;
                 targets[i] = root.AddComponent<ThrowableSampleTarget>();
+                targets[i].Initialize();
                 var shape = Shape("Body", PrimitiveType.Capsule, position + Vector3.up, new Vector3(.8f, 1, .8f), red);
                 shape.transform.SetParent(root.transform, true);
                 var extra = Shape("Second hit collider", PrimitiveType.Cube, position + new Vector3(.35f, .8f, 0), Vector3.one * .4f, red);

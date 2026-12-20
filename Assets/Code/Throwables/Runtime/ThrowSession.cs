@@ -7,7 +7,9 @@ namespace Kocp.Throwables
     {
         readonly float cooldownSeconds;
         bool throwing;
-        public int Remaining { get; private set; }
+        int remaining;
+        public IThrowableStock Stock { get; set; }
+        public int Remaining => Stock?.Remaining ?? remaining;
         public float CooldownRemaining { get; private set; }
         public bool CanThrow => !throwing && Remaining > 0 && CooldownRemaining == 0;
 
@@ -15,7 +17,7 @@ namespace Kocp.Throwables
         {
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
             ValidateTime(cooldownSeconds);
-            Remaining = count; this.cooldownSeconds = cooldownSeconds;
+            remaining = count; this.cooldownSeconds = cooldownSeconds;
         }
 
         public void Tick(float deltaTime)
@@ -32,8 +34,9 @@ namespace Kocp.Throwables
             throwing = true;
             try
             {
-                if (!trySpawn()) return false;
-                Remaining--; CooldownRemaining = cooldownSeconds; return true;
+                if (!(Stock != null ? Stock.TrySpend(trySpawn) : trySpawn())) return false;
+                if (Stock == null) remaining--;
+                CooldownRemaining = cooldownSeconds; return true;
             }
             finally { throwing = false; }
         }
@@ -41,7 +44,8 @@ namespace Kocp.Throwables
         public void Refill(int amount)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
-            Remaining = checked(Remaining + amount);
+            if (Stock != null) throw new InvalidOperationException("Refill the bound inventory instead.");
+            remaining = checked(remaining + amount);
         }
         static void ValidateTime(float value)
         {

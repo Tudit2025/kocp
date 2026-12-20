@@ -30,7 +30,10 @@ namespace Kocp.WeaponGameplay.Tests
             foreach(var renderer in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))foreach(var material in renderer.sharedMaterials)
             {
                 string path=AssetDatabase.GetAssetPath(material);
-                Assert.That(path.StartsWith("Assets/Art/PixelMaterials/")||path.StartsWith("Assets/Art/Characters/"),Is.True,path);
+                bool weapon=renderer.GetComponentInParent<Kocp.WeaponAssets.WeaponAssetBinding>()!=null;
+                // The training scene also contains projectile/throwable props; weapon surfaces remain shared-only.
+                Assert.That(path.StartsWith("Assets/Art/PixelMaterials/")||(!weapon&&
+                    (path.StartsWith("Assets/Art/Characters/")||path.StartsWith("Assets/Game/Projectiles/Materials/"))),Is.True,path);
             }
             Assert.That(WeaponInteractionDemo.PointerOverPanel(new Vector2(500,50),1440,900),Is.True);
             Assert.That(WeaponInteractionDemo.PointerOverPanel(new Vector2(500,850),1440,900),Is.True);
@@ -41,6 +44,7 @@ namespace Kocp.WeaponGameplay.Tests
         {
             EditorSceneManager.OpenScene(Scene);yield return new EnterPlayMode();Time.captureDeltaTime=1f/60;yield return null;
             var demo=Object.FindFirstObjectByType<WeaponInteractionDemo>();demo.KeyboardControls=false;
+            Assert.That(demo.GetComponent<GunplayDemoOverlay>().VisualHints.GetComponent<Kocp.PlayerVisualHints.PlayerAimObstructionHint>(),Is.Not.Null);
             Assert.That(demo.View,Is.EqualTo(0));Assert.That(demo.Player.ControlsEnabled,Is.True);demo.SetView(1);
             bool complete=false;
             for(int frame=0;frame<2400;frame++)
@@ -58,7 +62,9 @@ namespace Kocp.WeaponGameplay.Tests
                 Assert.That(station.Weapons.Animation.CurrentPose,Is.Not.Null);
             }
             Assert.That(complete,Is.True,"All demonstrations must make progress");Assert.That(demo.Stations[0].Interruptions,Is.GreaterThan(0));
-            demo.SetView(0);Assert.That(demo.Player.ControlsEnabled,Is.True);Assert.That(demo.Camera.orthographicSize,Is.EqualTo(6.2f));
+            demo.SetView(0);Assert.That(demo.Player.ControlsEnabled,Is.True);
+            Assert.That(demo.Camera.orthographic,Is.False);
+            Assert.That(Vector3.Distance(demo.Camera.transform.position,demo.Player.transform.position+Vector3.up*.6f+Vector3.forward*1.2f),Is.EqualTo(demo.CameraArmLength).Within(.001f));
             demo.Player.enabled=false;
             for(int f=0;f<5;f++)yield return null;
             foreach(var target in demo.PracticeTargets)
@@ -66,7 +72,8 @@ namespace Kocp.WeaponGameplay.Tests
                 Vector3 p=demo.Camera.WorldToViewportPoint(target.transform.position+Vector3.up*1.25f);
                 Assert.That(p.y,Is.LessThan(.84f),"Practice target must remain below the header");
             }
-            demo.TogglePlayerClose();Assert.That(demo.ClosePlayer,Is.True);Assert.That(demo.Camera.orthographicSize,Is.EqualTo(1.7f));
+            demo.TogglePlayerClose();Assert.That(demo.ClosePlayer,Is.True);Assert.That(demo.Camera.orthographic,Is.False);
+            Assert.That(Vector3.Distance(demo.Camera.transform.position,demo.Player.transform.position+Vector3.up*1.05f),Is.EqualTo(demo.CloseArmLength).Within(.001f));
             demo.Player.Weapons.SetCommand(true,true,false,Vector3.forward*10);demo.SetView(2);yield return null;
             Assert.That(demo.Player.ControlsEnabled,Is.False);Assert.That(demo.Player.Motor.Velocity.sqrMagnitude,Is.LessThan(.01f));
             demo.SetSlowMotion(true);Assert.That(Time.timeScale,Is.EqualTo(.35f).Within(.001f));

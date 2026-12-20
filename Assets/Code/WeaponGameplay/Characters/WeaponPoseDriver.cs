@@ -11,6 +11,8 @@ namespace Kocp.WeaponGameplay
     {
         readonly GameWeaponController owner;
         readonly SkeletonMetrics metrics;
+        readonly HandSide primarySide, supportSide;
+        readonly Pose equipmentSource;
         readonly Dictionary<Transform,Pose> rest=new Dictionary<Transform,Pose>();
         WeaponAssetBinding binding;
         Transform magazineParent;
@@ -18,9 +20,18 @@ namespace Kocp.WeaponGameplay
         float reloadBlend,holdBlend=1,recovery,stageStartWeight=1,supportWeight=1;
         Quaternion localRotation;
         Vector3 offset;
-        bool initialized;
+        bool initialized,stageRegripPrimary,recoverRegripPrimary;
         public float RecoveryRemaining=>recovery;
-        public WeaponPoseDriver(GameWeaponController owner,SkeletonMetrics metrics){this.owner=owner;this.metrics=metrics;}
+        public WeaponPoseDriver(GameWeaponController owner,SkeletonMetrics metrics)
+        {
+            this.owner=owner;this.metrics=metrics;primarySide=WeaponHandRoles.PrimaryFor(metrics);supportSide=WeaponHandRoles.SupportFor(metrics);
+            // Equipment is authored in the character's rest frame. Legacy markers were on the
+            // old trigger-hand side; the ammunition source follows the anatomical support side.
+            Vector3 source=owner.Animation.Rig.transform.InverseTransformPoint(owner.AmmunitionSource.position);
+            float supportX=supportSide==HandSide.Left?metrics.LeftShoulder.x:metrics.RightShoulder.x;
+            source.x=Mathf.Abs(source.x)*Mathf.Sign(supportX);
+            equipmentSource=new Pose(source,Quaternion.Inverse(owner.Animation.Rig.transform.rotation)*owner.AmmunitionSource.rotation);
+        }
         Transform Root=>owner.Animation.Rig.transform;
         Pose ToLocal(Pose p)=>new Pose(Root.InverseTransformPoint(p.position),Quaternion.Inverse(Root.rotation)*p.rotation);
         Pose ToWorld(Pose p)=>new Pose(Root.TransformPoint(p.position),Root.rotation*p.rotation);
@@ -38,7 +49,18 @@ namespace Kocp.WeaponGameplay
             lastHandLocal=ToLocal(World(binding.SupportGrip));
             lastPrimaryLocal=ToLocal(World(binding.PrimaryGrip));
         }
-        public void StageStarted(ReloadStageSetting stage){stageStartLocal=stage.hand=="Primary"?lastPrimaryLocal:lastHandLocal;stagePrimaryLocal=lastPrimaryLocal;stageStartWeight=supportWeight;}
+        bool PrimaryOffGrip()
+        {
+            var last=ToWorld(lastPrimaryLocal);
+            return Vector3.SqrMagnitude(last.position-binding.PrimaryGrip.position)>.000001f||
+                Quaternion.Angle(last.rotation,binding.PrimaryGrip.rotation)>.1f;
+        }
+        public void StageStarted(ReloadStageSetting stage)
+        {
+            stageStartLocal=stage.hand=="Primary"?lastPrimaryLocal:lastHandLocal;
+            stagePrimaryLocal=lastPrimaryLocal;stageStartWeight=supportWeight;
+            stageRegripPrimary=PrimaryOffGrip();
+        }
         public void EventCommitted(ReloadStageSetting stage)
         {
             if(!binding.Magazine)return;
@@ -52,6 +74,7 @@ namespace Kocp.WeaponGameplay
         }
         public void Finish(bool cancelled)
         {
+            recoverRegripPrimary=PrimaryOffGrip();
             recovery=.22f;stageStartLocal=lastHandLocal;recoverPrimaryLocal=lastPrimaryLocal;
             if(binding.Magazine)
             {
@@ -65,7 +88,7 @@ namespace Kocp.WeaponGameplay
         {
             if(!binding)return;
             if(binding.Magazine){RestoreMagazine();binding.Magazine.gameObject.SetActive(owner.State.MagazineInstalled);}
-            foreach(var pair in rest)if(pair.Key&&pair.Key!=binding.Magazine)pair.Key.SetLocalPositionAndRotation(pair.Value.position,pair.Value.rotation);
+            foreach(var pair in rest)if(pair.Key&&pair.Key!=binding.Magazine){pair.Key.SetLocalPositionAndRotation(pair.Value.position,pair.Value.rotation);pair.Key.localScale=Vector3.one;}
         }
         WeaponPoseSetting PoseNamed(string name)=>Array.Find(binding.profile.poses,p=>p.name==name);
         Pose SocketGrip()
@@ -84,8 +107,11 @@ namespace Kocp.WeaponGameplay
             foreach(var handle in binding.ActionHandles)if(handle&&handle.name==name)return handle;
             return null;
         }
-        Pose Target(ReloadStageSetting stage,float q)
+        Pose Target(ReloadStageSetting stage,float q,CharacterFrame frame,CharacterPose pose)
         {
+            if(stage.targetMarker=="Character.Equipment.AmmunitionSource")
+                return new Pose(frame.Point(PoseComposer.UpperPoint(equipmentSource.position,metrics,pose)),
+                    frame.Rotation*PoseComposer.ChestRotation(pose)*equipmentSource.rotation);
             if(stage.targetMarker=="MagazineGrip"||stage.targetMarker=="MagazineSocket")
             {
                 Pose p=SocketGrip();
@@ -107,15 +133,30 @@ namespace Kocp.WeaponGameplay
             {
                 if(part.role=="Magazine")continue;
                 Pose original=rest[part.part];float value=0;
-                if(part.role=="FeedCover")
+                if(part.role=="FeedCover"||part.role=="CylinderGate"||part.role=="Breech")
                 {
                     value=owner.State.CoverOpen?1:0;
-                    if(stage?.eventName=="OpenCover")value=q;
-                    if(stage?.eventName=="CloseCover")value=1-q;
+                    if(stage?.eventName=="OpenCover"||stage?.eventName=="OpenAction")value=q;
+                    if(stage?.eventName=="CloseCover"||stage?.eventName=="CloseAction")value=1-q;
                 }
-                else if(part.role=="Bolt"||part.role=="Pump")
+                else if(part.role=="Bolt"||part.role=="Pump"||part.role=="CockingLever")
                 {if(stage?.eventName=="CycleAction")value=Mathf.Sin(q*Mathf.PI);else value=owner.CycleVisual;}
-                if(part.angular)part.part.SetLocalPositionAndRotation(original.position,original.rotation*Quaternion.AngleAxis(part.visualTravel*value,part.localAxis));
+                else if(part.role=="Cylinder")value=owner.State.ShotCount%owner.State.Definition.capacity;
+                else if(part.role=="BowString"||part.role=="Cam")
+                {
+                    value=owner.State.NeedsCycle?1:0;
+                    if(stage?.eventName=="CycleAction")value=1-q;
+                    else if(owner.State.Definition.manualCycle)value=owner.CycleVisual;
+                }
+                else if(part.role=="Arrow")part.part.gameObject.SetActive(owner.State.Rounds>0);
+                if(part.role=="BowString")
+                {
+                    // Each half pivots at its cam. Only the nock travels; the endpoints stay attached.
+                    Vector3 from=original.rotation*part.handle.localPosition,to=from+part.localAxis*(part.visualTravel*value);
+                    part.part.SetLocalPositionAndRotation(original.position,Quaternion.FromToRotation(from,to)*original.rotation);
+                    part.part.localScale=Vector3.one*(to.magnitude/Mathf.Max(.001f,from.magnitude));
+                }
+                else if(part.angular)part.part.SetLocalPositionAndRotation(original.position,original.rotation*Quaternion.AngleAxis(part.visualTravel*value,part.localAxis));
                 else part.part.SetLocalPositionAndRotation(original.position+part.localAxis*(part.visualTravel*value),original.rotation);
             }
         }
@@ -126,7 +167,9 @@ namespace Kocp.WeaponGameplay
             var reload=PoseNamed("Reload");
             reloadBlend=Mathf.MoveTowards(reloadBlend,owner.IsReloading?1:0,dt/Mathf.Max(.05f,reload.transitionSeconds));
             holdBlend=Mathf.MoveTowards(holdBlend,owner.Holstered?0:1,dt*8);
-            float torsoYaw=binding.profile.aimingTorsoYaw*(1-.4f*SprintWeight(input,pose))*(1-.35f*reloadBlend)*holdBlend;
+            // Bladed shouldering advances the support-side shoulder towards the fore-end.
+            // Sprint uses the reference running torso orientation and swings about the right stock.
+            float torsoYaw=binding.profile.aimingTorsoYaw*(1-SprintWeight(input,pose))*(1-.35f*reloadBlend)*holdBlend;
             pose.ChestRotation*=Quaternion.Euler(0,torsoYaw,0);
         }
         public void Evaluate(CharacterFrame frame,AnimationInput input,float dt,CharacterPose pose)
@@ -134,6 +177,7 @@ namespace Kocp.WeaponGameplay
             if(!binding)return;
             dt=Mathf.Clamp(dt,0,.1f);
             var session=owner.Reload;var stage=session?.Stage;
+            float q=stage==null?0:Mathf.SmoothStep(0,1,Mathf.Clamp01(session.Progress/Mathf.Max(.05f,stage.eventTimeNormalized)));
             var aim=PoseNamed("Aim");var sprint=PoseNamed("Sprint");var reload=PoseNamed("Reload");
             float s=SprintWeight(input,pose);
             Vector3 targetOffset=Vector3.Lerp(aim.offset,sprint.offset,s);
@@ -152,42 +196,55 @@ namespace Kocp.WeaponGameplay
             float blend=1-Mathf.Exp(-dt/Mathf.Max(.02f,transition*.35f));
             if(!initialized){offset=targetOffset;localRotation=relative;initialized=true;}
             offset=Vector3.Lerp(offset,targetOffset,blend);localRotation=Quaternion.Slerp(localRotation,relative,blend);
-            targetRotation=frame.Rotation*localRotation;
+            // Carry motion is evaluated once by the animation core. Rotate the weapon first,
+            // then derive both wrist targets from its markers; never offset hands independently.
+            Vector3 carryEuler=pose.WeaponCarryEuler*((1-reloadBlend)*holdBlend);
+            targetRotation=frame.Rotation*Quaternion.Euler(carryEuler)*localRotation;
             anchor=chest+frame.Rotation*(offset*metrics.Size*frame.Scale);
             Quaternion recoilRotation=targetRotation*Quaternion.Euler(pose.WeaponRecoilEuler);
             if(binding.StockContact)
             {
                 Vector3 stockLocal=binding.transform.InverseTransformPoint(binding.StockContact.position)*frame.Scale;
                 Vector3 shouldered=WeaponPoseModel.ShoulderContact(frame,metrics,pose)-recoilRotation*stockLocal;
-                anchor=Vector3.Lerp(anchor,shouldered,(1-s)*(1-reloadBlend)*holdBlend);
+                // Reload tilt rotates around the same right shoulder. Blending to an absolute
+                // chest offset transferred the butt to the opposite shoulder during every reload.
+                anchor=Vector3.Lerp(anchor,shouldered,holdBlend);
             }
             // Visual recoil is evaluated once in the animation core; this layer only consumes it.
             pose.WeaponPose=new Pose(anchor+targetRotation*(pose.WeaponRecoilPosition*frame.Scale),recoilRotation);
             // Keep the weapon itself in both arms' reachable workspace; never shorten the mesh
             // or move wrists away from their authored markers to conceal an unreachable hold.
+            MoveParts(stage,q);
             Vector3 primaryLocal=binding.transform.InverseTransformPoint(binding.PrimaryGrip.position);
             Vector3 supportLocal=binding.transform.InverseTransformPoint(binding.SupportGrip.position);
-            Vector3 reachable=pose.WeaponPose.position;
-            for(int iteration=0;iteration<4;iteration++)
+            // A released hand may still be reaching a weapon marker (including the
+            // fore-end during ReleaseSupport). Constrain that active point, not a
+            // stale grip; a body-space pouch target must never pull the weapon.
+            bool primaryHeld=true,supportHeld=true;
+            if(stage!=null)
             {
-                Constrain(primaryLocal,HandSide.Right,metrics.RightArmLength);
-                Constrain(supportLocal,HandSide.Left,metrics.LeftArmLength);
+                bool attached=stage.targetMarker!="Character.Equipment.AmmunitionSource";
+                if(stage.hand=="Primary")
+                {
+                    primaryHeld=attached;
+                    if(attached)primaryLocal=binding.transform.InverseTransformPoint(Target(stage,q,frame,pose).position);
+                }
+                else
+                {
+                    supportHeld=attached;
+                    if(attached)supportLocal=Vector3.Lerp(binding.transform.InverseTransformPoint(Target(stage,q,frame,pose).position),supportLocal,stage.supportWeight);
+                }
             }
-            void Constrain(Vector3 local,HandSide side,float length)
-            {
-                Vector3 shoulder=frame.Point(PoseComposer.ArmOrigin(side,metrics,pose));
-                Vector3 reach=reachable+pose.WeaponPose.rotation*(local*frame.Scale)-shoulder;
-                reachable-=reach-Vector3.ClampMagnitude(reach,length*frame.Scale*.96f);
-            }
-            pose.WeaponPose.position=reachable;
+            bool primaryLeft=primarySide==HandSide.Left;
+            pose.WeaponPose.position=WeaponPoseModel.ReachableAnchor(frame,metrics,pose,
+                primaryLeft?primaryLocal:supportLocal,primaryLeft?supportLocal:primaryLocal,
+                primaryLeft?primaryHeld:supportHeld,primaryLeft?supportHeld:primaryHeld);
             pose.WeaponVisible=holdBlend>.01f;
             binding.transform.SetPositionAndRotation(pose.WeaponPose.position,pose.WeaponPose.rotation);
-            float q=stage==null?0:Mathf.SmoothStep(0,1,Mathf.Clamp01(session.Progress/Mathf.Max(.05f,stage.eventTimeNormalized)));
-            MoveParts(stage,q);
             Pose support=World(binding.SupportGrip),primary=World(binding.PrimaryGrip);
             if(stage!=null)
             {
-                Pose target=Target(stage,q),start=ToWorld(stageStartLocal);
+                Pose target=Target(stage,q,frame,pose),start=ToWorld(stageStartLocal);
                 Pose hand=new Pose(Vector3.Lerp(start.position,target.position,q),Quaternion.Slerp(start.rotation,target.rotation,q));
                 Vector3 arc=stage.approachOffset;
                 if(stage.handPathOffsets!=null&&stage.handPathOffsets.Length>0)
@@ -198,7 +255,10 @@ namespace Kocp.WeaponGameplay
                 else
                 {
                     support=new Pose(Vector3.Lerp(hand.position,support.position,supportWeight),Quaternion.Slerp(hand.rotation,support.rotation,supportWeight));
-                    Pose primaryStart=ToWorld(stagePrimaryLocal);primary=new Pose(Vector3.Lerp(primaryStart.position,primary.position,q),Quaternion.Slerp(primaryStart.rotation,primary.rotation,q));
+                    // A hand already gripping the weapon follows its moving marker directly.
+                    // Only blend back after an action actually released the trigger grip.
+                    if(stageRegripPrimary)
+                    {Pose primaryStart=ToWorld(stagePrimaryLocal);primary=new Pose(Vector3.Lerp(primaryStart.position,primary.position,q),Quaternion.Slerp(primaryStart.rotation,primary.rotation,q));}
                 }
                 if(binding.Magazine)
                 {
@@ -212,8 +272,8 @@ namespace Kocp.WeaponGameplay
             {
                 recovery=Mathf.Max(0,recovery-dt);float t=Mathf.SmoothStep(0,1,1-recovery/.22f);Pose start=ToWorld(stageStartLocal);
                 support=new Pose(Vector3.Lerp(start.position,support.position,t),Quaternion.Slerp(start.rotation,support.rotation,t));
-                Pose primaryStart=ToWorld(recoverPrimaryLocal);
-                primary=new Pose(Vector3.Lerp(primaryStart.position,primary.position,t),Quaternion.Slerp(primaryStart.rotation,primary.rotation,t));
+                if(recoverRegripPrimary)
+                {Pose primaryStart=ToWorld(recoverPrimaryLocal);primary=new Pose(Vector3.Lerp(primaryStart.position,primary.position,t),Quaternion.Slerp(primaryStart.rotation,primary.rotation,t));}
                 if(binding.Magazine&&owner.State.MagazineInstalled)
                 {Pose restWorld=new Pose(magazineParent.TransformPoint(magazineRest.position),magazineParent.rotation*magazineRest.rotation);binding.Magazine.SetPositionAndRotation(Vector3.Lerp(recoverMagazine.position,restWorld.position,t),Quaternion.Slerp(recoverMagazine.rotation,restWorld.rotation,t));if(recovery==0)RestoreMagazine();}
             }
@@ -233,17 +293,26 @@ namespace Kocp.WeaponGameplay
             lastHandLocal=ToLocal(support);lastPrimaryLocal=ToLocal(primary);
             WeaponPoseSetting selected=stage!=null?reload:s>.5f?sprint:aim;
             Vector3 Hint(HandSide side,Vector3 authored)
-            {Vector3 shoulder=PoseComposer.ArmOrigin(side,metrics,pose);authored.x=Mathf.Abs(authored.x)*Mathf.Sign(side==HandSide.Left?metrics.LeftShoulder.x:metrics.RightShoulder.x);return frame.Point(shoulder+authored*metrics.Size);}
-            float leftCurl=binding.profile.supportHandCurl,rightCurl=binding.profile.primaryHandCurl;
+            {
+                Vector3 shoulder=PoseComposer.ArmOrigin(side,metrics,pose);
+                bool right=(side==HandSide.Left?metrics.LeftShoulder.x:metrics.RightShoulder.x)>0;
+                authored.x=Mathf.Abs(authored.x)*(right?1:-1);
+                float upperLength=side==HandSide.Left?metrics.LeftUpperArmLength:metrics.RightUpperArmLength;
+                Vector3 run=RunCycle.ElbowDirection(pose.GaitPhase,right)*upperLength;
+                return frame.Point(shoulder+Vector3.Lerp(authored*metrics.Size,run,pose.RunArmSwing*(1-reloadBlend)));
+            }
+            float primaryCurl=binding.profile.primaryHandCurl,supportCurl=binding.profile.supportHandCurl;
             if(stage!=null)
             {
-                if(stage.hand=="Primary")rightCurl=stage.handCurl;
-                else leftCurl=Mathf.Lerp(stage.handCurl,leftCurl,supportWeight);
+                if(stage.hand=="Primary")primaryCurl=stage.handCurl;
+                else supportCurl=Mathf.Lerp(stage.handCurl,supportCurl,supportWeight);
             }
-            var left=new LimbTarget(support.position,support.rotation,Hint(HandSide.Left,selected.supportElbow),curl:leftCurl);
-            var right=new LimbTarget(primary.position,primary.rotation,Hint(HandSide.Right,selected.primaryElbow),curl:rightCurl);
-            pose.LeftHand=AnimationMath.Blend(pose.LeftHand,left,holdBlend*(stage!=null?1:selected.supportWeight));
-            pose.RightHand=AnimationMath.Blend(pose.RightHand,right,holdBlend*selected.primaryWeight);
+            var primaryTarget=new LimbTarget(primary.position,primary.rotation,Hint(primarySide,selected.primaryElbow),curl:primaryCurl);
+            var supportTarget=new LimbTarget(support.position,support.rotation,Hint(supportSide,selected.supportElbow),curl:supportCurl);
+            float primaryWeight=holdBlend*selected.primaryWeight,supportBlend=holdBlend*(stage!=null?1:selected.supportWeight);
+            bool primaryInLeftSlot=primarySide==HandSide.Left;
+            pose.LeftHand=AnimationMath.Blend(pose.LeftHand,primaryInLeftSlot?primaryTarget:supportTarget,primaryInLeftSlot?primaryWeight:supportBlend);
+            pose.RightHand=AnimationMath.Blend(pose.RightHand,primaryInLeftSlot?supportTarget:primaryTarget,primaryInLeftSlot?supportBlend:primaryWeight);
         }
     }
 }

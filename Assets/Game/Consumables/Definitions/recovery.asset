@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7192e4f19c6246d2b57c933693d75eef, type: 3}
+  m_Name: recovery
+  m_EditorClassIdentifier: Kocp.Consumables::Kocp.Consumables.ConsumableDefinition
+  Id: recovery
+  Label: "\u56DE\u590D\u9488\u5242"
+  Kind: 4
+  Color: {r: 0.6431373, g: 0.92941177, b: 0.69803923, a: 1}
+  Icon: {fileID: 2800000, guid: 2803a3cbb79efbe488b3f7a7ae513b34, type: 2}
+  HeldPrefab: {fileID: 8193525873010703414, guid: cdca9b0a4610e494c87ba3ed5191bd24, type: 3}
+  ThrowablePrefab: {fileID: 0}
+  Projectile: {fileID: 0}
+  Width: 1
+  Height: 1
+  StackLimit: 2
+  BudgetCost: 5
+  ProvisionalPrice: 0
+  UseSeconds: 1.2
+  MovementMultiplier: 0.45
+  InterruptOnDamage: 0
+  InterruptOnMovement: 0
+  Motion: 2
+  ContactLocal: {x: -0.12, y: 1.21, z: 0.22}
+  ContactEuler: {x: 0, y: -35, z: 0}
+  Amount: 0
+  Duration: 8
+  Rate: 8
+  CompletionEffect: {fileID: 8525331303334029952, guid: a3e59b31ce2ca624f8eafc8b4cb97909, type: 3}
+  PrepareSound: {fileID: 11400000, guid: 88191bae8a5c8974c8d05983c49f491d, type: 2}
+  UseSound: {fileID: 11400000, guid: 85d70e94a400563468661728bd1a557d, type: 2}
+  CompleteSound: {fileID: 11400000, guid: 5e22f1d73fca39445ac8dd65d0689861, type: 2}
+  CancelSound: {fileID: 11400000, guid: 876c5e5c06db7574daa60774793c2e84, type: 2}
+  DetonateSound: {fileID: 0}

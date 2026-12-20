@@ -41,6 +41,7 @@ namespace Kocp.ProceduralAnimation
         public event Action InteractionContact;
         public event Action InteractionCompleted;
         public event Action Fired;
+        public event Action<FootPlant> FootPlanted;
 
         void OnEnable() { if (Application.isPlaying) Initialize(); }
         public void Initialize(IGroundProbe groundOverride = null, ICharacterPoseSink sinkOverride = null, ITwoBoneSolver solverOverride = null)
@@ -90,6 +91,11 @@ namespace Kocp.ProceduralAnimation
             CharacterPose pose = controller.Evaluate(Rig.Frame, value, dt, modifier);
             sink.ApplyPose(Rig.Frame, pose);
             hasPose = true;
+            if (dt > 0 && value.Grounded)
+            {
+                if (controller.LeftFootLanded) FootPlanted?.Invoke(new FootPlant(FootSide.Left, pose.LeftFoot.Position, value));
+                if (controller.RightFootLanded) FootPlanted?.Invoke(new FootPlant(FootSide.Right, pose.RightFoot.Position, value));
+            }
             if (controller.ConsumeThrowRelease(out var action))
                 ThrowReleased?.Invoke(new ThrowRelease(action.Hand, ReadThrowPose(action.Hand), action.Direction, value.Velocity));
             DispatchThrowFinished();
@@ -103,7 +109,12 @@ namespace Kocp.ProceduralAnimation
         public void Fire(float strength = 1) { if (PhysicsOwnsPose) return; Controller.Fire(strength); Fired?.Invoke(); }
         public void Fire(RecoilImpulse impulse) { if (PhysicsOwnsPose) return; Controller.Fire(impulse); Fired?.Invoke(); }
         public void Hit(Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) { if (!PhysicsOwnsPose) Controller.Hit(Rig.Frame, direction, strength, region); }
-        public bool BeginInteraction(InteractionRequest request) => !PhysicsOwnsPose && Controller.BeginInteraction(request, Rig.Frame);
+        public bool BeginInteraction(InteractionRequest request)
+        {
+            if (!isActiveAndEnabled || PhysicsOwnsPose) return false;
+            if (PoseModifier && PoseModifier.isActiveAndEnabled && PoseModifier is IUpperBodyActionGate gate && !gate.CanBeginUpperBodyAction) return false;
+            return Controller.BeginInteraction(request, Rig.Frame);
+        }
         public void UpdateInteractionTarget(Pose target) => Controller.UpdateInteractionTarget(target);
         public void CancelInteraction() => Controller.CancelInteraction();
         public bool BeginThrow(ThrowRequest request)
@@ -127,6 +138,12 @@ namespace Kocp.ProceduralAnimation
         }
         void DispatchThrowFinished() { if (controller != null && controller.ConsumeThrowFinished(out bool cancelled)) ThrowFinished?.Invoke(cancelled); }
         public void ResetSimulation() { if (PhysicsOwnsPose) return; CancelThrow(true); Controller.Reset(); sink.RestorePose(); hasPose = false; }
+        public void TranslateWorld(Vector3 delta)
+        {
+            controller?.TranslateWorld(delta);
+            input.AimPoint += delta; input.LookPoint += delta;
+            var last = LastInput; last.AimPoint += delta; last.LookPoint += delta; LastInput = last;
+        }
         // Physics takes the current pose as-is; disabling this component normally restores the bind pose.
         public void SetPhysicsOwnership(bool value)
         {

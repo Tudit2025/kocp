@@ -13,6 +13,9 @@ namespace Kocp.WeaponAssets
     {
         public WeaponAssetProfile profile;
         public Transform AimFrame,Muzzle,PrimaryGrip,SupportGrip,StockContact;
+        // +Z points out of the ejection port. Optional for older visual prefabs.
+        public Transform EjectionPort;
+        public bool EjectsCasings=true;
         public Transform MagazineSocket,MagazineGrip,Magazine,LoadingPort,FeedTray;
         public Vector3 magazineWithdrawalAxis=Vector3.down;
         public float magazineWithdrawalDistance;

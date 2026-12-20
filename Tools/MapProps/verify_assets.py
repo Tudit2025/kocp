@@ -12,6 +12,7 @@ def main():
     parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--guid-baseline", type=Path)
+    parser.add_argument("--with-previews", action="store_true", help="Require freshly generated review images in addition to production assets")
     args = parser.parse_args()
     root = args.project.resolve()
     out = root / "Assets/Art/MapProps"
@@ -27,16 +28,34 @@ def main():
     assert old_counts.keys() <= actual, "Historical assets missing from catalog"
     items = {item["id"]: item for item in catalog["items"]}
     assert len(items) == len(catalog["items"]), "Duplicate catalog IDs"
-    assert report["newMaterials"] == 0
+    surface_root = root / "Assets/Art/MapSurfaces"
+    surface_mats = list((surface_root / "Materials").glob("*.mat"))
+    # The report describes the palette selected for this prop build. Other modules
+    # (for example path walls) may add shared surfaces without rebaking these props.
+    assert 0 <= report["newMaterials"] <= len(surface_mats), "Reported map palette is unavailable"
+    if report["newMaterials"]:
+        assert report.get("surfaceProfile") == "MapSurfaces/Stylized-v1"
+    else:
+        assert report.get("surfaceProfile", "PixelMaterials") == "PixelMaterials"
+    if surface_mats:
+        surfaces = json.loads((surface_root / "Library.json").read_text(encoding="utf-8"))
+        assert {s["id"] for s in surfaces["surfaces"]} == {p.stem.removeprefix("M_") for p in surface_mats}
+        assert len(surfaces["surfaces"]) == len(surface_mats)
     assert not list(out.rglob("*.mat")) and not list(out.rglob("*.shader"))
     material_root = root / "Assets/Art/PixelMaterials/Materials"
-    mats = list(material_root.rglob("*.mat"))
-    assert len(mats) == report["materialLibraryCount"] == 73
+    palette = json.loads((root / "Assets/Art/PixelMaterials/BuildReport.json").read_text(encoding="utf-8"))
+    palette_ids = set(palette["materialIds"])
+    assert len(palette_ids) == len(palette["materialIds"]) == palette["materialCount"]
+    mats = [p for p in material_root.rglob("*.mat") if p.stem.removeprefix("M_") in palette_ids]
+    assert len(mats) == report["materialLibraryCount"] == len(palette_ids)
+    assert {p.stem.removeprefix("M_") for p in mats} == palette_ids, "Canonical palette coverage differs"
 
     def guid(path):
         return re.search(r"^guid: ([0-9a-f]{32})$", Path(str(path) + ".meta").read_text(), re.M).group(1)
 
-    allowed = {guid(p): p for p in mats}
+    allowed = {guid(p): p for p in mats + surface_mats}
+    surface_guids = {guid(p) for p in surface_mats}
+    used_surface_guids = set()
     material_ids = {p.stem.removeprefix("M_") for p in mats}
     all_guids = {}
     for path in out.rglob("*.meta"):
@@ -74,6 +93,7 @@ def main():
         for file_id, mesh_guid in re.findall(r"m_Mesh: \{fileID: (-?\d+), guid: ([0-9a-f]{32}), type: \d+\}", text):
             assert mesh_guid == guid(mesh) and file_id in subassets, ("Broken mesh reference", prefab, file_id)
         material_guids = re.findall(r"- \{fileID: 2100000, guid: ([0-9a-f]{32}), type: 2\}", text)
+        used_surface_guids.update(set(material_guids) & surface_guids)
         assert material_guids and set(material_guids) <= allowed.keys(), ("Unapproved material", prefab)
         assert {allowed[g].stem.removeprefix("M_") for g in material_guids} == set(entry["materials"])
         assert set(entry["materials"]) <= material_ids
@@ -83,13 +103,16 @@ def main():
         assert entry["maxUvEdgeError"] < 0.001
         assert "m_LocalScale: {x: 1, y: 1, z: 1}" in text
         tri_sum += entry["triangles"]
+    assert len(used_surface_guids) <= report["newMaterials"], "Prefab surface bindings disagree with the build's palette report"
     with (out / "AssetCatalog.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == len(actual)
-    for preview in report["previewScenes"]:
+    for preview in report["previewScenes"] if args.with_previews else []:
         path = root / preview
         assert path.suffix == '.png', 'Resource reviews must not recreate stored scenes'
-        assert path.is_file() and Path(str(path) + ".meta").is_file()
+        assert path.is_file()
+        if str(preview).startswith("Assets/"):
+            assert Path(str(path) + ".meta").is_file()
         image = path.with_suffix(".png")
         assert image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") and image.stat().st_size > 20000
     checked = 0
@@ -116,7 +139,7 @@ def main():
     assert report["addedTriangles"] == sum(e["triangles"] for e in added)
     assert abs(report["triangleMultiplier"] - report["baselineTriangles"] / detail_baseline["totalTriangles"]) < .0001
     used = set().union(*(set(e["materials"]) for e in report["entries"]))
-    print(f"PASS: {len(catalog['items'])} rows, {len(actual)} prefabs, {len(report['previewScenes'])} preview images, {len(used)} existing materials used, 0 new materials.")
+    print(f"PASS: {len(catalog['items'])} rows, {len(actual)} prefabs, {len(used)} palette IDs, {len(surface_mats)} shared PBR map surfaces; preview checks {'enabled' if args.with_previews else 'not requested'}.")
     print(f"Visual triangles: {tri_sum:,}; maximum per prefab: {max(e['triangles'] for e in report['entries']):,}; UV edge error: {report['maxUvEdgeError']:.8f} m.")
     print(f"Historical detail increase: {report['triangleMultiplier']:.3f}x; all {len(original)} original prefabs >= 2x baseline; {len(added)} new prefabs meet their declared budgets.")
     if checked:

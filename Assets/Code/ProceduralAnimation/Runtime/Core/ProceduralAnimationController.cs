@@ -15,6 +15,7 @@ namespace Kocp.ProceduralAnimation
         readonly GaitPlanner gait;
         readonly BodyPoseModel body = new BodyPoseModel();
         readonly UpperBodyModel upper = new UpperBodyModel();
+        readonly WeaponCarryMotionModel carryMotion = new WeaponCarryMotionModel();
         readonly RecoilModel recoil = new RecoilModel();
         readonly HitReactionModel hit = new HitReactionModel();
         readonly InteractionModel interaction = new InteractionModel();
@@ -26,9 +27,13 @@ namespace Kocp.ProceduralAnimation
         readonly CharacterPose pose = new CharacterPose();
         float crouch, aim, sprint;
         public CharacterPose CurrentPose => pose;
+        public bool LeftFootLanded => gait.LeftLanded;
+        public bool RightFootLanded => gait.RightLanded;
         public float ReadyPitch => settings.ReadyPitch;
         public void SetWeaponGrips(WeaponGripData value) => grips = value;
         public InteractionPhase InteractionPhase => interaction.Phase;
+        public float InteractionProgress => interaction.Progress;
+        public bool InteractionWasCancelled => interaction.Cancelled;
         public ThrowPhase ThrowPhase => throwing.Phase;
         public bool ThrowActive => throwing.Active;
         public ThrowRequest CurrentThrow => throwing.Request;
@@ -66,6 +71,7 @@ namespace Kocp.ProceduralAnimation
             pose.WeaponRecoilPosition = recoil.Position; pose.WeaponRecoilEuler = recoil.Euler;
             kneeling.Prepare(frame, input, gait, pose, dt);
             gait.Tick(frame, input, dt, pose);
+            carryMotion.Evaluate(input, metrics, settings.Details, motion, gait, dt, pose);
             secondary.Tick(input, motion, interaction, settings.Details, dt);
             look.Tick(frame, input, metrics, motion, secondary, interaction, settings, pose, dt);
             pose.LeftFoot = gait.Left; pose.RightFoot = gait.Right;
@@ -101,17 +107,28 @@ namespace Kocp.ProceduralAnimation
         public void Hit(CharacterFrame frame, Vector3 direction, float strength = 1, HitRegion region = HitRegion.Torso) => hit.Hit(frame, direction, strength, region);
         public void UpdateInteractionTarget(Pose target) => interaction.SetTarget(target);
         public void CancelInteraction() => interaction.Cancel();
+        public void TranslateWorld(Vector3 delta)
+        {
+            if (!AnimationMath.Finite(delta)) throw new ArgumentException("Invalid world translation.");
+            gait.TranslateWorld(delta); kneeling.TranslateWorld(delta);
+            pose.LeftFoot = pose.LeftFoot.Translated(delta); pose.RightFoot = pose.RightFoot.Translated(delta);
+            pose.LeftHand = pose.LeftHand.Translated(delta); pose.RightHand = pose.RightHand.Translated(delta);
+            pose.WeaponPose = new Pose(pose.WeaponPose.position + delta, pose.WeaponPose.rotation);
+            pose.KneeContact += delta;
+        }
         public bool BeginThrow(ThrowRequest request) => !interaction.Active && throwing.Begin(request);
         public void CancelThrow(bool immediate = false) => throwing.Cancel(immediate);
         public bool ConsumeThrowRelease(out ThrowRequest request) => throwing.ConsumeRelease(out request);
         public bool ConsumeThrowFinished(out bool cancelled) => throwing.ConsumeFinished(out cancelled);
         public void Reset()
         {
-            gait.Reset(); body.Reset(); upper.Reset(); recoil.Reset(); hit.Reset(); interaction.Reset(); motion.Reset(); look.Reset(); secondary.Reset(); crouch = aim = sprint = 0;
+            gait.Reset(); body.Reset(); upper.Reset(); carryMotion.Reset(); recoil.Reset(); hit.Reset(); interaction.Reset(); motion.Reset(); look.Reset(); secondary.Reset(); crouch = aim = sprint = 0;
             kneeling.Reset(); pose.KneelWeight = pose.KneeContactWeight = 0;
             throwing.Reset();
             pose.HipsOffset = Vector3.zero;
             pose.WeaponRecoilPosition = pose.WeaponRecoilEuler = Vector3.zero;
+            pose.WeaponCarryEuler = Vector3.zero;
+            pose.RunArmSwing = 0;
             pose.HipsRotation = pose.SpineRotation = pose.ChestRotation = pose.HeadRotation = Quaternion.identity;
             pose.NeckRotation = pose.LeftShoulderRotation = pose.RightShoulderRotation = pose.LeftToesRotation = pose.RightToesRotation = Quaternion.identity;
             pose.Breath = pose.SuggestedTurnDegrees = 0;

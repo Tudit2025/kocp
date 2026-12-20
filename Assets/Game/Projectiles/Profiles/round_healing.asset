@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: round_healing
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: HEAL ROUND
+  Id: round_healing
+  Family: 1
+  Payload: {fileID: 11400000, guid: 94929443ca041fc4691fba15c060b1fb, type: 2}
+  HudIcon: {fileID: 2800000, guid: 0041474b869896b469ce1fb65da6a5a2, type: 2}
+  EffectLabel: HEAL ALLIES
+  Motion: 0
+  Radius: 0.075
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0
+  BodyPrefab: {fileID: 5958230235954640794, guid: 7ea4fd36bd64fbd4391c9225c7d2c3c8, type: 3}
+  TrailPrefab: {fileID: 5214865021017200607, guid: d253a367622eddf47a8d755897793ee2, type: 3}
+  ExplosionPrefab: {fileID: 7579589267005321090, guid: 41130edab7aa1fc4297daf5c1ea56f70, type: 3}
+  EffectScale: 1
+  ShowWarning: 1
+  WarningColor: {r: 0.1, g: 1, b: 0.25, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

@@ -66,3 +66,57 @@ Desktop.ini
 *.jks
 
 # Assets (including .meta files), Packages, and ProjectSettings are versioned.
+
+# Disposable review workspaces and tool-local build/browser caches
+/output/
+/Tools/**/.build/
+/Tools/**/.browser-profile/
+/Tools/**/.ragdoll-review/
+/Tools/**/.review-work/
+/Tools/**/.throw-review/
+/Tools/**/.validation/
+__pycache__/
+*.py[cod]
+
+# Rendered reviews are not production textures or reusable preview meshes.
+/Assets/**/Preview/**/*.png
+/Assets/**/Preview/**/*.png.meta
+/Assets/**/Preview/**/*.mp4
+/Assets/**/Preview/**/*.mp4.meta
+/Assets/**/Preview/**/*.gif
+/Assets/**/Preview/**/*.gif.meta
+/Assets/**/Preview/**/*.wav
+/Assets/**/Preview/**/*.wav.meta
+/Assets/**/Preview/**/*.json
+/Assets/**/Preview/**/*.json.meta
+/Tools/**/Preview/
+/Tools/**/*.xml
+/Tools/**/*Validation*.json
+/Tools/**/*Verification*.json
+/Tools/**/validation-summary.json
+/Tools/*/*.png
+/Tools/*/*.gif
+/Tools/*/*.mp4
+/Tools/*/*.wav
+/Tools/*/*.ogg
+/Tools/*/*.json.gz
+/Tools/**/review.html
+/Tools/**/game-review.html
+/Tools/**/interaction-demo.html
+/Tools/MapProps/*-review.html
+/Tools/Vegetation/index.html
+/Tools/Weapons/Slot23/Actions/
+/Tools/Weapons/Slot23/Gameplay/
+/Tools/Weapons/Slot23/*.png
+/Tools/Weapons/Slot23/*.wav
+/Tools/Weapons/Slot23/overview.html
+/Tools/Weapons/Slot23/back-carry.html
+/Tools/WeaponHud/run.json
+/Tools/WeaponHud/run-result.json
+/Tools/TacticalAnimation/*Review.json
+/Tools/FracturedSpace/*Capture.json
+/Tools/CharacterPrototype*/References/ReferenceBoard.html
+/Tools/Weapons/Slot23References/slot2.html
+/Tools/Weapons/Slot23References/slot3.html
+/Tools/Weapons/Slot23References/slot*-references.png
+/Tools/Weapons/Slot23References/review-check.json

@@ -150,6 +150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapWorld
   Layout: {fileID: 11400000, guid: c43c348cc3685674fa2e4c141be7d50a, type: 2}
   BuildOnStart: 1
+  UseSceneBounds: 0
+  SceneSize: {x: 200, y: 200}
 --- !u!4 &88352280
 Transform:
   m_ObjectHideFlags: 0
@@ -5363,6 +5365,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapEntity
   world: {fileID: 88352279}
   WrapPosition: 1
+  DynamicPresentation: 1
   BoundsPadding: 2
 --- !u!114 &598757077
 MonoBehaviour:
@@ -5377,11 +5380,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 0
-  MaximumHealth: 100
-  HeadArmorGrade: 0
-  TorsoArmorGrade: 0
-  MaximumHeadArmor: 0
-  MaximumTorsoArmor: 0
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 0
+    ArmorGrade: 0
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -5389,25 +5415,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 1.77, z: 0}
     SphereRadius: 0.16
     InnerRadius: 0.025
-    OuterRadius: 0.13
+    OuterRadius: 0.28
     DamageMultiplier: 2
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.36, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.04, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 0.67, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!1 &606284428
 GameObject:
@@ -5483,6 +5509,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapEntity
   world: {fileID: 88352279}
   WrapPosition: 1
+  DynamicPresentation: 1
   BoundsPadding: 2
 --- !u!96 &606284432
 TrailRenderer:
@@ -6025,6 +6052,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapEntity
   world: {fileID: 88352279}
   WrapPosition: 1
+  DynamicPresentation: 1
   BoundsPadding: 2
 --- !u!114 &1174457153
 MonoBehaviour:
@@ -6039,11 +6067,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 0
-  MaximumHealth: 100
-  HeadArmorGrade: 0
-  TorsoArmorGrade: 0
-  MaximumHeadArmor: 0
-  MaximumTorsoArmor: 0
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 0
+    ArmorGrade: 0
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -6051,25 +6102,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 1.77, z: 0}
     SphereRadius: 0.16
     InnerRadius: 0.025
-    OuterRadius: 0.13
+    OuterRadius: 0.28
     DamageMultiplier: 2
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.36, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.04, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 0.67, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!1 &1281323646
 GameObject:
@@ -6154,6 +6205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapEntity
   world: {fileID: 88352279}
   WrapPosition: 1
+  DynamicPresentation: 1
   BoundsPadding: 2
 --- !u!114 &1281323651
 MonoBehaviour:
@@ -6168,11 +6220,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 0
-  MaximumHealth: 100
-  HeadArmorGrade: 0
-  TorsoArmorGrade: 0
-  MaximumHeadArmor: 0
-  MaximumTorsoArmor: 0
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 0
+    ArmorGrade: 0
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -6180,25 +6255,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 1.77, z: 0}
     SphereRadius: 0.16
     InnerRadius: 0.025
-    OuterRadius: 0.13
+    OuterRadius: 0.28
     DamageMultiplier: 2
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.36, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.04, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 0.67, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!1 &1294124213
 GameObject:
@@ -6619,6 +6694,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapEntity
   world: {fileID: 88352279}
   WrapPosition: 1
+  DynamicPresentation: 1
   BoundsPadding: 2
 --- !u!114 &1493657821
 MonoBehaviour:
@@ -6633,11 +6709,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 0
-  MaximumHealth: 100
-  HeadArmorGrade: 0
-  TorsoArmorGrade: 0
-  MaximumHeadArmor: 0
-  MaximumTorsoArmor: 0
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 0
+    ArmorGrade: 0
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -6645,25 +6744,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 1.77, z: 0}
     SphereRadius: 0.16
     InnerRadius: 0.025
-    OuterRadius: 0.13
+    OuterRadius: 0.28
     DamageMultiplier: 2
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.36, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 1.04, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 0}
     LocalCenter: {x: 0, y: 0.67, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!1 &1607549328
 GameObject:
@@ -11611,6 +11710,7 @@ GameObject:
   - component: {fileID: 1853654320}
   - component: {fileID: 1853654319}
   - component: {fileID: 1853654318}
+  - component: {fileID: 1853654322}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -11719,6 +11819,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1853654322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1853654316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6657f3e49d1e5530b3d8d9cd4196cd5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.PlayerVisualHints.Projectiles::Kocp.PlayerVisualHints.Projectiles.ProjectileWarningOverlay
+  ViewCamera: {fileID: 1853654317}
+  MaximumDistance: 45
+  ShowThroughWalls: 0
+  ShowBlastRadius: 1
+  ObstructionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1917040736
 GameObject:
   m_ObjectHideFlags: 0
@@ -11750,6 +11869,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kocp.WorldMap::Kocp.WorldMap.MapReplicaSystem
   World: {fileID: 88352279}
   Observer: {fileID: 606284429}
+  IncludeDynamicObservers: 0
+  SimulationRadius: 8
   ViewRadius: 180
 --- !u!4 &1917040738
 Transform:

@@ -40,24 +40,21 @@ namespace Kocp.Appearance.Tests
         static int Difference(Color32 a,Color32 b)=>Mathf.Max(Mathf.Abs(a.r-b.r),Mathf.Max(Mathf.Abs(a.g-b.g),Mathf.Abs(a.b-b.b)));
         sealed class Ground:IGroundProbe
         {public bool Sample(Vector3 p,Vector3 up,float above,float below,out GroundContact contact){contact=new GroundContact(new Vector3(p.x,0,p.z),Vector3.up);return true;}}
-        [Test] public void SkinPixelsIgnoreSurfaceNormalsLightingAndFog()
+        [Test] public void SkinHasPixelValuesAndRespondsToLightingAndFog()
         {
             var sphere=GameObject.CreatePrimitive(PrimitiveType.Sphere);sphere.transform.localScale=Vector3.one*1.5f;
             var material=AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/PixelMaterials/Materials/Character/M_Skin_Medium.mat");
-            Assert.That(material.shader.name,Is.EqualTo("KOCP/Character Flat Skin"));Assert.That(ShaderUtil.ShaderHasError(material.shader),Is.False);
+            Assert.That(material.shader.name,Is.EqualTo("KOCP/Character Pixel Surface"));Assert.That(ShaderUtil.ShaderHasError(material.shader),Is.False);
             sphere.GetComponent<Renderer>().sharedMaterial=material;
             camera.transform.position=new Vector3(0,0,4);camera.transform.LookAt(Vector3.zero);
-            RenderSettings.ambientLight=Color.black;var dark=Render();
-            var sun=new GameObject("Strong colored light").AddComponent<Light>();sun.type=LightType.Directional;sun.color=Color.blue;sun.intensity=8;
-            sun.transform.rotation=Quaternion.Euler(70,40,0);RenderSettings.ambientLight=Color.white;
+            RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=Color.gray;
+            var sun=new GameObject("Pixel skin light").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.5f;
+            sun.transform.rotation=Quaternion.Euler(25,155,0);var front=Render();
+            Assert.That(front.Distinct().Count(),Is.GreaterThan(8),"Skin must contain spatial pixel shading across its light bands.");
+            sun.transform.rotation=Quaternion.Euler(25,35,0);var back=Render();
+            Assert.That(front.Zip(back,(a,b)=>Difference(a,b)>5?1:0).Sum(),Is.GreaterThan(1000));
             RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogColor=Color.green;RenderSettings.fogStartDistance=.2f;RenderSettings.fogEndDistance=1;
-            sphere.transform.rotation=Quaternion.Euler(30,65,15);var bright=Render();
-            Color32 reference=dark[256*384+192];Assert.That(reference.r,Is.GreaterThan(80),"Skin must not become black without lighting.");
-            for(int y=200;y<312;y+=4)for(int x=145;x<239;x+=4)
-            {
-                Assert.That(Difference(dark[y*384+x],reference),Is.LessThanOrEqualTo(2));
-                Assert.That(Difference(bright[y*384+x],reference),Is.LessThanOrEqualTo(2));
-            }
+            var fog=Render();Assert.That(back.Zip(fog,(a,b)=>Difference(a,b)>5?1:0).Sum(),Is.GreaterThan(1000));
         }
         [Test] public void OutlineIsOptionalAndDoesNotRevealOccludedCharacters()
         {
@@ -86,8 +83,8 @@ namespace Kocp.Appearance.Tests
             try
             {
                 for(int y=0;y<512;y++)for(int x=0;x<384;x++){image.SetPixel(x,y,off[y*384+x]);image.SetPixel(x+384,y,on[y*384+x]);}
-                image.Apply();const string path="Assets/Game/Appearance03/Preview/CharacterRender_OffOn.png";
-                File.WriteAllBytes(path,image.EncodeToPNG());AssetDatabase.ImportAsset(path);
+                image.Apply();const string path="output/appearance05/CharacterRender_OffOn.png";
+                Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllBytes(path,image.EncodeToPNG());
             }
             finally{Object.DestroyImmediate(image);}
         }
@@ -101,7 +98,7 @@ namespace Kocp.Appearance.Tests
             {
                 var appearance=actor.GetComponent<CharacterAppearance>();Assert.That(appearance,Is.Not.Null,actor.name);
                 appearance.Catalog.CheckSelection(appearance.Selection);
-                Assert.That(AssetDatabase.GetAssetPath(appearance.Target.sharedMesh),Does.StartWith("Assets/Art/Characters/Appearance03/"));
+                Assert.That(AssetDatabase.GetAssetPath(appearance.Target.sharedMesh),Does.StartWith("Assets/Art/Characters/Appearance05/"));
                 Assert.That(actor.GetComponent<CharacterOutline>(),Is.Not.Null);
             }
             Assert.That(EditorBuildSettings.scenes.Count(s=>s.enabled&&s.path=="Assets/Scenes/CharacterDemo.unity"),Is.EqualTo(1));

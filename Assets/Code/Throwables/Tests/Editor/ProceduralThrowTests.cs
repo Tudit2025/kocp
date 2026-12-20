@@ -85,7 +85,8 @@ namespace Kocp.Throwables.Tests
                 {
                     Step(1);
                     var support=animation.Rig[hand==HandSide.Right?BoneId.LeftHand:BoneId.RightHand].Transform;
-                    var grip=hand==HandSide.Right?weapons.Equipped.SupportGrip:weapons.Equipped.PrimaryGrip;
+                    var retainedHand=hand==HandSide.Right?HandSide.Left:HandSide.Right;
+                    var grip=retainedHand==WeaponHandRoles.PrimaryFor(animation.Rig.CreateMetrics())?weapons.Equipped.PrimaryGrip:weapons.Equipped.SupportGrip;
                     Assert.That(Vector3.Distance(support.position,grip.position),Is.LessThan(.04f),weapons.State.Definition.id+" retained grip");
                 }
             }

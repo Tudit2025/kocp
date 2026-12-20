@@ -171,6 +171,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4822308684104811128}
+  - component: {fileID: 9141607886359441485}
   - component: {fileID: 1820158891671303077}
   - component: {fileID: 7807922157220694692}
   - component: {fileID: 8846108616574762765}
@@ -183,6 +184,7 @@ GameObject:
   - component: {fileID: 6822019668604103948}
   - component: {fileID: 7080945229940733759}
   - component: {fileID: 5356207310325889483}
+  - component: {fileID: 6227740594567907311}
   m_Layer: 0
   m_Name: Player_Weapons
   m_TagString: Untagged
@@ -208,6 +210,20 @@ Transform:
   - {fileID: 2097831379518266156}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9141607886359441485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552540134070317490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38e6052d39f4a8daa4651237ad84c63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.Combat.CharacterMotion::Kocp.Combat.CharacterMotion.HealthMovementAdapter
+  Target: {fileID: 1951136265094097820}
+  Motor: {fileID: 6743245753486766814}
 --- !u!95 &1820158891671303077
 Animator:
   serializedVersion: 7
@@ -474,6 +490,8 @@ MonoBehaviour:
   AmmunitionSource: {fileID: 5172507292863664084}
   AmmunitionCarry: {fileID: 4144529767770244118}
   StartingWeapon: 0
+  SecondaryWeaponId: m9a3
+  HeavyWeaponId: chinalake
   HitMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -492,11 +510,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kocp.Combat::Kocp.Combat.DamageableTarget
   StableId: 1
-  MaximumHealth: 1000
-  HeadArmorGrade: 2
-  TorsoArmorGrade: 2
-  MaximumHeadArmor: 120
-  MaximumTorsoArmor: 250
+  HealthConfiguration:
+    MaximumHealth: 100
+    MaximumArmor: 90
+    ArmorGrade: 3
+    RegenerationDelay: 3
+    RegenerationPerSecond: 15
+    CombatRestorationPerSecond: 12
+    TemporaryArmorLimit: 30
+    TemporaryArmorDuration: 6
+    DeferralWindow: 5
+    DeferralDuration: 3
+    DeferralCooldown: 10
+    CleansingImmunity: 3
+    Statuses:
+      BurningDamagePerSecond: 12
+      BurningDecay: 25
+      BurningMovingDecay: 50
+      BleedingDamagePerSecond: 6
+      BleedingDecay: 25
+      BleedingMovingDecay: 15
+      PoisonDamagePerSecond: 3
+      PoisonDecay: 20
+      ConcussionDecay: 25
+      RevealedDecay: 25
+      ConcussionMovementLoss: 0.4
+      ConcussionAccuracyLoss: 0.35
+      PoisonAccuracyLoss: 0.15
+      RevealedHitBonus: 0.25
   HitMultiplier: 1
   SuppressionRecovery: 0.2
   Zones:
@@ -504,25 +545,25 @@ MonoBehaviour:
     LocalCenter: {x: 0, y: 0.12, z: 0}
     SphereRadius: 0.135
     InnerRadius: 0.025
-    OuterRadius: 0.11
+    OuterRadius: 0.245
     DamageMultiplier: 2
   - Anchor: {fileID: 7846528893415914228}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.19
+    OuterRadius: 0.42
     DamageMultiplier: 1
   - Anchor: {fileID: 9141607886359441484}
     LocalCenter: {x: 0, y: 0, z: 0}
     SphereRadius: 0.22
     InnerRadius: 0.035
-    OuterRadius: 0.18
+    OuterRadius: 0.4025
     DamageMultiplier: 1
   - Anchor: {fileID: 5635567539970702467}
     LocalCenter: {x: 0, y: -0.17, z: 0}
     SphereRadius: 0.24
     InnerRadius: 0.04
-    OuterRadius: 0.2
+    OuterRadius: 0.4375
     DamageMultiplier: 1
 --- !u!114 &75858639404050171
 MonoBehaviour:
@@ -590,6 +631,26 @@ MonoBehaviour:
   Targets: []
   ControlsEnabled: 1
   ShowHUD: 1
+  CameraFeedbackEnabled: 1
+  MouseSensitivity: 1
+  RecoilCursorMultiplier: 3
+--- !u!114 &6227740594567907311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552540134070317490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2118433198cf0d40b1a9b69530ea057, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kocp.WeaponGameplay.Characters::Kocp.WeaponGameplay.WeaponBackCarry
+  Weapons: {fileID: 2828178800980336079}
+  PrimaryOffset: {x: -0.18, y: -0.07, z: -0.11}
+  HeavyOffset: {x: 0.18, y: -0.06, z: -0.11}
+  PrimaryTilt: 0
+  HeavyTilt: 0
 --- !u!1 &1612786597042508597
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: bolt_gas
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: GAS BOLT
+  Id: bolt_gas
+  Family: 3
+  Payload: {fileID: 11400000, guid: e58cd5c6bac322b4097872abb93561d5, type: 2}
+  HudIcon: {fileID: 2800000, guid: f626bd75df854e849a3ffa4ef803dccf, type: 2}
+  EffectLabel: POISON
+  Motion: 1
+  Radius: 0.018
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0
+  BodyPrefab: {fileID: 5793623826188312754, guid: d8e8c9d83b03bae4d81eba617f5ac1f2, type: 3}
+  TrailPrefab: {fileID: 6507409237104722835, guid: dda9d953ff542f44499b35015c6feb37, type: 3}
+  ExplosionPrefab: {fileID: 716629291321775063, guid: c03269a1318612e49ae50f80d48f9e0d, type: 3}
+  EffectScale: 0.7
+  ShowWarning: 0
+  WarningColor: {r: 0.63, g: 0.92, b: 0.17, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

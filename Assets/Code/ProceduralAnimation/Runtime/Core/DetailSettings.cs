@@ -27,7 +27,11 @@ namespace Kocp.ProceduralAnimation
         [Header("Weapon / recoil")]
         public Vector3 AimOffset = new Vector3(0, .025f, -.015f);
         public Vector3 CarryOffset = new Vector3(.025f, -.09f, -.025f);
-        public float CarryPitch = 42, CarryYaw = 12, CarryRoll = 8;
+        public float CarryPitch = 20, CarryYaw = 50, CarryRoll = 15;
+        [Tooltip("Sprint weapon motion in degrees, driven by the existing foot phase and filtered motion context.")]
+        public float CarryStepPitch = 2.5f, CarryStepYaw = 1.2f, CarryMotionResponse = 18;
+        [Tooltip("Reference rifle-run wrist sweep and elbow motion, synchronized to the stride.")]
+        [Range(0, 1)] public float RunArmSwingWeight = 1;
         public float BodyRecoilImpulse = 75, BodyRecoilFrequency = 10;
         [Header("Contact / feet")]
         public float InteractionLean = 7, InteractionShift = .018f, SwingFootRoll = 18, ToeFlex = 12;
@@ -37,9 +41,10 @@ namespace Kocp.ProceduralAnimation
             foreach (var field in typeof(DetailSettings).GetFields())
                 if (field.FieldType == typeof(float) && (!float.IsFinite((float)field.GetValue(this)) || (float)field.GetValue(this) < 0))
                     throw new ArgumentException("Invalid detail setting: " + field.Name);
-            if (Weight > 1 || NeckShare > 1 || FootBalanceWeight > 1 || FootBalanceAimWeight > 1 || MaximumFootBalanceLean > 20 || FootBalanceDeadZone > .25f ||
+            if (Weight > 1 || RunArmSwingWeight > 1 || NeckShare > 1 || FootBalanceWeight > 1 || FootBalanceAimWeight > 1 || MaximumFootBalanceLean > 20 || FootBalanceDeadZone > .25f ||
                 Mathf.Min(MotionResponse, BodyInertiaFrequency, HeadResponse, TorsoResponse,
-                ArmFrequency, ElbowResponse, BodyRecoilFrequency, BreathPeriod) <= 0 ||
+                ArmFrequency, ElbowResponse, BodyRecoilFrequency, BreathPeriod, CarryMotionResponse) <= 0 ||
+                CarryStepPitch > 6 || CarryStepYaw > 4 ||
                 !AnimationMath.Finite(AimOffset) || !AnimationMath.Finite(CarryOffset) || MaximumHeadYaw > 85 || MaximumHeadPitch > 80)
                 throw new ArgumentException("Invalid animation detail settings.");
             return (DetailSettings)MemberwiseClone();

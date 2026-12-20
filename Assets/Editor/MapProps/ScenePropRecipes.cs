@@ -123,15 +123,7 @@ namespace Kocp.MapProps.Editor
         }
         static void Tree(float h=4,float width=2.6f,bool tall=false,bool spreading=false)
         {
-            C(0,0,0,h*.055f,h*.62f,"Bark_Brown",8,h*.025f);
-            E(P(0,h*.35f,0),P(width*.3f,h*.7f,0),h*.035f,"Bark_Brown");
-            E(P(0,h*.45f,0),P(-width*.28f,h*.77f,.15f),h*.025f,"Bark_Brown");
-            if(tall){C(0,h*.35f,0,width*.5f,h*.65f,"Foliage_Deep",7,.08f,false);C(0,h*.57f,0,width*.4f,h*.5f,Leaf,7,0,false);}
-            else{S(0,h*.76f,0,width,h*.55f,width,Leaf,3,false); if(spreading){S(-width*.4f,h*.65f,0,width*.8f,h*.4f,width*.8f,"Foliage_Deep",5,false);S(width*.4f,h*.72f,.15f,width*.8f,h*.38f,width*.8f,"Foliage_YellowGreen",7,false);}}
-            for(int k=0;k<5;k++)
-            {float a=k*Mathf.PI*2/5+.3f;Vector3 radial=P(Mathf.Cos(a),0,Mathf.Sin(a));E(radial*(h*.035f)+P(0,h*.13f,0),radial*(h*.18f)+P(0,.035f,0),h*.035f,"Bark_Brown");
-                E(P(0,h*.43f,0),radial*width*.28f+P(0,h*(.62f+k*.025f),0),h*.025f,"Bark_Brown");
-                if(!tall)S(radial.x*width*.28f,h*(.68f+k*.035f),radial.z*width*.28f,width*.57f,h*.32f,width*.57f,k%2==0?Leaf:"Foliage_Deep",k+11,false);}
+            NaturalTree(h, width, tall, spreading);
         }
         static void Net(float w,float h,float spacing=.3f,string material=Steel)
         { for(float x=-w/2;x<=w/2+.01f;x+=spacing)E(P(x,0,0),P(x,h,0),.018f,material,false);for(float y=0;y<=h+.01f;y+=spacing)E(P(-w/2,y,0),P(w/2,y,0),.018f,material,false); }
@@ -142,6 +134,8 @@ namespace Kocp.MapProps.Editor
         }
         public static void Build(ScenePropGeometry geometry,string id,string v,int i)
         {
+            if(id.StartsWith("debris_",StringComparison.Ordinal)){ScenePropDebris.Build(geometry,id,v);return;}
+            if(id.StartsWith("em_",StringComparison.Ordinal)){ScenePropEmercom.Build(geometry,id,v);return;}
             g=geometry;
             switch(id)
             {
@@ -176,7 +170,7 @@ namespace Kocp.MapProps.Editor
                 case "utility":Cabinet(i==2?1.1f:.65f,i==3?.65f:1.3f,.4f,i==1?Concrete:Paint);break;
                 case "tree":Tree(v.StartsWith("Large")?5:v.StartsWith("Medium")?3.8f:2.5f,v.StartsWith("Large")?3.3f:v.StartsWith("Medium")?2.5f:1.7f,v.EndsWith("Tall"),v.EndsWith("Spreading"));break;
                 case "treepart":if(i<2){C(0,0,0,.25f,3,"Bark_Brown",8,.12f);if(i==1){E(P(0,1.2f,0),P(1.2f,2.8f,.2f),.2f,"Bark_Brown");E(P(0,1.6f,0),P(-.8f,3.1f,0),.15f,"Bark_Brown");}}else S(0,1,0,i==2?2.1f:3,2,i==2?2.1f:3,Leaf,i==2?2:4,false);break;
-                case "bush":S(0,i==1?.8f:.4f,0,i==3?1.7f:1.2f,i==1?1.6f:.8f,1.1f,Leaf,i==2?0:3,false);if(i==3)S(.6f,.3f,.3f,1,.6f,1,"Foliage_Deep",4,false);break;
+                case "bush":NaturalBush(i==3?1.7f:1.2f,i==1?1.6f:.8f,1.1f,1907+i);break;
                 case "hedge":{float h=v.StartsWith("Low")?.8f:1.7f;if(v=="Entrance"){B(-1.5f,.85f,0,1,1.7f,.7f,Leaf);B(1.5f,.85f,0,1,1.7f,.7f,Leaf);}else{B(0,h/2,0,v=="End"?.7f:4,h,.7f,Leaf);if(v.EndsWith("Corner"))B(-1.65f,h/2,1.65f,.7f,h,4,Leaf);}break;}
                 case "plants":for(int k=0;k<(i==3?14:i==2?5:10);k++){float a=k*2.4f,x=Mathf.Cos(a)*(.15f+.04f*k),z=Mathf.Sin(a)*(.15f+.04f*k),h=i==1?.7f:.3f;E(P(x,0,z),P(x+.06f,h,z),.035f,Leaf,false);if(i>=2){S(x,h,z,.15f,.09f,.15f,k%2==0?"Court_Red":"Court_LineWhite",k+1,false);C(x,h, z,.035f,.045f,"Foliage_YellowGreen",6,-1,false);}}break;
                 case "litter":if(i==0){for(int k=0;k<13;k++)S(Mathf.Sin(k*2)*.45f,.04f,Mathf.Cos(k*3)*.45f,.2f,.07f,.12f,"Foliage_YellowGreen",k+1,false);}else if(i==3){C(0,0,0,.35f,.45f,"Bark_Brown",8,.3f);C(0,.45f,0,.28f,.015f,Wood,8);}else for(int k=0;k<5;k++)E(P(0,i==2?.15f:0,0),P(Mathf.Cos(k)*.75f,.03f,Mathf.Sin(k)*.75f),i==2?.12f:.05f,"Bark_Brown",i==2);break;

@@ -60,7 +60,7 @@ namespace Kocp.Appearance.Tests
                 }
             }
             foreach (var item in catalog.items)
-                foreach (var material in item.materials.Concat(item.footwearMaterials))
+                foreach (var material in item.materials.Concat(item.footwearMaterials).Concat(item.detailMaterials).Concat(item.footwearDetailMaterials))
                     Assert.That(AssetDatabase.GetAssetPath(material), Does.StartWith("Assets/Art/PixelMaterials/Materials/"));
         }
 
@@ -120,7 +120,7 @@ namespace Kocp.Appearance.Tests
                 actor.Apply(pick); count++;
                 Assert.That(actor.GetComponentsInChildren<SkinnedMeshRenderer>().Length, Is.EqualTo(1));
                 Assert.That(actor.Target.sharedMesh.triangles.Length / 3, Is.LessThanOrEqualTo(6000));
-                Assert.That(actor.Target.sharedMaterials.Length, Is.LessThanOrEqualTo(7));
+                Assert.That(actor.Target.sharedMaterials.Length, Is.LessThanOrEqualTo(9));
                 Assert.That(AppearanceMeshCache.Count, Is.EqualTo(initialEntries + 1));
                 foreach (var item in new[] { catalog.Find(upper.id), catalog.Find(lower.id) })
                     Assert.That(item.hiddenRegions & (item.coloredRegions | item.footwearRegions), Is.EqualTo(item.coloredRegions | item.footwearRegions));

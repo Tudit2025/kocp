@@ -177,7 +177,7 @@ namespace Kocp.Weapons.Editor
                             Vector3 fingers = hand.Transform.rotation * Quaternion.Inverse(hand.ModelRotation) * (hand.ModelPosition - lower.ModelPosition).normalized;
                             report.maximumWristBend = Mathf.Max(report.maximumWristBend, Vector3.Angle(fingers, hand.Transform.position - lower.Transform.position));
                             if (action < 3 || action == 6) report.maximumGripError = Mathf.Max(report.maximumGripError,
-                                Vector3.Distance(hand.Transform.position, left ? weapons.Equipped.SupportGrip.position : weapons.Equipped.PrimaryGrip.position));
+                                Vector3.Distance(hand.Transform.position, hand.ModelPosition.x > 0 ? weapons.Equipped.PrimaryGrip.position : weapons.Equipped.SupportGrip.position));
                         }
                         if (step % 5 != 0) continue;
                         if (action == 2)

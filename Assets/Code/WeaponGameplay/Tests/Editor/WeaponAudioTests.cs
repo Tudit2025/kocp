@@ -1,3 +1,4 @@
+using Kocp.Audio;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ namespace Kocp.WeaponGameplay.Tests
     public sealed class WeaponAudioTests
     {
         [Test]
-        public void AllTwelveDefinitionsHaveValidPreloadedMonoBanks()
+        public void AllDefinitionsHaveValidPreloadedMonoBanks()
         {
             var catalog=AssetDatabase.LoadAssetAtPath<WeaponGameCatalog>("Assets/Game/Weapons/WeaponCatalog.asset");
             var clips=new HashSet<AudioClip>();var banks=new HashSet<WeaponAudioProfile>();
@@ -33,13 +34,16 @@ namespace Kocp.WeaponGameplay.Tests
                     Assert.That(new SerializedObject(importer).FindProperty("m_Normalize").boolValue,Is.False,"Preserve offline level matching");
                 }
             }
-            Assert.That(banks.Count,Is.EqualTo(8));Assert.That(clips.Count,Is.EqualTo(22));
+            // ARM shares the 5.56 bank. The retained 7.62 source bank is no longer referenced by this roster.
+            Assert.That(catalog.weapons.Single(d=>d.id=="gali").shotAudio,Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<WeaponAudioProfile>("Assets/Audio/Weapons/Profiles/WA_Rifle556.asset")));
+            Assert.That(banks.Count,Is.EqualTo(12));Assert.That(clips.Count,Is.EqualTo(35));
         }
         [TestCase(2)][TestCase(3)][TestCase(4)][TestCase(5)]
         public void AdjacentShotVariantsNeverRepeat(int count)
         {
             var used=new HashSet<int>();int previous=-1;var random=new ShotRandom(1234);
-            for(uint n=0;n<300;n++){int next=WeaponAudioProfile.PickVariant(count,previous,(uint)(random.Next()*16777216));Assert.That(next,Is.Not.EqualTo(previous));used.Add(next);previous=next;}
+            for(uint n=0;n<300;n++){int next=SoundPlaybackSystem.PickVariant(count,previous,(uint)(random.Next()*16777216));Assert.That(next,Is.Not.EqualTo(previous));used.Add(next);previous=next;}
             Assert.That(used.Count,Is.EqualTo(count));
         }
         [UnityTest]

@@ -11,6 +11,8 @@ OUT = ROOT / "Assets/Game/Weapons"
 REPORT = json.loads((OUT / "IntegrationReport.json").read_text(encoding="utf-8-sig"))
 CATALOG = json.loads((ROOT / "Tools/Weapons/catalog.json").read_text(encoding="utf-8-sig"))
 IDS = [item["id"] for item in CATALOG["items"]]
+EXTRA_REPORT = ROOT / 'Assets/Art/Weapons/Slot23BuildReport.json'
+EXTRA_IDS = [item['id'] for item in json.loads(EXTRA_REPORT.read_text(encoding='utf-8'))['entries']] if EXTRA_REPORT.exists() else []
 TESTS = ET.parse(ROOT / "Tools/Weapons/GameTestResults.xml").getroot()
 errors = []
 
@@ -22,7 +24,7 @@ check(REPORT["status"] == "PASS", "Pose acceptance did not pass")
 check(REPORT["definitions"] == len(IDS), "Definition count mismatch")
 check(REPORT["maximumHandError"] <= .04 and REPORT["maximumPoseError"] <= .04, "Hand reach exceeds 4 cm")
 check(TESTS.get("result") == "Passed" and TESTS.get("failed") == "0", "Unity tests did not pass")
-check(len(list((OUT / "Definitions").glob("WD_*.asset"))) == len(IDS), "Missing definition assets")
+check({p.stem.removeprefix('WD_') for p in (OUT / 'Definitions').glob('WD_*.asset')} == set(IDS + EXTRA_IDS), "Definition asset set mismatch")
 
 guids = {}
 for path in (ROOT / "Assets").rglob("*.meta"):
@@ -43,11 +45,12 @@ for path in [scene, *OUT.rglob("*.asset"), *OUT.rglob("*.prefab")]:
     for ref in set(re.findall(r"guid: ([a-f0-9]{32})", contents)):
         check(ref.startswith("0000000000000000") or ref in guids, f"Missing GUID {ref} in {path.relative_to(ROOT)}")
 
-for id in IDS:
+for id in IDS + EXTRA_IDS:
     definition = (OUT / f"Definitions/WD_{id}.asset").read_text(encoding="utf-8-sig")
     for asset in [ROOT / f"Assets/Art/Weapons/Prefabs/W_{id}.prefab", ROOT / f"Assets/Art/Weapons/Profiles/WP_{id}.asset"]:
         check(guid(asset) in definition, f"Definition binding mismatch: {id}")
-    check((OUT / f"Preview/{id}_Held.png").exists(), f"Missing held preview: {id}")
+    if id in IDS:
+        check((OUT / f"Preview/{id}_Held.png").exists(), f"Missing held preview: {id}")
 
 for folder in [OUT, ROOT / "Assets/Art/Weapons"]:
     for pattern in ["*.mat", "*.shader", "*.shadergraph"]:

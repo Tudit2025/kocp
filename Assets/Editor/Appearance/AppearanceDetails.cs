@@ -13,6 +13,7 @@ namespace Kocp.Appearance.Editor
         readonly BoneWeight[] weights;
         readonly int[] indices;
         readonly string[] boneNames;
+        float surfaceClearance;
         readonly Vector2[] torsoSection = {
             new Vector2(0,1),new Vector2(.64f,1),new Vector2(1,.60f),new Vector2(1,0),new Vector2(1,-.60f),new Vector2(.64f,-1),
             new Vector2(0,-1),new Vector2(-.64f,-1),new Vector2(-1,-.60f),new Vector2(-1,0),new Vector2(-1,.60f),new Vector2(-.64f,1) };
@@ -23,11 +24,14 @@ namespace Kocp.Appearance.Editor
         int Bone(string name)=>Array.IndexOf(boneNames,name);
         Func<Vector3,BoneWeight> Rigid(string name)
         {var w=new BoneWeight{boneIndex0=Bone(name),weight0=1};return _=>w;}
-        AppearanceGeometry Geometry()=>new AppearanceGeometry(body.bindposes);
+        // Stable authoring slots: selected fabric, woven trim, hard fittings.
+        AppearanceGeometry Geometry(float clearance=0)
+        {surfaceClearance=clearance;return new AppearanceGeometry(body.bindposes,3);}
 
         public Mesh Upper(int sleeves)
         {
-            var g=Geometry();
+            var g=Geometry(.006f);
+            g.CurrentGroup=1;
             SurfaceRim(g,TorsoRing(1.509f,.085f,.068f),Vector3.up,.018f,.007f);
             SurfaceRim(g,TorsoRing(1.062f,.167f,.112f),Vector3.up,.018f,.005f);
             for(int sign=-1;sign<=1;sign+=2)
@@ -38,6 +42,7 @@ namespace Kocp.Appearance.Editor
                 var ring=Ring(new Vector3(sign*x,1.445f,0),Vector3.up,Vector3.forward,ry,rz,8);
                 SurfaceRim(g,ring,Vector3.right,.014f,.006f);
             }
+            g.CurrentGroup=0;
             Panel(g,new Vector3(.090f,1.375f,.125f),Vector3.right,Vector3.up,.055f,.065f,.006f);
             if(sleeves==2)
                 Ribbon(g,new[]{new Vector3(0,1.26f,.12f),new Vector3(0,1.36f,.13f),new Vector3(0,1.47f,.10f)},Vector3.right,.012f,.006f);
@@ -46,12 +51,15 @@ namespace Kocp.Appearance.Editor
 
         public Mesh Lower(int style)
         {
-            var g=Geometry();
+            var g=Geometry(.010f);
+            g.CurrentGroup=1;
             SurfaceRim(g,TorsoRing(1.025f,.170f,.114f,-.008f),Vector3.up,.024f,.006f);
+            g.CurrentGroup=0;
             Ribbon(g,new[]{new Vector3(0,.939f,.118f),new Vector3(0,1.017f,.119f)},Vector3.right,.013f,.006f);
             for(int sign=-1;sign<=1;sign+=2)
             {
                 Panel(g,new Vector3(sign*.085f,.958f,-.117f),Vector3.right,Vector3.up,.074f,.078f,.008f);
+                g.CurrentGroup=1;
                 Ribbon(g,new[]{new Vector3(sign*.062f,1.005f,.117f),new Vector3(sign*.145f,.944f,.096f)},Vector3.up,.012f,.006f);
                 for(int front=-1;front<=1;front+=2)
                     Ribbon(g,new[]{new Vector3(sign*.095f,1.008f,front*.116f),new Vector3(sign*.095f,1.043f,front*.116f)},Vector3.right,.012f,.008f);
@@ -60,11 +68,14 @@ namespace Kocp.Appearance.Editor
                 SurfaceRim(g,Ring(new Vector3(sign*.112f,y,style==1?.014f:0),Vector3.right,Vector3.forward,rx,rz,8),Vector3.up,.020f,.006f);
                 if(style==2)
                 {
+                    g.CurrentGroup=0;
                     Vector3 c=new Vector3(sign*.193f,.752f,.008f);
                     g.BeveledBox(c,new Vector3(.048f,.13f,.13f),.008f,p=>Sample(p).skin);
                     FloatingPanel(g,c+new Vector3(sign*.026f,.045f,0),Vector3.forward,Vector3.up,.125f,.035f,.008f,Rigid(sign>0?"UpperLeg_L":"UpperLeg_R"),Vector3.right*sign);
-                    Panel(g,new Vector3(sign*.11f,.536f,.09f),Vector3.right,Vector3.up,.078f,.085f,.009f);
+                    g.CurrentGroup=2;
+                    Panel(g,new Vector3(sign*.11f,.536f,.09f),Vector3.right,Vector3.up,.078f,.085f,.019f);
                 }
+                g.CurrentGroup=0;
             }
             return g.Finish(style==0?"JeansDetails":style==1?"ShortsDetails":"CargoPockets");
         }
@@ -106,13 +117,17 @@ namespace Kocp.Appearance.Editor
             var g=Geometry();var skin=Rigid("Head");g.CapShell(Bone("Head"),helmet);
             float bottom=helmet?1.675f:1.724f;
             var band=Ring(new Vector3(0,bottom+.006f,-.008f),Vector3.right,Vector3.forward,helmet?.108f:.101f,helmet?.121f:.115f,12);
+            g.CurrentGroup=1;
             FloatingRim(g,band,Vector3.up,.014f,.004f,skin);
             if(helmet)
             {
+                g.CurrentGroup=2;
                 FloatingPanel(g,new Vector3(0,1.73f,.107f),Vector3.right,Vector3.up,.042f,.042f,.008f,skin,Vector3.forward);
                 for(int sign=-1;sign<=1;sign+=2)
                 {
+                    g.CurrentGroup=2;
                     g.Box(new Vector3(sign*.108f,1.714f,-.025f),new Vector3(.010f,.025f,.083f),Bone("Head"));
+                    g.CurrentGroup=1;
                     Ribbon(g,new[]{new Vector3(sign*.110f,1.675f,.008f),new Vector3(sign*.098f,1.610f,.055f),new Vector3(sign*.045f,1.555f,.082f)},Vector3.forward,.010f,.004f,false,skin,Vector3.right*sign);
                 }
                 Ribbon(g,new[]{new Vector3(-.045f,1.555f,.082f),new Vector3(.045f,1.555f,.082f)},Vector3.up,.010f,.004f,false,skin,Vector3.forward);
@@ -120,6 +135,7 @@ namespace Kocp.Appearance.Editor
             }
             else
             {
+                g.CurrentGroup=0;
                 var outline=new[]{new Vector2(-.077f,.065f),new Vector2(-.087f,.142f),new Vector2(-.062f,.198f),new Vector2(.062f,.198f),new Vector2(.087f,.142f),new Vector2(.077f,.065f)};
                 Vector3 Point(int i,float dy)=>new Vector3(outline[i].x,bottom+.009f-(outline[i].y-.10f)*.10f+dy,outline[i].y);
                 for(int i=1;i<outline.Length-1;i++)
@@ -133,6 +149,7 @@ namespace Kocp.Appearance.Editor
                 }
                 for(int i=0;i<outline.Length;i++)
                 {int j=(i+1)%outline.Length;g.Quad(Point(i,-.009f),Point(j,-.009f),Point(j,0),Point(i,0),skin,Point(i,0)-new Vector3(0,bottom,.12f));}
+                g.CurrentGroup=1;
                 for(int sign=-1;sign<=1;sign+=2)
                     Ribbon(g,new[]{new Vector3(sign*.060f,1.731f,.09f),new Vector3(sign*.046f,1.785f,.078f),new Vector3(sign*.027f,1.820f,.04f)},Vector3.right,.006f,.002f,false,skin,Vector3.up);
                 FloatingPanel(g,new Vector3(0,1.746f,-.123f),Vector3.right,Vector3.up,.065f,.020f,.004f,skin,Vector3.back);
@@ -157,7 +174,9 @@ namespace Kocp.Appearance.Editor
             for(int sign=-1;sign<=1;sign+=2)
             {
                 Vector3 c=new Vector3(sign*.077f,1.285f,.162f);
+                g.CurrentGroup=0;
                 g.BeveledBox(c,new Vector3(.067f,.109f,.044f),.007f,skin);
+                g.CurrentGroup=1;
                 FloatingPanel(g,c+new Vector3(0,.039f,.024f),Vector3.right,Vector3.up,.065f,.025f,.005f,skin,Vector3.forward);
                 Ribbon(g,new[]{new Vector3(sign*.13f,1.38f,.13f),new Vector3(sign*.13f,1.465f,.09f)},Vector3.right,.028f,.026f);
             }
@@ -172,6 +191,7 @@ namespace Kocp.Appearance.Editor
             var g=Geometry();var skin=Rigid("Chest");
             FloatingPanel(g,new Vector3(0,1.35f,.141f),Vector3.right,Vector3.up,.228f,.225f,.017f,skin,Vector3.forward);
             FloatingPanel(g,new Vector3(0,1.35f,-.132f),Vector3.right,Vector3.up,.218f,.22f,.014f,skin,Vector3.back);
+            g.CurrentGroup=1;
             for(int sign=-1;sign<=1;sign+=2)
             {
                 Ribbon(g,new[]{new Vector3(sign*.098f,1.435f,.16f),new Vector3(sign*.128f,1.483f,.125f),new Vector3(sign*.132f,1.506f,.052f),new Vector3(sign*.132f,1.506f,-.052f),new Vector3(sign*.098f,1.435f,-.15f)},Vector3.right,.022f,.004f,false,skin,Vector3.up);
@@ -185,12 +205,15 @@ namespace Kocp.Appearance.Editor
         {
             var g=Geometry();var skin=Rigid("Chest");
             ArmorShell(g,1.15f,1.23f);
+            g.CurrentGroup=2;
             FloatingPanel(g,new Vector3(0,1.365f,.164f),Vector3.right,Vector3.up,.30f,.17f,.025f,skin,Vector3.forward);
             FloatingPanel(g,new Vector3(0,1.35f,-.150f),Vector3.right,Vector3.up,.27f,.21f,.018f,skin,Vector3.back);
             // Separate abdominal plates follow the lower torso instead of extending a rigid chest block.
             for(int row=0;row<2;row++)
                 FloatingPanel(g,new Vector3(0,1.205f-row*.085f,.151f-row*.016f),Vector3.right,Vector3.up,.27f-row*.03f,.072f,.022f,p=>Sample(p).skin,Vector3.forward);
+            g.CurrentGroup=1;
             FloatingRim(g,Ring(new Vector3(0,1.515f,-.008f),Vector3.right,Vector3.forward,.099f,.078f,12),Vector3.up,.045f,.010f,skin);
+            g.CurrentGroup=2;
             for(int sign=-1;sign<=1;sign+=2)
             {
                 FloatingPanel(g,new Vector3(sign*.199f,1.27f,0),Vector3.forward,Vector3.up,.15f,.14f,.018f,p=>Sample(p).skin,Vector3.right*sign);
@@ -238,14 +261,19 @@ namespace Kocp.Appearance.Editor
             g.BeveledBox(new Vector3(0,1.325f,-.215f),new Vector3(.255f,.32f,.17f),.023f,skin);
             g.BeveledBox(new Vector3(0,1.265f,-.313f),new Vector3(.183f,.15f,.047f),.012f,skin);
             g.BeveledBox(new Vector3(0,1.473f,-.215f),new Vector3(.265f,.044f,.17f),.008f,skin);
+            g.CurrentGroup=1;
             Ribbon(g,new[]{new Vector3(-.045f,1.49f,-.22f),new Vector3(-.045f,1.519f,-.22f),new Vector3(.045f,1.519f,-.22f),new Vector3(.045f,1.49f,-.22f)},Vector3.forward,.014f,.005f,false,skin,Vector3.back);
             for(int sign=-1;sign<=1;sign+=2)
             {
+                g.CurrentGroup=0;
                 g.BeveledBox(new Vector3(sign*.15f,1.25f,-.22f),new Vector3(.047f,.11f,.11f),.009f,skin);
+                g.CurrentGroup=1;
                 FloatingPanel(g,new Vector3(sign*.176f,1.27f,-.22f),Vector3.forward,Vector3.up,.075f,.027f,.006f,skin,Vector3.right*sign);
                 Ribbon(g,new[]{new Vector3(sign*.13f,1.32f,.13f),new Vector3(sign*.13f,1.43f,.13f),new Vector3(sign*.13f,1.49f,.04f),new Vector3(sign*.13f,1.475f,-.08f),new Vector3(sign*.13f,1.37f,-.13f)},Vector3.right,.026f,.034f);
+                g.CurrentGroup=2;
                 Panel(g,new Vector3(sign*.13f,1.35f,.13f),Vector3.right,Vector3.up,.032f,.035f,.041f);
             }
+            g.CurrentGroup=1;
             Ribbon(g,new[]{new Vector3(-.075f,1.357f,-.305f),new Vector3(.075f,1.357f,-.305f)},Vector3.up,.008f,.004f,false,skin,Vector3.back);
             return g.Finish("Backpack");
         }
@@ -275,7 +303,8 @@ namespace Kocp.Appearance.Editor
                 {
                     Vector3 p=path[i]+across*((row-1)*width*.5f);
                     var surface=conform?Sample(p):new Surface{position=p,normal=normal??Vector3.forward,skin=rigid(p)};
-                    surface.position+=surface.normal*(row==1?height:Mathf.Max(.002f,height*.55f));rows[row][i]=surface;
+                    // The source projection is the bare body; trim must clear the fitted shell.
+                    surface.position+=surface.normal*((conform?surfaceClearance:0)+(row==1?height:Mathf.Max(.002f,height*.55f)));rows[row][i]=surface;
                 }
             }
             for(int row=0;row<2;row++)for(int i=0;i<path.Length-1;i++)
@@ -297,7 +326,7 @@ namespace Kocp.Appearance.Editor
                 {
                     Vector3 p=center+u*(corners[i].x*width*.5f*scale)+v*(corners[i].y*height*.5f*scale);
                     var s=conform?Sample(p):new Surface{position=p,normal=normal,skin=skin(p)};
-                    s.position+=s.normal*(row==0?.003f:depth);rings[row][i]=s;
+                    s.position+=s.normal*((conform?surfaceClearance:0)+(row==0?.003f:depth));rings[row][i]=s;
                 }
             }
             for(int i=0;i<4;i++){int j=(i+1)%4;SurfaceQuad(g,rings[0][i],rings[0][j],rings[1][j],rings[1][i]);}

@@ -5,9 +5,10 @@ using UnityEngine.InputSystem;
 namespace Kocp.ProceduralAnimation.Samples
 {
     [DefaultExecutionOrder(-300)]
-    public sealed class TacticalDemoInput : MonoBehaviour, IAnimationStateSource
+    public sealed class TacticalDemoInput : MonoBehaviour, IAnimationStateSource, ICharacterCommandSource
     {
         public CharacterMotor Motor;
+        public CharacterMotor ControlledMotor => Motor;
         public ProceduralAnimator Animation;
         public Camera Camera;
         public InteractionTarget[] Targets;

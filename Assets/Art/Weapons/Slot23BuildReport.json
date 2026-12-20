@@ -1,0 +1,351 @@
+{
+    "status": "PASS",
+    "texturePolicy": "Existing PixelMaterials only; metric UVs; albedo 10 px/m, normals 20 px/m; reference images are not imported.",
+    "animationStatus": "Aim/Sprint/Reload, staged magazine/cylinder/single-unit/pump/crossbow actions; slot 1/3 back carry.",
+    "count": 9,
+    "totalTriangles": 55732,
+    "newMaterials": 0,
+    "newSurfaceTextures": 0,
+    "newShaders": 0,
+    "sharedMaterialFilesUnchanged": 379,
+    "sharedMaterials": [
+        "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+        "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat"
+    ],
+    "entries": [
+        {
+            "id": "glock18",
+            "name": "Glock 18",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_glock18.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_glock18.asset",
+            "source": "https://eu.glock.com/en/technology/full-auto",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 4268,
+            "meshCount": 10,
+            "colliders": 3,
+            "markers": 8,
+            "size": {
+                "x": 0.03999999910593033,
+                "y": 0.22449998557567597,
+                "z": 0.20399999618530274
+            },
+            "targetLength": 0.20399999618530274,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 1.4901161193847657e-8,
+            "parts": [
+                "Body",
+                "Receiver",
+                "Grip",
+                "Bolt",
+                "Barrel",
+                "Selector",
+                "Magazine"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        },
+        {
+            "id": "m9a3",
+            "name": "Beretta M9A3",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_m9a3.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_m9a3.asset",
+            "source": "https://www.beretta.com/en/product/m9a3-P0056",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 5520,
+            "meshCount": 10,
+            "colliders": 3,
+            "markers": 8,
+            "size": {
+                "x": 0.04399999976158142,
+                "y": 0.1459999978542328,
+                "z": 0.22011572122573853
+            },
+            "targetLength": 0.2199999988079071,
+            "lengthError": 0.0001157224178314209,
+            "maxUvEdgeError": 1.4901161193847657e-8,
+            "parts": [
+                "Body",
+                "Receiver",
+                "Grip",
+                "Bolt",
+                "Barrel",
+                "Magazine",
+                "Hammer"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        },
+        {
+            "id": "sw686",
+            "name": "S&W 686",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_sw686.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_sw686.asset",
+            "source": "https://arnzenarms.com/product/smith-wesson/model-686-357-magnum-38-special-p-4-inch-barrel-satin-stainless-finish-adjustable-sight-internal",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 6264,
+            "meshCount": 11,
+            "colliders": 2,
+            "markers": 8,
+            "size": {
+                "x": 0.04470000043511391,
+                "y": 0.164000004529953,
+                "z": 0.24000000953674317
+            },
+            "targetLength": 0.24199999868869782,
+            "lengthError": 0.001999989151954651,
+            "maxUvEdgeError": 1.4901161193847657e-8,
+            "parts": [
+                "Body",
+                "Receiver",
+                "Grip",
+                "Barrel",
+                "Hammer",
+                "Sights",
+                "CylinderGate"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "m72",
+            "name": "M72 LAW",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_m72.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_m72.asset",
+            "source": "https://www.nammo.com/products/shoulder-fired-systems/m72-series/",
+            "note": "Deployed reference envelope. Reload replaces the disposable launch unit as a game abstraction.",
+            "triangles": 4960,
+            "meshCount": 11,
+            "colliders": 3,
+            "markers": 8,
+            "size": {
+                "x": 0.11399999260902405,
+                "y": 0.2934000492095947,
+                "z": 0.9800000190734863
+            },
+            "targetLength": 0.9800000190734863,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Body",
+                "Receiver",
+                "Barrel",
+                "Stock",
+                "Grip",
+                "Foregrip",
+                "Breech",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "nlaw",
+            "name": "NLAW",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_nlaw.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_nlaw.asset",
+            "source": "https://www.saab.com/products/nlaw",
+            "note": "Reference envelope. Reload replaces the disposable launch unit; cursor guidance is a game adaptation.",
+            "triangles": 5784,
+            "meshCount": 11,
+            "colliders": 3,
+            "markers": 8,
+            "size": {
+                "x": 0.24300000071525575,
+                "y": 0.2889999747276306,
+                "z": 1.0160000324249268
+            },
+            "targetLength": 1.0160000324249268,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 1.1920928955078126e-7,
+            "parts": [
+                "Body",
+                "Receiver",
+                "Barrel",
+                "Stock",
+                "Grip",
+                "Foregrip",
+                "Breech",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat"
+            ]
+        },
+        {
+            "id": "chinalake",
+            "name": "China Lake",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_chinalake.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_chinalake.asset",
+            "source": "https://www.forgottenweapons.com/china-lake-40mm-pump-action-grenade-launcher/",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 3840,
+            "meshCount": 11,
+            "colliders": 3,
+            "markers": 7,
+            "size": {
+                "x": 0.08500000089406967,
+                "y": 0.1835000067949295,
+                "z": 0.875
+            },
+            "targetLength": 0.875,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Body",
+                "Stock",
+                "Receiver",
+                "Barrel",
+                "Pump",
+                "Bolt",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        },
+        {
+            "id": "m32a1",
+            "name": "M32A1",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_m32a1.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_m32a1.asset",
+            "source": "https://www.milkorusa.com/product/m32a1-usmc-40mm-v-02/",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 9424,
+            "meshCount": 12,
+            "colliders": 3,
+            "markers": 9,
+            "size": {
+                "x": 0.1679999977350235,
+                "y": 0.26100000739097597,
+                "z": 0.7780000567436218
+            },
+            "targetLength": 0.777999997138977,
+            "lengthError": 5.960464477539063e-8,
+            "maxUvEdgeError": 2.9802322387695315e-8,
+            "parts": [
+                "Body",
+                "Stock",
+                "Receiver",
+                "Grip",
+                "Barrel",
+                "Foregrip",
+                "Sights",
+                "CylinderGate"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        },
+        {
+            "id": "r10",
+            "name": "Ravin R10",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_r10.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_r10.asset",
+            "source": "https://ravincrossbows.com/demo-ravin-r10-black",
+            "note": "Reference-informed exterior; prototype proportions, not manufacturing geometry. Existing shared materials only.",
+            "triangles": 7628,
+            "meshCount": 19,
+            "colliders": 3,
+            "markers": 13,
+            "size": {
+                "x": 0.44600000977516177,
+                "y": 0.2290000021457672,
+                "z": 0.8380000591278076
+            },
+            "targetLength": 0.8379999995231628,
+            "lengthError": 5.960464477539063e-8,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Body",
+                "Stock",
+                "Receiver",
+                "Grip",
+                "Foregrip",
+                "Barrel",
+                "Limbs",
+                "CamLeft",
+                "CamRight",
+                "StringLeft",
+                "StringRight",
+                "Cables",
+                "Arrow",
+                "CockingLever",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        },
+        {
+            "id": "repeater",
+            "name": "Repeating Compound",
+            "prefab": "Assets/Art/Weapons/Prefabs/W_repeater.prefab",
+            "profile": "Assets/Art/Weapons/Profiles/WP_repeater.asset",
+            "source": "https://barnettcrossbows.com/products/demun-tristrike",
+            "note": "Original game repeating compound crossbow: R10 body/cams + TriStrike magazine concept. Not a Barnett scale replica.",
+            "triangles": 8044,
+            "meshCount": 20,
+            "colliders": 4,
+            "markers": 15,
+            "size": {
+                "x": 0.44600000977516177,
+                "y": 0.31300002336502077,
+                "z": 0.8700000047683716
+            },
+            "targetLength": 0.8700000047683716,
+            "lengthError": 0.0,
+            "maxUvEdgeError": 5.960464477539063e-8,
+            "parts": [
+                "Body",
+                "Stock",
+                "Receiver",
+                "Grip",
+                "Foregrip",
+                "Barrel",
+                "Limbs",
+                "CamLeft",
+                "CamRight",
+                "StringLeft",
+                "StringRight",
+                "Cables",
+                "Arrow",
+                "CockingLever",
+                "Magazine",
+                "Sights"
+            ],
+            "materials": [
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Charcoal.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Polymer_Black.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_PaintedMetal_Sand.mat",
+                "Assets/Art/PixelMaterials/Materials/Props/M_Metal_Gunmetal.mat"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f20096af9c559fa95ff44ac832d175e, type: 3}
+  m_Name: grenade_gas
+  m_EditorClassIdentifier: Kocp.Projectiles::Kocp.Projectiles.ProjectileProfile
+  Label: TOXIC
+  Id: grenade_gas
+  Family: 0
+  Payload: {fileID: 11400000, guid: 861f0f5e2c1d1d342b8f0f28cca80e21, type: 2}
+  HudIcon: {fileID: 2800000, guid: f626bd75df854e849a3ffa4ef803dccf, type: 2}
+  EffectLabel: POISON
+  Motion: 0
+  Radius: 0.075
+  GravityScale: 1
+  TurnDegreesPerSecond: 720
+  Bounce: 0
+  BodyPrefab: {fileID: 1249981179404573336, guid: 294e958ecb14445409cfb2edf4ac751d, type: 3}
+  TrailPrefab: {fileID: 5214865021017200607, guid: d253a367622eddf47a8d755897793ee2, type: 3}
+  ExplosionPrefab: {fileID: 716629291321775063, guid: c03269a1318612e49ae50f80d48f9e0d, type: 3}
+  EffectScale: 1
+  ShowWarning: 1
+  WarningColor: {r: 0.63, g: 0.92, b: 0.17, a: 1}
+  VisualSource: 'Kenney Particle Pack 1.1 CC0 original sprites. Shuriken layering
+    references: CFXR Explosion, Fire Ring, Smoke Source 3D, Electric Explosion, Hit
+    Sparks; https://www.jeanmoreno.com/unity/cartoonfxremaster_gallery/ . Original
+    models and HUD symbols by project; no CFX assets redistributed.'

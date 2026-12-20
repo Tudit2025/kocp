@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOCP · 战斗 UI 视觉原型</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111613; }
+  body { display: grid; place-items: center; }
+  #scene { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; }
+  #background { display: block; width: 100%; height: 100%; }
+  #timeline, #health-overlay, #enemy-overlay, #weapon-overlay, #action-overlay, #compass-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+  #ruler, #pointer { filter: drop-shadow(0 1px 2px #000b); }
+  #enemy-marker { filter: drop-shadow(0 .5px 1px #000b); }
+  #scene [data-hud-panel] { opacity: 0; }
+  #labels { fill: white; font: 500 13px 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; text-anchor: middle; }
+</style>
+<main id="scene" aria-label="战斗场景，顶部时间标尺、主控角色脚底健康环与已观察敌人头顶血量标识">
+  <img id="background" src="../../Docs/UI/Source/battle-background-v01.png" alt="无 UI 的公园战斗场景底图">
+  <svg id="health-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" role="img" aria-label="主控角色脚底：生命、护盾、潜在镀层">
+    <defs>
+      <mask id="actor-occlusion" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1081">
+        <rect width="1920" height="1081" fill="white"/>
+        <!-- Screen-space silhouette for this background only; keeps the ground rings behind the actor. -->
+        <path transform="scale(1.1483253589)" fill="black" d="M819 458 828 451 834 444 840 437 849 438 853 443 863 436 870 437 868 443 854 451 850 464 846 479 850 483 848 491 842 494 838 488 835 495 833 505 827 506 825 500 827 487 824 479 819 477Z"/>
+      </mask>
+    </defs>
+    <g mask="url(#actor-occlusion)">
+      <g id="health-rings" transform="translate(961.15 565) scale(1 .82)"></g>
+    </g>
+  </svg>
+  <svg id="enemy-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" role="img" aria-label="已观察敌人：红色倒三角表示血量，外围蓝色量条表示护盾，有镀层时量条为黄色">
+    <!-- Fixed head anchor for the upper-right enemy in this background. -->
+    <g id="enemy-marker" transform="translate(1365.69 168.84)"></g>
+  </svg>
+  <svg id="timeline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" role="img" aria-label="向左移动的倒计时时间标尺">
+    <defs><clipPath id="top-clip"><rect width="1920" height="50"/></clipPath></defs>
+    <g clip-path="url(#top-clip)" opacity="0.75">
+      <g id="ruler">
+        <image href="../../Docs/UI/Source/TimelineV01/ruler-strip.svg" width="5760" height="34"/>
+        <g id="labels"></g>
+      </g>
+      <image id="pointer" href="../../Docs/UI/Source/TimelineV01/triangle-pointer.svg" x="950" y="37" width="20" height="9"/>
+    </g>
+  </svg>
+  <svg id="compass-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" aria-label="底部指南针与统一 HUD 灰底"><g id="compass-hud" transform="translate(480 540.2870815) scale(.5)"></g></svg>
+  <svg id="weapon-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" role="img" aria-label="武器状态：左侧当前武器与弹药，右侧两把备用武器，空弹匣标红">
+    <g id="weapon-hud" transform="translate(912.5 990.2870815) scale(.5)"></g>
+  </svg>
+  <svg id="action-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080.574163" role="img" aria-label="底部中央三个方格：技能充能与校准进度、投掷物次数、医疗消耗品次数">
+    <g id="action-hud" transform="translate(875 935.2870815) scale(.5)"></g>
+  </svg>
+</main>
+<script src="health-rings.js"></script>
+<script src="enemy-marker.js"></script>
+<script src="hud-panel.js"></script>
+<script src="compass-hud.js"></script>
+<script src="weapon-hud.js"></script>
+<script src="action-hud.js"></script>
+<script>
+  // Visual prototype only. All time values below are seconds, independent of Unity.
+  const DESIGN_WIDTH = 1920;
+  const PX_PER_SECOND = 2.4;
+  const STRIP_WIDTH = 5760;
+  const params = new URLSearchParams(location.search);
+  CompassHudDesign.mount(document.querySelector("#compass-hud"), Number(params.get("heading") ?? 0));
+  const actionHud = ActionHudDesign.mount(document.querySelector('#action-hud'), {
+    weaponSideSkill: true,
+    charges: Number(params.get('charges') ?? 2), throwables: Number(params.get('throwables') ?? 3),
+    medical: Number(params.get('medical') ?? 2), calibration: Number(params.get('calibration') ?? .65)
+  });
+  let actionDemo = params.has('actionDemo') || document.documentElement.hasAttribute('data-action-demo');
+  const actionDemoStart = performance.now();
+  const actionFrames = [
+    {time: 0, charges: 2, throwables: 3, medical: 2, calibration: .2},
+    {time: 4, charges: 2, throwables: 3, medical: 2, calibration: .65},
+    {time: 8, charges: 1, throwables: 2, medical: 1, calibration: 1},
+    {time: 10, charges: 1, throwables: 2, medical: 1, calibration: 1},
+    {time: 12, charges: 0, throwables: 0, medical: 0, calibration: .3},
+    {time: 16, charges: 2, throwables: 3, medical: 2, calibration: .2}
+  ];
+  function animateAction(now) {
+    if (!actionDemo) return;
+    const time = ((now - actionDemoStart) / 1000) % 16;
+    const index = actionFrames.findIndex(frame => frame.time >= time);
+    if (index <= 0) { actionHud.set(actionFrames[0]); return; }
+    const a = actionFrames[index - 1], b = actionFrames[index];
+    actionHud.set({...a, calibration: a.calibration + (b.calibration - a.calibration) * (time - a.time) / (b.time - a.time)});
+  }
+  window.actionPreview = {
+    set(state) { actionDemo = false; return actionHud.set(state); },
+    inspect: actionHud.inspect
+  };
+  const weaponHud = WeaponHudDesign.mount(document.querySelector('#weapon-hud'), {
+    active: Number(params.get('weaponSlot') ?? 1) - 1
+  });
+  let weaponDemo = params.has('weaponDemo') || document.documentElement.hasAttribute('data-weapon-demo');
+  const weaponDemoStart = performance.now();
+  let weaponDemoStep = -1;
+  const weaponFrames = [
+    {active: 0, weapons: [{rounds: 24, reserve: 150}, {rounds: 0, reserve: 28}, {rounds: 17, reserve: 51}]},
+    {active: 0, weapons: [{rounds: 0}]},
+    {active: 1, weapons: [null, {rounds: 7, reserve: 21}]},
+    {active: 2, weapons: [null, null, {rounds: 17}]},
+    {active: 2, weapons: [null, null, {rounds: 0}]},
+    {active: 0, weapons: [{rounds: 50, reserve: 100}, {rounds: 7}, {rounds: 17}]}
+  ];
+  function animateWeapon(now) {
+    if (!weaponDemo) return;
+    const step = Math.floor((now - weaponDemoStart) / 3000) % weaponFrames.length;
+    if (step !== weaponDemoStep) { weaponHud.set(weaponFrames[step]); weaponDemoStep = step; }
+  }
+  window.weaponPreview = {
+    set(state) { weaponDemo = false; return weaponHud.set(state); },
+    inspect: weaponHud.inspect
+  };
+  addEventListener('keydown', event => {
+    if (!event.ctrlKey && !event.altKey && !event.metaKey && ['1', '2', '3'].includes(event.key)) {
+      window.weaponPreview.set({active: Number(event.key) - 1});
+    }
+  });
+  const healthRings = HealthRingDesign.mount(document.querySelector('#health-rings'), {
+    health: Number(params.get('health') ?? 1),
+    shield: Number(params.get('shield') ?? .70),
+    plating: Number(params.get('plating') ?? .40)
+  });
+  let healthDemo = params.has('healthDemo') || document.documentElement.hasAttribute('data-health-demo');
+  const healthDemoStart = performance.now();
+  const demoFrames = [
+    {time: 0, health: 1, shield: .7, plating: .4},
+    {time: 2, health: 1, shield: .7, plating: .4},
+    {time: 7, health: .5, shield: .4, plating: .15},
+    {time: 12, health: .2, shield: 0, plating: 0},
+    {time: 15, health: .2, shield: 0, plating: 0},
+    {time: 20, health: 1, shield: .7, plating: .4}
+  ];
+  function animateHealth(now) {
+    if (!healthDemo) return;
+    const time = ((now - healthDemoStart) / 1000) % 22;
+    const rightIndex = demoFrames.findIndex(frame => frame.time >= time);
+    if (rightIndex <= 0) { healthRings.set(demoFrames[0]); return; }
+    const a = demoFrames[rightIndex - 1], b = demoFrames[rightIndex];
+    const amount = (time - a.time) / (b.time - a.time);
+    const smooth = amount * amount * (3 - 2 * amount);
+    healthRings.set(Object.fromEntries(['health', 'shield', 'plating'].map(name => [name, a[name] + (b[name] - a[name]) * smooth])));
+  }
+  window.healthPreview = {
+    set(state) { healthDemo = false; return healthRings.set(state); },
+    inspect: healthRings.inspect
+  };
+  // The ally review reuses this scene anchor to compare palettes at equal size.
+  const markerTeam = params.get('team') === 'ally' || document.documentElement.dataset.markerTeam === 'ally' ? 'ally' : 'enemy';
+  const markerDesign = markerTeam === 'ally' ? AllyMarkerDesign : EnemyMarkerDesign;
+  if (markerTeam === 'ally') {
+    document.querySelector('#scene').setAttribute('aria-label', '战斗 UI 友军状态条预览');
+    document.querySelector('#enemy-overlay').setAttribute('aria-label', '友军：绿色倒三角表示血量，外围蓝色表示护盾，有镀层时为黄色');
+  }
+  const enemyMarker = markerDesign.mount(document.querySelector('#enemy-marker'), {
+    health: Number(params.get(markerTeam + 'Health') ?? .65), shield: Number(params.get(markerTeam + 'Shield') ?? .6),
+    hasPlating: params.has(markerTeam + 'Plated'), observed: !params.has(markerTeam + 'Hidden')
+  });
+  let enemyDemo = params.has(markerTeam + 'Demo') || document.documentElement.hasAttribute('data-' + markerTeam + '-demo');
+  const enemyDemoStart = performance.now();
+  const enemyFrames = [
+    {time: 0, health: 1, shield: 1, hasPlating: true}, {time: 1, health: 1, shield: 1, hasPlating: true},
+    {time: 4, health: .5, shield: .5, hasPlating: false}, {time: 7, health: .2, shield: 0, hasPlating: false},
+    {time: 9, health: 0, shield: 0, hasPlating: false}, {time: 10, health: 0, shield: 0, hasPlating: false},
+    {time: 13, health: 1, shield: 1, hasPlating: false}, {time: 14, health: 1, shield: 1, hasPlating: true}
+  ];
+  function animateEnemy(now) {
+    if (!enemyDemo) return;
+    const time = ((now - enemyDemoStart) / 1000) % 14;
+    const index = enemyFrames.findIndex(frame => frame.time >= time);
+    if (index <= 0) { enemyMarker.set(enemyFrames[0]); return; }
+    const a = enemyFrames[index - 1], b = enemyFrames[index];
+    const amount = (time - a.time) / (b.time - a.time);
+    enemyMarker.set({health: a.health + (b.health - a.health) * amount,
+      shield: a.shield + (b.shield - a.shield) * amount, hasPlating: a.hasPlating});
+  }
+  window[markerTeam + 'Preview'] = {
+    set(state) { enemyDemo = false; return enemyMarker.set(state); },
+    inspect: enemyMarker.inspect
+  };
+  const requestedDuration = Number(params.get('duration') ?? 1500);
+  const duration = Number.isFinite(requestedDuration) && requestedDuration > 0 ? requestedDuration : 1500;
+  const requestedRemaining = Number(params.get('remaining') ?? duration);
+  let anchorRemaining = Math.min(duration, Math.max(0, Number.isFinite(requestedRemaining) ? requestedRemaining : duration));
+  let anchorNow = performance.now();
+  let running = !params.has('paused');
+  let previousMinute = null;
+  const ruler = document.querySelector('#ruler');
+  const labels = document.querySelector('#labels');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const formatTime = seconds => {
+    const whole = Math.max(0, Math.ceil(seconds - 1e-7));
+    return `${Math.floor(whole / 60).toString().padStart(2, '0')}:${(whole % 60).toString().padStart(2, '0')}`;
+  };
+  function remainingNow() {
+    return Math.max(0, anchorRemaining - (running ? (performance.now() - anchorNow) / 1000 : 0));
+  }
+  function draw(remaining) {
+    const minute = Math.floor(remaining / 60);
+    const fraction = remaining - minute * 60;
+    // Descending values left-to-right. Decreasing remaining time moves the strip left.
+    const translation = DESIGN_WIDTH / 2 - STRIP_WIDTH / 2 + fraction * PX_PER_SECOND;
+    ruler.setAttribute('transform', `translate(${translation} 0)`);
+    if (minute !== previousMinute) {
+      labels.replaceChildren();
+      for (let index = 0; index <= 40; index++) {
+        const labelMinute = minute + 20 - index;
+        if (labelMinute < 0) continue;
+        const label = document.createElementNS(svgNS, 'text');
+        label.setAttribute('x', index * 144);
+        label.setAttribute('y', '32');
+        label.textContent = formatTime(labelMinute * 60);
+        labels.append(label);
+      }
+      previousMinute = minute;
+    }
+    if (remaining === 0) { anchorRemaining = 0; running = false; }
+  }
+  function frame(now) { draw(remainingNow()); animateHealth(now); animateEnemy(now); animateWeapon(now); animateAction(now); requestAnimationFrame(frame); }
+  // Exposed only for reproducible captures; no extra controls appear in the scene.
+  window.timelinePreview = {
+    setRemaining(seconds, play = false) {
+      anchorRemaining = Math.min(duration, Math.max(0, Number(seconds) || 0));
+      anchorNow = performance.now(); running = play; draw(anchorRemaining);
+    },
+    inspect() {
+      return { remaining: remainingNow(), duration, running,
+        transform: ruler.getAttribute('transform'), pointerX: 960,
+        pixelsPerSecond: PX_PER_SECOND, stripWidth: STRIP_WIDTH, viewportWidth: DESIGN_WIDTH };
+    }
+  };
+  draw(anchorRemaining);
+  requestAnimationFrame(frame);
+</script>
+</html>

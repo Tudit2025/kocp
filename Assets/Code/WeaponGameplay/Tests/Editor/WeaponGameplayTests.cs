@@ -125,7 +125,7 @@ namespace Kocp.WeaponGameplay.Tests
             var targetObject=new GameObject("TestTarget",typeof(BoxCollider),typeof(DamageableTarget));targetObject.GetComponent<BoxCollider>().size=new Vector3(1.5f,2,.3f);
             var target=targetObject.GetComponent<DamageableTarget>();target.MaximumHealth=10000;target.ResetTarget();
             // This integration test checks accepted fire/damage, not random odds (covered by GunplayTests).
-            target.HitMultiplier=100;foreach(var zone in target.Zones){zone.LocalCenter=Vector3.zero;zone.OuterRadius=3;}
+            foreach(var zone in target.Zones){zone.LocalCenter=Vector3.zero;zone.InnerRadius=3;zone.OuterRadius=4;}
             Vector3 aim=actor.transform.position+new Vector3(0,1.25f,2.5f);targetObject.transform.position=aim;Physics.SyncTransforms();
             var input=new AnimationInput{Grounded=true,Weapon=1,Aim=1,AimPoint=aim};
             for(int n=0;n<Ids.Length;n++)
@@ -133,7 +133,8 @@ namespace Kocp.WeaponGameplay.Tests
                 weapons.SetCommand(false,false,false,aim);weapons.RequestEquip(n);animation.SetInput(input);
                 for(int f=0;f<35;f++)yield return null;
                 Assert.That(weapons.CurrentIndex,Is.EqualTo(n));Assert.That(weapons.Equipped.transform.localScale,Is.EqualTo(Vector3.one));
-                float error=Mathf.Max(Vector3.Distance(animation.Rig[BoneId.LeftHand].Transform.position,weapons.Equipped.SupportGrip.position),Vector3.Distance(animation.Rig[BoneId.RightHand].Transform.position,weapons.Equipped.PrimaryGrip.position));
+                bool leftSlotIsAnatomicalLeft=animation.Rig[BoneId.LeftUpperArm].ModelPosition.x<animation.Rig[BoneId.RightUpperArm].ModelPosition.x;
+                float error=Mathf.Max(Vector3.Distance(animation.Rig[leftSlotIsAnatomicalLeft?BoneId.RightHand:BoneId.LeftHand].Transform.position,weapons.Equipped.PrimaryGrip.position),Vector3.Distance(animation.Rig[leftSlotIsAnatomicalLeft?BoneId.LeftHand:BoneId.RightHand].Transform.position,weapons.Equipped.SupportGrip.position));
                 Assert.That(error,Is.LessThan(.04f),Ids[n]+" hand reach");
                 foreach(var collider in weapons.Equipped.GetComponentsInChildren<Collider>(true))Assert.That(collider.enabled,Is.False);
                 int rounds=weapons.State.Rounds,beforeShots=actualShots;float health=target.Health;

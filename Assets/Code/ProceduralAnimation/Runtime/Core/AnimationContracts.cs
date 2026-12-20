@@ -115,6 +115,7 @@ namespace Kocp.ProceduralAnimation
         public readonly float Curl;
         public LimbTarget(Vector3 position, Quaternion rotation, Vector3 hint, bool planted = false, float curl = 0)
         { Position = position; Rotation = rotation; Hint = hint; Planted = planted; Curl = Mathf.Clamp01(curl); }
+        public LimbTarget Translated(Vector3 delta) => new LimbTarget(Position + delta, Rotation, Hint + delta, Planted, Curl);
     }
 
     public sealed class CharacterPose
@@ -128,6 +129,9 @@ namespace Kocp.ProceduralAnimation
         public LimbTarget LeftFoot, RightFoot, LeftHand, RightHand;
         public Pose WeaponPose;
         public Vector3 WeaponRecoilPosition, WeaponRecoilEuler;
+        // Shared, character-local sprint inertia. Weapon owners consume it before resolving grips.
+        public Vector3 WeaponCarryEuler;
+        public float RunArmSwing;
         public float Crouch, GaitPhase, Speed, GaitFlight;
         public bool WeaponVisible;
         public float LeftSupport, RightSupport, SuggestedTurnDegrees, Breath;
@@ -187,9 +191,10 @@ namespace Kocp.ProceduralAnimation
         public bool HasStock;
         public static WeaponGripData Rifle => new WeaponGripData
         {
-            LeftCurl = .55f, RightCurl = .85f,
-            RightPosition = new Vector3(-.035f, -.045f, -.065f), LeftPosition = new Vector3(.04f, -.04f, .16f),
-            RightRotation = Quaternion.Euler(-12, 0, -12), LeftRotation = Quaternion.Euler(8, 0, 30),
+            // Defaults target Prototype03's legacy rig slots (Left is anatomical right).
+            LeftCurl = .85f, RightCurl = .55f,
+            LeftPosition = new Vector3(.035f, -.045f, -.065f), RightPosition = new Vector3(-.04f, -.04f, .16f),
+            LeftRotation = Quaternion.Euler(-12, 0, -12), RightRotation = Quaternion.Euler(8, 0, 30),
             HasStock = true, StockPosition = new Vector3(0, -.012f, -.205f)
         };
     }
