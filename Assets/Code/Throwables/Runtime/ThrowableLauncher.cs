@@ -11,6 +11,7 @@ namespace Kocp.Throwables
         public GameObject Owner;
         public Transform ReleasePoint;
         public bool AutomaticTick = true;
+        public bool HasSimulationAuthority { get; set; } = true;
         public ThrowSession Session { get; private set; }
         public event Action<ThrowLaunch> Released;
         // Optional landing-point solver. It receives the actual post-IK release origin.
@@ -44,7 +45,7 @@ namespace Kocp.Throwables
         // Authoritative animated callers provide the post-IK hand position; the same stock/spawn transaction is used.
         public bool TryThrowFrom(Vector3 position, Vector3 direction, Vector3 inheritedVelocity = default)
         {
-            if (!isActiveAndEnabled) return false;
+            if (!HasSimulationAuthority || !isActiveAndEnabled) return false;
             Initialize();
             if (!ThrowTrajectory.IsFinite(direction) || direction.sqrMagnitude < .000001f ||
                 !ThrowTrajectory.IsFinite(inheritedVelocity) || !ThrowTrajectory.IsFinite(position))

@@ -25,8 +25,8 @@ namespace Kocp.Consumables.Characters
         public ConsumableInventory Inventory { get; } = new ConsumableInventory();
         public ConsumableDefinition Prepared { get; private set; }
         public bool UsingMedical { get; private set; }
-        public bool Busy => UsingMedical || (ThrowAnimation && ThrowAnimation.Busy);
-        public float Progress => UsingMedical && Animation ? Animation.Controller.InteractionProgress : 0;
+        public bool Busy => replicaBusy || UsingMedical || (ThrowAnimation && ThrowAnimation.Busy);
+        public float Progress => !HasSimulationAuthority ? replicaProgress : UsingMedical && Animation ? Animation.Controller.InteractionProgress : 0;
         public float SpeedMultiplier => UsingMedical && Prepared ? Prepared.MovementMultiplier : 1;
         public Vector3 AimPoint { get; private set; }
         public event Action<ConsumableDefinition, bool> Finished;
@@ -34,7 +34,7 @@ namespace Kocp.Consumables.Characters
         bool bound;
         HandSide hand;
         public int Remaining => Prepared && Prepared.IsThrowable ? Inventory.Count(Prepared) : 0;
-        public bool TrySpend(Func<bool> spawn) => Prepared && Prepared.IsThrowable && Target && Target.Alive && Inventory.TryCommit(Prepared, spawn);
+        public bool TrySpend(Func<bool> spawn) => HasSimulationAuthority && Prepared && Prepared.IsThrowable && Target && Target.Alive && Inventory.TryCommit(Prepared, spawn);
 
         public void Initialize()
         {
@@ -61,6 +61,7 @@ namespace Kocp.Consumables.Characters
         void OnEnable() { if (Application.isPlaying) Initialize(); }
         public bool Prepare(ConsumableDefinition item)
         {
+            if (!HasSimulationAuthority) return RequestRemote?.Invoke(ConsumableCommand.Prepare, item ? item.Id : null) ?? false;
             Initialize();
             if (!bound || !isActiveAndEnabled || Busy || !Target.Alive || !item || Inventory.Count(item) == 0 ||
                 Animation.PhysicsOwnsPose || Animation.ThrowActive || Animation.Controller.InteractionPhase != InteractionPhase.None) return false;
@@ -79,10 +80,11 @@ namespace Kocp.Consumables.Characters
         }
         public bool Confirm()
         {
+            if (!HasSimulationAuthority) return RequestRemote?.Invoke(ConsumableCommand.Confirm, null) ?? false;
             if (!bound || !isActiveAndEnabled || !Prepared || Busy || !Target.Alive || Inventory.Count(Prepared) == 0) return false;
             if (Prepared.IsThrowable)
             {
-                Vector3 direction = AimPoint - transform.position;
+                Vector3 direction = ClampAimPoint(AimPoint) - transform.position;
                 bool started = ThrowAnimation.TryThrow(direction.sqrMagnitude > .0001f ? direction : transform.forward);
                 if (started) Play(Prepared.UseSound);
                 return started;
@@ -102,6 +104,7 @@ namespace Kocp.Consumables.Characters
         }
         Vector3 ClampAimPoint(Vector3 point)
         {
+            point = Kocp.Spatial.WorldSpace.Nearest(transform, point);
             var horizontal = Vector3.ProjectOnPlane(point - transform.position, Vector3.up);
             var clamped = transform.position + Vector3.ClampMagnitude(horizontal, ThrowRange);
             return new Vector3(clamped.x, point.y, clamped.z);
@@ -124,7 +127,7 @@ namespace Kocp.Consumables.Characters
         // Validate interruption and update the target before the animator's LateUpdate can complete the action.
         void Update()
         {
-            if (!bound) return;
+            if (!HasSimulationAuthority || !bound) return;
             if (Prepared && (!Target.Alive || !Animation.isActiveAndEnabled || Animation.PhysicsOwnsPose)) { Cancel(); return; }
             if (UsingMedical && Prepared)
             {
@@ -150,7 +153,7 @@ namespace Kocp.Consumables.Characters
         }
         void CompleteMedical()
         {
-            if (!UsingMedical || !Prepared) return;
+            if (!HasSimulationAuthority || !UsingMedical || !Prepared) return;
             var item = Prepared; UsingMedical = false;
             bool success = isActiveAndEnabled && Target && Target.Alive && !Animation.Controller.InteractionWasCancelled &&
                 Inventory.TryCommit(item, () => MedicalEffects.Apply(item, Target));
@@ -173,6 +176,7 @@ namespace Kocp.Consumables.Characters
         { if (UsingMedical && Prepared && Prepared.InterruptOnDamage) Cancel(); }
         void Died(TargetHit hit)
         {
+            if (!HasSimulationAuthority) return;
             Cancel(); int i = 0;
             foreach (var stack in Inventory.Drain())
             {
@@ -183,6 +187,7 @@ namespace Kocp.Consumables.Characters
         void ResetAction() => Cancel();
         public void Cancel()
         {
+            if (!HasSimulationAuthority) { RequestRemote?.Invoke(ConsumableCommand.Cancel, null); return; }
             var item = Prepared; bool medical = UsingMedical; UsingMedical = false; Prepared = null;
             if (medical && Animation) Animation.CancelInteraction();
             if (ThrowAnimation && ThrowAnimation.Busy && Animation) Animation.CancelThrow();
@@ -197,12 +202,43 @@ namespace Kocp.Consumables.Characters
         }
         void OnDisable()
         {
-            Cancel(); if (!bound) return;
+            if (HasSimulationAuthority) Cancel();
+            else { Prepared = null; UsingMedical = replicaBusy = false; ClearHeld(); }
+            if (!bound) return;
             Animation.InteractionCompleted -= CompleteMedical; ThrowAnimation.ReleaseAttempted -= ThrowReleased;
             Target.Damaged -= Damaged; Target.Incapacitated -= Died; Target.Reset -= ResetAction;
             if (Motor) Motor.UnregisterSpeedModifier(this);
             Launcher.Session.Stock = null; Launcher.VelocityResolver = null;
             if (Sounds) Sounds.ReleaseEmitter(GetInstanceID()); bound = false;
         }
+    
+        public bool HasSimulationAuthority { get; set; } = true;
+        public Func<ConsumableCommand, string, bool> RequestRemote;
+        bool replicaBusy;
+        float replicaProgress;
+        public ConsumableReplicaState CaptureReplica(bool includeInventory) => new ConsumableReplicaState {
+            Prepared = Prepared ? Prepared.Id : null, Medical = UsingMedical, Busy = Busy, Progress = Progress,
+            Inventory = includeInventory ? Inventory.CaptureReplica() : null };
+        public void ApplyReplica(ConsumableReplicaState s)
+        {
+            if (HasSimulationAuthority) throw new InvalidOperationException("Cannot overwrite authoritative consumables.");
+            if (s == null || !float.IsFinite(s.Progress) || s.Progress < 0 || s.Progress > 1) throw new ArgumentException("Invalid consumable replica.");
+            Initialize();
+            if (s.Inventory != null) Inventory.ApplyReplica(Catalog, s.Inventory);
+            var item = Array.Find(Catalog.Items, x => x && x.Id == s.Prepared);
+            if (Prepared != item)
+            {
+                ClearHeld(); Prepared = item;
+                if (item && item.HeldPrefab)
+                {
+                    held = Instantiate(item.HeldPrefab, transform); held.name = "Held " + item.Id;
+                    foreach (var c in held.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                }
+                if (item && item.IsThrowable) Spawner.Prefab = item.ThrowablePrefab;
+            }
+            UsingMedical = s.Medical; replicaBusy = s.Busy; replicaProgress = s.Progress;
+            SyncHeld();
+        }
+    
     }
 }

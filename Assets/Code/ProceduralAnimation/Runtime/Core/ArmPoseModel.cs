@@ -30,11 +30,13 @@ namespace Kocp.ProceduralAnimation
             pose.LeftShoulderRotation = Shoulder(true); pose.RightShoulderRotation = Shoulder(false);
             left = FreeHand(HandSide.Left, -swing.Value, run, frame, m, motion, settings, pose);
             right = FreeHand(HandSide.Right, swing.Value, run, frame, m, motion, settings, pose);
-            Quaternion lRotation = Quaternion.Inverse(frame.Rotation) * left.Rotation;
-            Quaternion rRotation = Quaternion.Inverse(frame.Rotation) * right.Rotation;
+            Quaternion inverseFrame = Quaternion.Inverse(frame.Rotation);
+            Quaternion lRotation = inverseFrame * left.Rotation;
+            Quaternion rRotation = inverseFrame * right.Rotation;
             if (!wristsInitialized) { leftWrist = lRotation; rightWrist = rRotation; wristsInitialized = true; }
-            leftWrist = Quaternion.Slerp(leftWrist, lRotation, 1 - Mathf.Exp(-22 * dt));
-            rightWrist = Quaternion.Slerp(rightWrist, rRotation, 1 - Mathf.Exp(-22 * dt));
+            float wristResponse = 1 - Mathf.Exp(-22 * dt);
+            leftWrist = Quaternion.Slerp(leftWrist, lRotation, wristResponse);
+            rightWrist = Quaternion.Slerp(rightWrist, rRotation, wristResponse);
             Vector3 HeldHint(bool isLeft)
             {
                 Vector3 origin = isLeft ? m.LeftShoulder : m.RightShoulder;
@@ -70,10 +72,11 @@ namespace Kocp.ProceduralAnimation
             Vector3 forearm = new Vector3(sign * .035f, -Mathf.Cos(b), Mathf.Sin(b)).normalized;
             Vector3 elbowPoint = shoulder + upper * upperLength;
             Vector3 point = elbowPoint + forearm * (length - upperLength);
-            Vector3 handForward = frame.Rotation * (PoseComposer.ArmPoint(side, point, m, pose) - PoseComposer.ArmPoint(side, elbowPoint, m, pose));
+            Vector3 handPoint = PoseComposer.ArmPoint(side, point, m, pose);
+            Vector3 handForward = frame.Rotation * (handPoint - PoseComposer.ArmPoint(side, elbowPoint, m, pose));
             Vector3 palm = frame.Rotation * PoseComposer.ChestRotation(pose) * (Vector3.right * -sign);
             Quaternion rotation = Quaternion.LookRotation(handForward, palm);
-            return new LimbTarget(frame.Point(PoseComposer.ArmPoint(side, point, m, pose)), rotation,
+            return new LimbTarget(frame.Point(handPoint), rotation,
                 frame.Point(PoseComposer.ArmPoint(side, elbowPoint + Vector3.right * sign * .025f * m.Size, m, pose)));
         }
         public void Reset() { swing.Reset(); hintsInitialized = wristsInitialized = false; }

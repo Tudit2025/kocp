@@ -20,7 +20,8 @@ $log = Join-Path $taskLogs "Unity-$stamp.log"
 $arguments = @('-batchmode','-force-d3d11','-projectPath',('"'+$taskStage+'"'),'-runTests',
     '-testPlatform','EditMode','-testFilter',$TestFilter,'-testResults',('"'+$results+'"'),'-logFile',('"'+$log+'"'))
 Write-Output "Running $TestFilter; log: $log"
-$process = Start-Process -FilePath $Unity -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
+$process = Start-Process -FilePath $Unity -ArgumentList $arguments -WindowStyle Hidden -PassThru
+$process.WaitForExit() # The shared licensing service may outlive this editor.
 if (-not (Test-Path -LiteralPath $results)) { Get-Content -LiteralPath $log -Tail 50; throw "No test report (exit $($process.ExitCode))." }
 [xml]$report = Get-Content -LiteralPath $results -Raw -Encoding UTF8
 if ($process.ExitCode -ne 0 -or $report.'test-run'.result -ne 'Passed') {

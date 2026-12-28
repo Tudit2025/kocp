@@ -50,9 +50,9 @@ namespace Kocp.Combat
         public int DiagnosticLife {get;private set;}=1;
         public HealthSettings HealthConfiguration=new HealthSettings();
         // Setters author the next reset; reads always describe the current life once initialized.
-        public float MaximumHealth {get=>initialized?vitality.MaximumHealth:HealthConfiguration.MaximumHealth;set=>HealthConfiguration.MaximumHealth=value;}
-        public float MaximumArmor {get=>initialized?vitality.MaximumArmor:HealthConfiguration.MaximumArmor;set=>HealthConfiguration.MaximumArmor=value;}
-        public int ArmorGrade {get=>initialized?vitality.ArmorGrade:HealthConfiguration.ArmorGrade;set=>HealthConfiguration.ArmorGrade=value;}
+        public float MaximumHealth {get=>replica != null ? replica.Vitals.MaximumHealth : initialized?vitality.MaximumHealth:HealthConfiguration.MaximumHealth;set=>HealthConfiguration.MaximumHealth=value;}
+        public float MaximumArmor {get=>replica != null ? replica.Vitals.MaximumArmor : initialized?vitality.MaximumArmor:HealthConfiguration.MaximumArmor;set=>HealthConfiguration.MaximumArmor=value;}
+        public int ArmorGrade {get=>replica != null ? replica.Vitals.ArmorGrade : initialized?vitality.ArmorGrade:HealthConfiguration.ArmorGrade;set=>HealthConfiguration.ArmorGrade=value;}
         [Min(0)] public float HitMultiplier=1,SuppressionRecovery=.2f;
         public HitZoneSettings[] Zones={
             new HitZoneSettings{LocalCenter=new Vector3(0,1.77f,0),SphereRadius=.16f,InnerRadius=.025f,OuterRadius=.28f,DamageMultiplier=2},
@@ -60,15 +60,15 @@ namespace Kocp.Combat
             new HitZoneSettings{LocalCenter=new Vector3(0,1.04f,0),SphereRadius=.22f,InnerRadius=.035f,OuterRadius=.4025f},
             new HitZoneSettings{LocalCenter=new Vector3(0,.67f,0),SphereRadius=.24f,InnerRadius=.04f,OuterRadius=.4375f}};
         HealthState vitality;
-        public float Health {get{Initialize();return vitality.Health;}}
-        public float Armor {get{Initialize();return vitality.Armor;}}
-        public float TemporaryArmor {get{Initialize();return vitality.TemporaryArmor;}}
-        public float TemporaryArmorLimit {get{Initialize();return vitality.TemporaryArmorLimit;}}
-        public float PendingDamage {get{Initialize();return vitality.PendingDamage;}}
-        public float AccuracyMultiplier {get{Initialize();return vitality.Statuses.AccuracyMultiplier;}}
-        public float MovementMultiplier {get{Initialize();return vitality.Statuses.MovementMultiplier;}}
-        public float EffectiveHitMultiplier {get{Initialize();return HitMultiplier*vitality.Statuses.HitMultiplier;}}
-        public HealthSnapshot Vitals {get{Initialize();return vitality.Snapshot;}}
+        public float Health {get{Initialize();return replica != null ? replica.Vitals.Health : vitality.Health;}}
+        public float Armor {get{Initialize();return replica != null ? replica.Vitals.Armor : vitality.Armor;}}
+        public float TemporaryArmor {get{Initialize();return replica != null ? replica.Vitals.TemporaryArmor : vitality.TemporaryArmor;}}
+        public float TemporaryArmorLimit {get{Initialize();return replica != null ? replica.TemporaryArmorLimit : vitality.TemporaryArmorLimit;}}
+        public float PendingDamage {get{Initialize();return replica != null ? replica.Vitals.PendingDamage : vitality.PendingDamage;}}
+        public float AccuracyMultiplier {get{Initialize();return replica != null ? replica.Vitals.Statuses.AccuracyMultiplier : vitality.Statuses.AccuracyMultiplier;}}
+        public float MovementMultiplier {get{Initialize();return replica != null ? replica.Vitals.Statuses.MovementMultiplier : vitality.Statuses.MovementMultiplier;}}
+        public float EffectiveHitMultiplier {get{Initialize();return HitMultiplier*(replica != null ? replica.Vitals.Statuses.HitMultiplier : vitality.Statuses.HitMultiplier);}}
+        public HealthSnapshot Vitals {get{Initialize();return replica != null ? replica.Vitals : vitality.Snapshot;}}
         public float Suppression {get;private set;}=1;
         public float LastThreat {get;private set;}
         public int HitCount {get;private set;}
@@ -79,6 +79,8 @@ namespace Kocp.Combat
         public event Action Reset;
         public bool Alive=>Health>0&&isActiveAndEnabled;
         bool initialized;
+        public bool AutomaticSimulation { get; set; } = true;
+        public bool HasSimulationAuthority { get; set; } = true;
         bool applyingHit;
         HitZone currentZone;
         Vector3 currentDirection,previousPosition;
@@ -114,6 +116,7 @@ namespace Kocp.Combat
         // Input includes the zone multiplier exactly once. Every zone and pellet uses the same full-body armor pool.
         public TargetHit ApplyHit(HitZone zone,float damage,int penetration,Vector3 direction=default,HitImpact? impact=null)
         {
+            if(!HasSimulationAuthority)return default;
             if(!float.IsFinite(damage)||damage<=0||Health<=0)
             {
                 if(CombatTrace.Enabled)CombatTrace.Write(new CombatHealthTrace{kind="damage_ignored",target=new TraceActor(this),
@@ -174,20 +177,21 @@ namespace Kocp.Combat
             }
             Restored?.Invoke(result);
         }
-        public float Heal(float amount,int sourceId=0){Initialize();return vitality.Heal(amount,sourceId);}
-        public float RepairArmor(float amount,int sourceId=0){Initialize();return vitality.RepairArmor(amount,sourceId);}
-        public float AddTemporaryArmor(float amount){Initialize();return vitality.AddTemporaryArmor(amount);}
-        public float AddTemporaryArmor(float amount,float limit,float duration){Initialize();return vitality.AddTemporaryArmor(amount,limit,duration);}
-        public bool ApplyStatus(HealthStatus status,float intensity,int sourceId=0){Initialize();return vitality.ApplyStatus(status,intensity,sourceId);}
-        public bool Cleanse(){Initialize();return vitality.Cleanse();}
-        public bool TryActivateDeferral(){Initialize();return vitality.TryActivateDeferral();}
+        public float Heal(float amount,int sourceId=0){if(!HasSimulationAuthority)return 0;Initialize();return vitality.Heal(amount,sourceId);}
+        public float RepairArmor(float amount,int sourceId=0){if(!HasSimulationAuthority)return 0;Initialize();return vitality.RepairArmor(amount,sourceId);}
+        public float AddTemporaryArmor(float amount){if(!HasSimulationAuthority)return 0;Initialize();return vitality.AddTemporaryArmor(amount);}
+        public float AddTemporaryArmor(float amount,float limit,float duration){if(!HasSimulationAuthority)return 0;Initialize();return vitality.AddTemporaryArmor(amount,limit,duration);}
+        public bool ApplyStatus(HealthStatus status,float intensity,int sourceId=0){if(!HasSimulationAuthority)return false;Initialize();return vitality.ApplyStatus(status,intensity,sourceId);}
+        public bool Cleanse(){if(!HasSimulationAuthority)return false;Initialize();return vitality.Cleanse();}
+        public bool TryActivateDeferral(){if(!HasSimulationAuthority)return false;Initialize();return vitality.TryActivateDeferral();}
         public bool SetRestoration(int sourceId,float healthPerSecond,float armorPerSecond,float duration)
-        {Initialize();return vitality.SetRestoration(sourceId,healthPerSecond,armorPerSecond,duration);}
-        public void RemoveRestoration(int sourceId){Initialize();vitality.RemoveRestoration(sourceId);}
-        public void ApplySuppression(float threat,float efficiency){LastThreat=threat;Suppression=CombatMath.Suppress(Suppression,efficiency,threat);}
-        public void Recover(float dt){Suppression=Mathf.Min(1,Suppression+SuppressionRecovery*dt);}
+        {if(!HasSimulationAuthority)return false;Initialize();return vitality.SetRestoration(sourceId,healthPerSecond,armorPerSecond,duration);}
+        public void RemoveRestoration(int sourceId){if(!HasSimulationAuthority)return;Initialize();vitality.RemoveRestoration(sourceId);}
+        public void ApplySuppression(float threat,float efficiency){if(!HasSimulationAuthority)return;LastThreat=threat;Suppression=CombatMath.Suppress(Suppression,efficiency,threat);}
+        public void Recover(float dt){if(HasSimulationAuthority)Suppression=Mathf.Min(1,Suppression+SuppressionRecovery*dt);}
         public void Advance(float dt,bool moving=false)
         {
+            if(!HasSimulationAuthority)return;
             Initialize();
             if(!CombatTrace.Enabled){vitality.Advance(dt,moving);Recover(dt);return;}
             CombatTrace.Observe(this);
@@ -212,17 +216,44 @@ namespace Kocp.Combat
         }
         void Update()
         {
+            if(!AutomaticSimulation)return;
             float dt=Time.deltaTime;
             bool moving=Vector3.ProjectOnPlane(transform.position-previousPosition,Vector3.up).sqrMagnitude>dt*dt*.01f;
             previousPosition=transform.position;Advance(dt,moving);
         }
         public void ResetTarget()
         {
+            if(!HasSimulationAuthority)return;
             Initialize();Validate();vitality.Reset(HealthConfiguration);
             DiagnosticLife++;CombatTrace.Observe(this);
             Suppression=1;LastThreat=0;HitCount=0;LastHit=default;previousPosition=transform.position;
             Reset?.Invoke();
         }
         void OnDrawGizmosSelected(){if(Zones!=null)foreach(var z in Zones)if(z!=null){Gizmos.color=Color.yellow;Gizmos.DrawWireSphere(z.Center(transform),z.SphereRadius);}}
+    
+        CombatReplicaState replica;
+        public CombatReplicaState CaptureReplica()
+        {
+            var v = Vitals; var s = v.Statuses;
+            return new CombatReplicaState { Life = DiagnosticLife, Hits = HitCount, Grade = v.ArmorGrade,
+                Health = v.Health, MaximumHealth = v.MaximumHealth, Armor = v.Armor, MaximumArmor = v.MaximumArmor,
+                TemporaryArmor = v.TemporaryArmor, TemporaryArmorLimit = TemporaryArmorLimit, PendingDamage = v.PendingDamage,
+                RegenerationWait = v.RegenerationWait, DeferralRemaining = v.DeferralRemaining, DeferralCooldown = v.DeferralCooldown,
+                Suppression = Suppression, LastThreat = LastThreat, Burning = s.Burning, Bleeding = s.Bleeding,
+                Poison = s.Poison, Concussion = s.Concussion, Revealed = s.Revealed,
+                BleedingImmunity = s.BleedingImmunity, PoisonImmunity = s.PoisonImmunity,
+                MovementMultiplier = s.MovementMultiplier, AccuracyMultiplier = s.AccuracyMultiplier, HitMultiplier = s.HitMultiplier };
+        }
+        // State replacement emits no damage or restoration transaction. Transient feedback is delivered separately.
+        public void ApplyReplica(CombatReplicaState value)
+        {
+            if (HasSimulationAuthority) throw new InvalidOperationException("Cannot overwrite authoritative health with a replica.");
+            if (value == null || !value.IsValid) throw new ArgumentException("Invalid combat replica.");
+            replica = value; DiagnosticLife = value.Life; HitCount = value.Hits;
+            Suppression = value.Suppression; LastThreat = value.LastThreat;
+        }
+        public void PresentReplicaHit(TargetHit hit)
+        { if (HasSimulationAuthority) return; LastHit = hit; Damaged?.Invoke(hit); }
+    
     }
 }

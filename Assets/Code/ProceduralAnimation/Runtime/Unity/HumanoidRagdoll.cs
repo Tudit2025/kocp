@@ -19,6 +19,11 @@ namespace Kocp.ProceduralAnimation
         public IReadOnlyList<Rigidbody> Bodies => physics?.Bodies ?? Array.Empty<Rigidbody>();
         public IReadOnlyList<CharacterJoint> Joints => physics?.Joints ?? Array.Empty<CharacterJoint>();
         RagdollPhysicsRig physics;
+        // Unity clones components but not the managed rig wrapper. Retain explicit ownership
+        // so an initialized scene actor can be cloned without creating a second physics rig.
+        [SerializeField, HideInInspector] Rigidbody[] ownedBodies;
+        [SerializeField, HideInInspector] Collider[] ownedColliders;
+        [SerializeField, HideInInspector] CharacterJoint[] ownedJoints;
         readonly Dictionary<Behaviour,bool> behaviours = new Dictionary<Behaviour,bool>();
         readonly Dictionary<Collider,bool> rootColliders = new Dictionary<Collider,bool>();
         readonly Dictionary<SkinnedMeshRenderer,bool> renderers = new Dictionary<SkinnedMeshRenderer,bool>();
@@ -35,7 +40,10 @@ namespace Kocp.ProceduralAnimation
             if (!float.IsFinite(TotalMass) || TotalMass < 1 || !float.IsFinite(MaximumImpulse) || MaximumImpulse < 0 ||
                 !float.IsFinite(MaximumInheritedSpeed) || MaximumInheritedSpeed < 0 || PhysicsLayer < 0 || PhysicsLayer > 31)
                 throw new InvalidOperationException("Invalid ragdoll settings.");
-            physics = new RagdollPhysicsRig(Animation.Rig, TotalMass, PhysicsLayer);
+            physics = ownedBodies != null && ownedBodies.Length > 0
+                ? new RagdollPhysicsRig(Animation.Rig, ownedBodies, ownedColliders, ownedJoints)
+                : new RagdollPhysicsRig(Animation.Rig, TotalMass, PhysicsLayer);
+            ownedBodies = physics.Bodies; ownedColliders = physics.Colliders; ownedJoints = physics.Joints;
         }
         // World-space velocity (m/s), impulse (N*s) and point. Returns false for repeated notifications.
         public bool Activate(Vector3 inheritedVelocity = default, Vector3 impulse = default, Vector3? point = null)

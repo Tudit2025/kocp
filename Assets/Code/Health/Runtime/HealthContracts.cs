@@ -34,7 +34,14 @@ namespace Kocp.Health
         public readonly float Burning, Bleeding, Poison, Concussion, Revealed;
         public readonly float BleedingImmunity, PoisonImmunity;
         public readonly float MovementMultiplier, AccuracyMultiplier, HitMultiplier;
-        internal StatusSnapshot(float burning, float bleeding, float poison, float concussion, float revealed,
+        public StatusSnapshot(float burning, float bleeding, float poison, float concussion, float revealed,
+            float bleedingImmunity, float poisonImmunity, float movementMultiplier, float accuracyMultiplier, float hitMultiplier)
+        {
+            Burning = burning; Bleeding = bleeding; Poison = poison; Concussion = concussion; Revealed = revealed;
+            BleedingImmunity = bleedingImmunity; PoisonImmunity = poisonImmunity;
+            MovementMultiplier = movementMultiplier; AccuracyMultiplier = accuracyMultiplier; HitMultiplier = hitMultiplier;
+        }
+        public StatusSnapshot(float burning, float bleeding, float poison, float concussion, float revealed,
             float bleedingImmunity, float poisonImmunity, StatusSettings settings)
         {
             Burning = burning; Bleeding = bleeding; Poison = poison; Concussion = concussion; Revealed = revealed;
@@ -54,7 +61,7 @@ namespace Kocp.Health
         public readonly StatusSnapshot Statuses;
         public bool Alive => Health > 0;
         public bool HasLethalDebt => Alive && PendingDamage >= Health;
-        internal HealthSnapshot(float health, float maximumHealth, float armor, float maximumArmor, float temporary,
+        public HealthSnapshot(float health, float maximumHealth, float armor, float maximumArmor, float temporary,
             int grade, float pending, float regenerationWait, float deferralRemaining, float deferralCooldown, StatusSnapshot statuses)
         {
             Health = health; MaximumHealth = maximumHealth; Armor = armor; MaximumArmor = maximumArmor; TemporaryArmor = temporary;

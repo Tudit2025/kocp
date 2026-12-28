@@ -14,6 +14,9 @@ namespace Kocp.Audio
         public int Played => pool?.Played ?? 0;
         public int Stolen => pool?.Stolen ?? 0;
         public AudioSource LastVoice { get; private set; }
+        // Presentation observers can forward an accepted cue without introducing another voice allocator.
+        public static event System.Action<SoundRequest> Accepted;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetObservers() => Accepted = null;
         public int HistoryCount => history.Count;
         SoundVoicePool pool;
         readonly Dictionary<(int, int), History> history = new Dictionary<(int, int), History>();
@@ -51,7 +54,10 @@ namespace Kocp.Audio
                 cue.MaxDistance, cue.Priority, request.Emitter, cue.Output));
             if (!source) return false;
             history[key] = new History { Variant = variant, Time = now };
-            LastVoice = source; return true;
+            LastVoice = source;
+            if (Accepted != null) foreach (System.Action<SoundRequest> observer in Accepted.GetInvocationList())
+                try { observer(request); } catch (System.Exception error) { Debug.LogException(error); }
+            return true;
         }
         void Update()
         {

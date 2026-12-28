@@ -98,5 +98,16 @@ namespace Kocp.WeaponGameplay
             }
         }
         void End(bool cancelled){Active=state.Reloading=false;cancelPending=false;Finished?.Invoke(cancelled);}
+    
+        internal void ApplyReplica(WeaponReplicaState s)
+        {
+            plan.Clear(); var stages = state.Definition.animationProfile.reloadStages;
+            int source = Mathf.Clamp(s.ReloadStage, 0, stages.Length - 1);
+            if (s.Reloading && stages.Length > 0) plan.Add(stages[source]);
+            Active = s.Reloading && plan.Count > 0; index = 0;
+            elapsed = Active ? s.ReloadProgress * plan[0].seconds : 0; committed = true;
+        }
+        internal int AuthoredStageIndex => Active ? Array.IndexOf(state.Definition.animationProfile.reloadStages, Stage) : 0;
+    
     }
 }

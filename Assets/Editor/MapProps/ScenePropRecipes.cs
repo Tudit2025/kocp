@@ -139,6 +139,7 @@ namespace Kocp.MapProps.Editor
             g=geometry;
             switch(id)
             {
+                case "uh60": using(g.Transform(P(0,0,-1.575f)))Helicopter(); break;
                 case "weedblade": ScenePropWeeds.AddSingle(g); break;
                 case "weedshort": ScenePropWeeds.AddShort(g); break;
                 case "ground": Tile(4,4,new[]{"Grass_Park","Soil_Earth","Soil_Gravel","Soil_Sand","Asphalt_Dark","Masonry_LightBrick"}[i]);break;

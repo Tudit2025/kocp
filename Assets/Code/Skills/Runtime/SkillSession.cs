@@ -53,5 +53,15 @@ namespace Kocp.Skills
             Cooldown = Math.Max(0, Cooldown - dt); if (Cooldown == 0) Phase = SkillPhase.Idle;
         }
         public void Supply(float amount) { Check(amount); if (!committing) Battery = Math.Min(Capacity, Battery + amount); }
+    
+        // Replacement is used only by a non-simulating display owner; no effect/payment callbacks run.
+        public void ApplyReplica(SkillPhase phase, float battery, float deposit, float cooldown)
+        {
+            Check(battery); Check(deposit); Check(cooldown);
+            if (committing || battery > Capacity || phase < SkillPhase.Idle || phase > SkillPhase.Cooling)
+                throw new ArgumentException("Invalid skill replica.");
+            Phase = phase; Battery = battery; Deposit = deposit; Cooldown = cooldown;
+        }
+    
     }
 }

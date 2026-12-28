@@ -84,6 +84,15 @@ namespace Kocp.WorldMap.Tests
             Assert.That(shot.Hits, Is.Zero); Assert.That(target.HitCount, Is.Zero);
             Assert.That(shot.Pellets[0].End.x, Is.EqualTo(20.5f).Within(.002f));
         }
+        [Test] public void DeploymentBoxFindsCanonicalObstacleAcrossSeamWithoutReplicas()
+        {
+            var owner=Entity("Deployer",new Vector3(19,1,10)); Wall(new Vector3(.7f,1,10));
+            var hits=WorldSpace.OverlapBox(owner.transform,new Vector3(20,1,10),Vector3.one,~0,QueryTriggerInteraction.Ignore).ToArray();
+            Assert.That(hits.Length,Is.EqualTo(1));
+            Assert.That(hits[0].Collider.name,Is.EqualTo("Wall"));
+            Assert.That(hits[0].Offset,Is.EqualTo(Vector3.right*20));
+            Assert.That(WorldSpace.OverlapBox(owner.transform,new Vector3(19,1,10),Vector3.one*.1f,~0,QueryTriggerInteraction.Ignore),Is.Empty);
+        }
         [TestCase(19, 1, 20.5f)] [TestCase(0, -1, -19.1f)]
         public void PeriodicRaysKeepImageHitPointsAndDistances(float start, float direction, float expected)
         {

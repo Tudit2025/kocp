@@ -203,6 +203,20 @@ namespace Kocp.WorldMap.Tests
             Assert.That(target.GetComponent<MapTestProbe>().Hits, Is.EqualTo(1));
         }
 
+        [Test] public void HeadlessRefreshKeepsContactImagesWithoutCreatingVisualImages()
+        {
+            var target = Entity(new Vector3(5, 1, 100)); target.DynamicPresentation = false;
+            var pawn = Entity(new Vector3(599, 1, 100)); pawn.RequiresContactReplicas = true;
+            var system = ContactSystem(pawn); system.Observer.position = pawn.transform.position;
+            system.PresentationEnabled = false;
+            system.PreloadStatic(new[] { target }); system.Refresh(); system.RefreshContacts();
+            Assert.That(system.Replicas.Any(copy => copy.Authority == target), Is.True);
+            Assert.That(system.Replicas.All(copy => !copy.HasPresentation), Is.True);
+            Assert.That(target.Images, Is.Empty);
+            system.PresentationEnabled = true; system.Refresh();
+            Assert.That(system.Replicas.Any(copy => copy.HasPresentation), Is.True);
+        }
+
         [Test] public void PhysicsRefreshUpdatesContactShapesWithoutReplayingPresentation()
         {
             var target = Entity(new Vector3(5, 1, 100)); var probe = target.gameObject.AddComponent<MapTestProbe>();
@@ -231,15 +245,95 @@ namespace Kocp.WorldMap.Tests
             var contact = system.Replicas.Single(r => r.Authority == target); Assert.That(contact.HasPresentation, Is.False);
             system.Observer.position = pawn.transform.position; system.Refresh();
             var visual = system.Replicas.Single(r => r.Authority == target);
-            Assert.That(contact == null, Is.True); Assert.That(visual.HasPresentation, Is.True);
+            Assert.That(contact.gameObject.activeSelf, Is.False); Assert.That(visual.HasPresentation, Is.True);
             Assert.That(target.Images.Single(), Is.SameAs(visual.transform));
             system.Observer.position = new Vector3(300, 0, 200); system.Refresh();
-            Assert.That(visual == null, Is.True); Assert.That(target.Images.Count(), Is.Zero);
+            Assert.That(visual.gameObject.activeSelf, Is.False); Assert.That(target.Images.Count(), Is.Zero);
             Assert.That(system.Replicas.Single(r => r.Authority == target).HasPresentation, Is.False);
             target.gameObject.SetActive(false);
             // Runtime callbacks are not driven in this EditMode fixture; test the explicit refresh contract.
             system.RefreshContacts();
             Assert.That(system.Replicas.Any(r => r.Authority == target), Is.False);
+        }
+
+        [Test] public void DormantCopiesAreReusedWithoutGhostCollidersAndInvalidationRebuildsThem()
+        {
+            var source = Entity(new Vector3(5, 1, 100)); source.DynamicPresentation = false;
+            var observer = Track(new GameObject("Observer")); observer.transform.position = new Vector3(599, 1, 100);
+            var system = Track(new GameObject("Replicas")).AddComponent<MapReplicaSystem>();
+            system.World = world; system.Observer = observer.transform; system.ViewRadius = 10; system.PrewarmPerRefresh = 0;
+            system.Refresh(); var original = system.Replicas.Single(r => r.Authority == source);
+            observer.transform.position = new Vector3(300, 1, 100); system.Refresh();
+            Assert.That(original.gameObject.activeInHierarchy, Is.False);
+            Assert.That(source.Images, Is.Empty);
+            Physics.SyncTransforms();
+            Assert.That(Physics.OverlapSphere(new Vector3(605, 1, 100), 1).Any(c => c.GetComponentInParent<MapReplica>()), Is.False);
+            observer.transform.position = new Vector3(599, 1, 100); system.Refresh();
+            Assert.That(system.Replicas.Single(r => r.Authority == source), Is.SameAs(original));
+            Assert.That(original.gameObject.activeInHierarchy, Is.True);
+            observer.transform.position = new Vector3(300, 1, 100); system.Refresh();
+            source.InvalidatePresentation(); system.Refresh(); Assert.That(original == null, Is.True);
+            observer.transform.position = new Vector3(599, 1, 100); system.Refresh();
+            Assert.That(system.Replicas.Single(r => r.Authority == source).SourceVersion, Is.EqualTo(source.PresentationVersion));
+            system.CacheCapacity = 0; observer.transform.position = new Vector3(300, 1, 100); system.Refresh();
+            Assert.That(system.CachedCount, Is.Zero);
+        }
+
+        [Test] public void PrewarmedSameSideGeometrySurvivesWrappingWithoutConstructingAnotherSnapshot()
+        {
+            var source = Entity(new Vector3(597, 1, 100)); source.WrapPosition = false; source.DynamicPresentation = false;
+            var observer = Entity(new Vector3(599, 1, 100));
+            var system = Track(new GameObject("Replicas")).AddComponent<MapReplicaSystem>();
+            system.World = world; system.Observer = observer.transform; system.ViewRadius = 10;
+            for (int i = 0; i < 20; i++) system.Refresh();
+            int created = system.CreatedCount; system.PrewarmPerRefresh = 0;
+            observer.Translate(Vector3.right * 2); observer.WrapNow(); system.Refresh();
+            var image = system.Replicas.Single(r => r.Authority == source);
+            Assert.That(image.transform.position.x, Is.EqualTo(-3).Within(.001f));
+            Assert.That(system.CreatedCount, Is.EqualTo(created));
+            Assert.That(system.ReusedCount, Is.GreaterThan(0));
+            source.gameObject.SetActive(false); system.Refresh();
+            Assert.That(system.Replicas.Any(r => r.Authority == source), Is.False);
+            system.Clear(); Assert.That(system.CachedCount, Is.Zero);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StaticCacheRetargetsGeometryAndWorldSpaceLinesToAnotherPeriodicOffset(bool withLine)
+        {
+            var source = Entity(new Vector3(5, 1, 100)); source.DynamicPresentation = false; source.WrapPosition = false;
+            if (withLine)
+            {
+                var child = new GameObject("World line"); child.transform.SetParent(source.transform, false);
+                var line = child.AddComponent<LineRenderer>(); line.useWorldSpace = true; line.positionCount = 2;
+                line.SetPositions(new[] { source.transform.position, source.transform.position + Vector3.right });
+            }
+            var observer = Track(new GameObject("Observer")); observer.transform.position = new Vector3(599, 1, 100);
+            var system = Track(new GameObject("Replicas")).AddComponent<MapReplicaSystem>();
+            system.World = world; system.Observer = observer.transform; system.ViewRadius = 10; system.PrewarmPerRefresh = 0;
+            system.Refresh(); var first = system.Replicas.Single(r => r.Authority == source); int created = system.CreatedCount;
+            observer.transform.position = new Vector3(-599, 1, 100); system.Refresh(); Physics.SyncTransforms();
+            var reused = system.Replicas.Single(r => r.Authority == source);
+            Assert.That(reused, Is.SameAs(first)); Assert.That(system.CreatedCount, Is.EqualTo(created));
+            Assert.That(reused.GetComponent<Collider>().bounds.center.x, Is.EqualTo(-595).Within(.001f));
+            if (withLine) Assert.That(reused.GetComponentInChildren<LineRenderer>().GetPosition(0).x, Is.EqualTo(-595).Within(.001f));
+        }
+
+        [Test] public void CameraFrustumIncludesDistantVisibleImagesBeyondObserverRadius()
+        {
+            var source = Entity(new Vector3(5, 1, 170));
+            var observer = Track(new GameObject("Observer")); observer.transform.position = new Vector3(599, 1, 100);
+            var camera = Track(new GameObject("Camera")).AddComponent<Camera>();
+            camera.transform.position = observer.transform.position; camera.transform.rotation = Quaternion.identity;
+            camera.nearClipPlane = .1f; camera.farClipPlane = 100; camera.fieldOfView = 60; camera.aspect = 1;
+            var system = Track(new GameObject("Replicas")).AddComponent<MapReplicaSystem>();
+            system.World = world; system.Observer = observer.transform; system.ViewRadius = 10; system.PrewarmPerRefresh = 0;
+            system.Refresh(); Assert.That(system.Replicas.Any(r => r.Authority == source), Is.False);
+            system.View = camera; system.Refresh();
+            var copy = system.Replicas.Single(r => r.Authority == source);
+            Assert.That(GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(camera), copy.GetComponent<Renderer>().bounds), Is.True);
+            camera.transform.rotation = Quaternion.Euler(0, 180, 0); system.Refresh();
+            Assert.That(system.Replicas.Any(r => r.Authority == source), Is.False);
         }
 
         [Test] public void ContactNeighborhoodFollowsRagdollAnchorAndMapRebuildReleasesIt()

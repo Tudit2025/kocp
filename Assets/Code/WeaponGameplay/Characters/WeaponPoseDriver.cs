@@ -169,7 +169,7 @@ namespace Kocp.WeaponGameplay
             holdBlend=Mathf.MoveTowards(holdBlend,owner.Holstered?0:1,dt*8);
             // Bladed shouldering advances the support-side shoulder towards the fore-end.
             // Sprint uses the reference running torso orientation and swings about the right stock.
-            float torsoYaw=binding.profile.aimingTorsoYaw*(1-SprintWeight(input,pose))*(1-.35f*reloadBlend)*holdBlend;
+            float torsoYaw=binding.profile.aimingTorsoYaw*(1-SprintWeight(input,pose))*(1-.35f*reloadBlend)*holdBlend*(1-owner.Runtime.SwitchPoseWeight);
             pose.ChestRotation*=Quaternion.Euler(0,torsoYaw,0);
         }
         public void Evaluate(CharacterFrame frame,AnimationInput input,float dt,CharacterPose pose)
@@ -201,6 +201,11 @@ namespace Kocp.WeaponGameplay
             Vector3 carryEuler=pose.WeaponCarryEuler*((1-reloadBlend)*holdBlend);
             targetRotation=frame.Rotation*Quaternion.Euler(carryEuler)*localRotation;
             anchor=chest+frame.Rotation*(offset*metrics.Size*frame.Scale);
+            float switchWeight=owner.Runtime.SwitchPoseWeight;
+            // Release the shoulder and lower the whole weapon before deriving wrist targets.
+            // The same neutral hand pose bridges different weapon lengths at the handoff.
+            targetRotation=Quaternion.Slerp(targetRotation,frame.Rotation*Quaternion.Euler(70,0,0),switchWeight);
+            anchor+=frame.Rotation*(new Vector3(0,-.22f,-.08f)*metrics.Size*frame.Scale*switchWeight);
             Quaternion recoilRotation=targetRotation*Quaternion.Euler(pose.WeaponRecoilEuler);
             if(binding.StockContact)
             {
@@ -208,7 +213,7 @@ namespace Kocp.WeaponGameplay
                 Vector3 shouldered=WeaponPoseModel.ShoulderContact(frame,metrics,pose)-recoilRotation*stockLocal;
                 // Reload tilt rotates around the same right shoulder. Blending to an absolute
                 // chest offset transferred the butt to the opposite shoulder during every reload.
-                anchor=Vector3.Lerp(anchor,shouldered,holdBlend);
+                anchor=Vector3.Lerp(anchor,shouldered,holdBlend*(1-switchWeight));
             }
             // Visual recoil is evaluated once in the animation core; this layer only consumes it.
             pose.WeaponPose=new Pose(anchor+targetRotation*(pose.WeaponRecoilPosition*frame.Scale),recoilRotation);
@@ -239,7 +244,7 @@ namespace Kocp.WeaponGameplay
             pose.WeaponPose.position=WeaponPoseModel.ReachableAnchor(frame,metrics,pose,
                 primaryLeft?primaryLocal:supportLocal,primaryLeft?supportLocal:primaryLocal,
                 primaryLeft?primaryHeld:supportHeld,primaryLeft?supportHeld:primaryHeld);
-            pose.WeaponVisible=holdBlend>.01f;
+            pose.WeaponVisible=holdBlend>.01f&&switchWeight<.995f;
             binding.transform.SetPositionAndRotation(pose.WeaponPose.position,pose.WeaponPose.rotation);
             Pose support=World(binding.SupportGrip),primary=World(binding.PrimaryGrip);
             if(stage!=null)
@@ -309,7 +314,7 @@ namespace Kocp.WeaponGameplay
             }
             var primaryTarget=new LimbTarget(primary.position,primary.rotation,Hint(primarySide,selected.primaryElbow),curl:primaryCurl);
             var supportTarget=new LimbTarget(support.position,support.rotation,Hint(supportSide,selected.supportElbow),curl:supportCurl);
-            float primaryWeight=holdBlend*selected.primaryWeight,supportBlend=holdBlend*(stage!=null?1:selected.supportWeight);
+            float primaryWeight=holdBlend*(1-switchWeight)*selected.primaryWeight,supportBlend=holdBlend*(1-switchWeight)*(stage!=null?1:selected.supportWeight);
             bool primaryInLeftSlot=primarySide==HandSide.Left;
             pose.LeftHand=AnimationMath.Blend(pose.LeftHand,primaryInLeftSlot?primaryTarget:supportTarget,primaryInLeftSlot?primaryWeight:supportBlend);
             pose.RightHand=AnimationMath.Blend(pose.RightHand,primaryInLeftSlot?supportTarget:primaryTarget,primaryInLeftSlot?supportBlend:primaryWeight);

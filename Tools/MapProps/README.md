@@ -14,6 +14,7 @@ Use prefabs at unit scale. Full objects have a ground-centre origin; assembly pi
 | Grass specimens | `Rebuild Weed Prototype`; [specimen contract](weed-prototype.md) |
 | Emercom camp | `python Tools/MapProps/build_emercom.py`; [camp contract](emercom-camp.md) |
 | Debris | `python Tools/MapProps/build_debris.py`; [scatter contract](debris-decorations.md) |
+| Static helicopter | `python Tools/MapProps/build_helicopter.py`; [asset contract](helicopter.md) |
 
 The two Python batch workflows generate in isolated projects and use `--publish-only` to copy validated outputs back. Inspect fresh evidence first. `--new-baseline` starts a new independent batch; never use it to conceal concurrent changes within an existing batch.
 

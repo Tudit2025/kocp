@@ -7,6 +7,16 @@ namespace Kocp.Projectiles
     // Presentation slots outlive their gameplay projectile so smoke can dissipate after impact.
     public sealed class ProjectileVisualWorld : MonoBehaviour
     {
+        public sealed class AreaVisual
+        {
+            public ProjectileProfile Profile;
+            public Transform Owner;
+            public Vector3 Position;
+            public float Remaining;
+            public Vector3 Nearest(Vector3 observer) => WorldSpace.Space(Owner)?.Nearest(observer, Position) ?? Position;
+        }
+        public IReadOnlyList<AreaVisual> RemoteAreas { get; private set; } = System.Array.Empty<AreaVisual>();
+        public void PresentRemoteAreas(AreaVisual[] areas) => RemoteAreas = areas ?? System.Array.Empty<AreaVisual>();
         public sealed class FlightVisual
         {
             public bool Active { get; internal set; }

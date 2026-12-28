@@ -135,11 +135,11 @@ namespace Kocp.WeaponGameplay.Tests
         {
             var definition = Definition(); definition.spreadRecoveryRate = .0625f;
             var system = new WeaponSystem(new[] { definition, definition }); var other = new WeaponSystem(new[] { definition });
-            Press(system); Fire(system, new ShotWorld()); system.RequestEquip(1); system.Tick(.1f);
+            Press(system); Fire(system, new ShotWorld()); system.RequestEquip(1); system.Tick(.5f);
             Assert.That(system.State.BloomDegrees, Is.Zero); Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity));
-            system.RequestEquip(0);
+            system.RequestEquip(0); system.Tick(.5f);
             float response=definition.spreadRecoveryRate;
-            Assert.That(system.State.BloomDegrees, Is.EqualTo(definition.bloomPerShotDegrees*Mathf.Exp(-response*.1f)).Within(.00001f));
+            Assert.That(system.State.BloomDegrees, Is.EqualTo(definition.bloomPerShotDegrees*Mathf.Exp(-response*1f)).Within(.00001f));
             Assert.That(system.State.Rounds, Is.EqualTo(definition.capacity - 1));
             Assert.That(other.State.Rounds, Is.EqualTo(definition.capacity)); Assert.That(other.State.BloomDegrees, Is.Zero);
             system.Tick(200); Assert.That(system.State.BloomDegrees, Is.Zero); Assert.That(system.State.RecoilOffset, Is.EqualTo(Vector3.zero));
@@ -157,7 +157,8 @@ namespace Kocp.WeaponGameplay.Tests
             system.Tick(1); Assert.That(system.CurrentIndex, Is.Zero);
             Assert.That(system.State.Rounds + system.State.Reserve, Is.EqualTo(total));
             Assert.That(system.State.MagazineInstalled, Is.True);
-            ready = true; system.Tick(0); Assert.That(system.CurrentIndex, Is.EqualTo(1));
+            ready = true; system.Tick(0); Assert.That(system.IsSwitching, Is.True);
+            system.Tick(.5f); Assert.That(system.CurrentIndex, Is.EqualTo(1));
         }
 
         [Test]
@@ -274,12 +275,70 @@ namespace Kocp.WeaponGameplay.Tests
             Assert.That(system.State.BloomDegrees, Is.EqualTo(bloom));
             Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low + bloom).Within(.00001f));
             system.SetCommand(false, false, false, Vector3.forward, aiming: true);
-            system.RequestEquip(1);
+            // Slow recovery keeps debt above the normal settled-accuracy threshold during both transitions.
+            definition.spreadRecoveryRate = 1;
+            system.RequestEquip(1); system.Tick(.5f);
             Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f));
-            system.RequestEquip(0);
-            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low + bloom).Within(.00001f));
+            system.RequestEquip(0); system.Tick(.5f);
+            Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low + bloom * Mathf.Exp(-definition.spreadRecoveryRate)).Within(.00001f));
+            definition.spreadRecoveryRate = 6;
             system.ToggleHolster(); system.Tick(2); system.ToggleHolster();
             Assert.That(system.State.SpreadHalfAngleDegrees, Is.EqualTo(low).Within(.00001f), "Holstering cannot pre-recover aimed accuracy");
+        }
+
+        [TestCase(30)][TestCase(60)][TestCase(120)]
+        public void SwitchHasOneHandoffAndBlocksFireReloadAndActionsUntilRaised(int fps)
+        {
+            var definition = Definition();
+            using var system = new WeaponSystem(new[] { definition, definition });
+            var world = new ShotWorld(); int changes = 0;
+            system.EquippedChanged += _ => changes++;
+            int total = system.State.Rounds + system.State.Reserve;
+            system.RequestEquip(1);
+            Assert.That(system.CurrentIndex, Is.Zero);
+            Assert.That(system.SwitchPoseWeight, Is.Zero);
+            int guard = 0;
+            while (system.IsSwitching && guard++ < fps * 2)
+            {
+                Assert.That(system.CanBeginAction, Is.False);
+                Assert.That(system.RequestReload(), Is.False);
+                Press(system); Assert.That(Fire(system, world), Is.False);
+                system.RequestEquip(1); // Repeated input must not restart the transition.
+                system.Tick(1f / fps);
+            }
+            Assert.That(system.IsSwitching, Is.False);
+            Assert.That(system.CurrentIndex, Is.EqualTo(1));
+            Assert.That(changes, Is.EqualTo(1)); Assert.That(world.Calls, Is.Zero);
+            Assert.That(system.SwitchPoseWeight, Is.Zero);
+            Assert.That(system.StateAt(0).Rounds + system.StateAt(0).Reserve, Is.EqualTo(total));
+            Assert.That(system.CanBeginAction, Is.True);
+            Press(system); Assert.That(Fire(system, world), Is.True);
+        }
+
+        [TestCase(false)][TestCase(true)]
+        public void SuspendCancelsSwitchWithoutRevertingCommittedEquipment(bool afterHandoff)
+        {
+            using var system = new WeaponSystem(new[] { Definition(), Definition() });
+            system.RequestEquip(1);
+            system.Tick(afterHandoff ? .2f : .05f);
+            int current = system.CurrentIndex;
+            system.Suspend(); system.Tick(10);
+            Assert.That(system.CurrentIndex, Is.EqualTo(current));
+            Assert.That(current, Is.EqualTo(afterHandoff ? 1 : 0));
+            Assert.That(system.IsActionBusy, Is.False);
+            Assert.That(system.SwitchPoseWeight, Is.Zero);
+        }
+
+        [Test]
+        public void LongFrameCrossesBothSwitchPhasesExactlyOnce()
+        {
+            using var system = new WeaponSystem(new[] { Definition(), Definition() });
+            int changes = 0; system.EquippedChanged += _ => changes++;
+            system.RequestEquip(-1); system.RequestEquip(0);
+            Assert.That(system.IsSwitching, Is.False);
+            system.RequestEquip(1); system.Tick(10); system.Tick(10);
+            Assert.That(changes, Is.EqualTo(1)); Assert.That(system.CurrentIndex, Is.EqualTo(1));
+            Assert.That(system.IsSwitching, Is.False);
         }
 
         DamageableTarget Target()

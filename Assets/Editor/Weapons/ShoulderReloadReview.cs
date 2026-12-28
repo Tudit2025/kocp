@@ -86,7 +86,7 @@ namespace Kocp.Weapons.Editor
             }
             for (int index = 0; index < w.Catalog.weapons.Length; index++)
             {
-                w.RequestEquip(index); a.ResetSimulation(); var id = w.State.Definition.id;
+                w.RequestEquip(index); w.Tick(5); a.ResetSimulation(); var id = w.State.Definition.id;
                 bool pictures = id == "gali" || id == "hka" || id == "repeater";
                 var input = new AnimationInput { Grounded = true, Weapon = 1, Aim = 1, AimPoint = new Vector3(0, 1.35f, 10) };
                 void Step() { w.SetCommand(false, false, false, input.AimPoint, input.Aim > 0); w.Tick(1f / 60); a.Evaluate(input, 1f / 60); }

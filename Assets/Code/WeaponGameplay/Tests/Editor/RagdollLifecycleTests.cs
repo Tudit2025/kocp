@@ -11,6 +11,25 @@ namespace Kocp.WeaponGameplay.Tests
 {
     public sealed class RagdollLifecycleTests
     {
+        [UnityTest] public IEnumerator InitializedPlayerCloneRetainsOneIndependentPhysicsRig()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/CharacterDemo.unity");
+            yield return new EnterPlayMode();
+            yield return null; yield return null;
+            var source = GameObject.Find("Player"); source.SetActive(false);
+            var clone = Object.Instantiate(source); clone.SetActive(true);
+            yield return null;
+            var rig = clone.GetComponent<HumanoidRagdoll>();
+            Assert.That(rig.Bodies.Count, Is.EqualTo(15));
+            Assert.That(clone.GetComponentsInChildren<Rigidbody>(true).Length, Is.EqualTo(15));
+            Assert.That(rig.Bodies[0], Is.Not.SameAs(source.GetComponent<HumanoidRagdoll>().Bodies[0]));
+            Assert.That(clone.GetComponentsInChildren<Kocp.WeaponAssets.WeaponAssetBinding>(true).Length,
+                Is.EqualTo(source.GetComponentsInChildren<Kocp.WeaponAssets.WeaponAssetBinding>(true).Length), "Cloning must not duplicate initialized weapon visuals.");
+            Assert.That(rig.Activate(), Is.True); rig.ResetToAnimation();
+            Assert.That(rig.IsRagdoll, Is.False);
+            Object.Destroy(clone); source.SetActive(true);
+            yield return new ExitPlayMode();
+        }
         [UnityTest] public IEnumerator ParkPlayerInheritsRagdollFromSharedPrefab()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/ParkPrototype03.unity");

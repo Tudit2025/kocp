@@ -20,6 +20,8 @@ namespace Kocp.CharacterMotion
         public Vector3 Velocity { get; private set; }
         public float Crouch { get; private set; }
         public bool Grounded { get; private set; }
+        // Network hosts drive Simulate explicitly; training retains the ordinary frame driver.
+        public bool AutomaticSimulation { get; set; } = true;
         CharacterController capsule;
         Vector3 direction, facing, horizontalVelocity;
         bool sprint, crouch;
@@ -46,7 +48,11 @@ namespace Kocp.CharacterMotion
         public static Vector3 ResolveFacing(Vector3 movement, Vector3 aimDirection, bool running) =>
             running && movement.sqrMagnitude > .001f ? movement : aimDirection;
         public void SetCommand(Vector3 movement, Vector3 facingDirection, bool run, bool duck)
-        { direction = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(movement, Vector3.up), 1); facing = facingDirection; sprint = run; crouch = duck; }
+        {
+            if (!CharacterMotionState.Finite(movement) || !CharacterMotionState.Finite(facingDirection))
+                throw new System.ArgumentOutOfRangeException(nameof(movement));
+            direction = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(movement, Vector3.up), 1); facing = facingDirection; sprint = run; crouch = duck;
+        }
         void Awake() { capsule = GetComponent<CharacterController>(); }
         void OnDisable() { Stop(); }
         // Teleports and lifecycle resets must not carry momentum into the new position.
@@ -54,20 +60,52 @@ namespace Kocp.CharacterMotion
         { direction = horizontalVelocity = Vector3.zero; facing = transform.forward; sprint = crouch = false; vertical = 0; Velocity = Vector3.zero; }
         void Update()
         {
-            float dt = Time.deltaTime;
-            if (dt <= 0) return;
-            bool duck = crouch || (Crouch > .01f && !CanStand());
-            Crouch = Mathf.MoveTowards(Crouch, duck ? 1 : 0, dt * 4);
+            if (AutomaticSimulation) Simulate(Time.deltaTime);
+        }
+        public CharacterMotionState CaptureState() => new CharacterMotionState
+        {
+            Position = transform.position, Rotation = transform.rotation, Velocity = Velocity,
+            HorizontalVelocity = horizontalVelocity, VerticalVelocity = vertical, Crouch = Crouch,
+            Grounded = Grounded, Movement = direction, Facing = facing, Sprint = sprint, Duck = crouch
+        };
+        public void RestoreState(CharacterMotionState state)
+        {
+            if (!state.IsValid) throw new System.ArgumentOutOfRangeException(nameof(state));
+            if (!capsule) capsule = GetComponent<CharacterController>();
+            bool wasEnabled = capsule.enabled;
+            if (wasEnabled) capsule.enabled = false;
+            transform.SetPositionAndRotation(state.Position, state.Rotation.normalized);
+            horizontalVelocity = state.HorizontalVelocity; vertical = state.VerticalVelocity;
+            Velocity = state.Velocity; Crouch = state.Crouch; Grounded = state.Grounded;
+            direction = state.Movement; facing = state.Facing; sprint = state.Sprint; crouch = state.Duck;
+            UpdateCapsule();
+            if (wasEnabled) capsule.enabled = true;
+        }
+        void UpdateCapsule()
+        {
             capsule.height = Mathf.Lerp(StandingHeight, CrouchedHeight, Crouch);
             capsule.center = Vector3.up * capsule.height * .5f;
-            float speed = Mathf.Lerp(sprint ? RunSpeed : WalkSpeed, CrouchSpeed, Crouch) * SpeedMultiplier;
+        }
+        public void Simulate(float dt) => Simulate(dt, SpeedMultiplier);
+        // Prediction supplies the authoritative modifier captured for the replayed interval.
+        public void Simulate(float dt, float speedMultiplier)
+        {
+            if (!float.IsFinite(dt) || dt < 0 || !float.IsFinite(speedMultiplier) || speedMultiplier < 0)
+                throw new System.ArgumentOutOfRangeException(nameof(dt));
+            if (dt == 0 || !isActiveAndEnabled) return;
+            if (!capsule) capsule = GetComponent<CharacterController>();
+            if (!capsule.enabled) return;
+            bool duck = crouch || (Crouch > .01f && !CanStand());
+            Crouch = Mathf.MoveTowards(Crouch, duck ? 1 : 0, dt * 4);
+            UpdateCapsule();
+            float speed = Mathf.Lerp(sprint ? RunSpeed : WalkSpeed, CrouchSpeed, Crouch) * speedMultiplier;
             Vector3 targetVelocity = direction * speed;
             bool steering = targetVelocity.sqrMagnitude > .001f && horizontalVelocity.sqrMagnitude > .001f &&
                 Vector3.Dot(horizontalVelocity.normalized, targetVelocity.normalized) < .99f;
             float response = steering ? TurnAcceleration :
                 targetVelocity.sqrMagnitude < horizontalVelocity.sqrMagnitude ? Deceleration : Acceleration;
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, Mathf.Max(.01f, response) * dt);
-            if (capsule.isGrounded && vertical < 0) vertical = -2;
+            if (Grounded && vertical < 0) vertical = -2;
             vertical = Mathf.Max(vertical - 20 * dt, -30);
             Vector3 previous = transform.position;
             CollisionFlags collisions = capsule.Move((horizontalVelocity + Vector3.up * vertical) * dt);

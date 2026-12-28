@@ -31,7 +31,7 @@ namespace Kocp.PlayerVisualHints.Weapons
             }
             PlayerCrosshairState? crosshair = null;
             if (ShowCrosshair && basis.IsSelected && Weapons && Weapons.isActiveAndEnabled && Weapons.State != null &&
-                !Weapons.Holstered && (!Weapons.Combatant || Weapons.Combatant.Alive) &&
+                (!Weapons.Holstered || Weapons.IsSwitching) && (!Weapons.Combatant || Weapons.Combatant.Alive) &&
                 ViewCamera && ViewCamera.isActiveAndEnabled &&
                 (!Weapons.Animation || (!Weapons.Animation.PhysicsOwnsPose && !Weapons.Animation.ThrowActive)))
             {
@@ -41,10 +41,10 @@ namespace Kocp.PlayerVisualHints.Weapons
                 {
                     var definition = Weapons.State.Definition;
                     float angle = Weapons.SpreadHalfAngleDegrees;
-                    bool dotOnly = Weapons.IsSprinting || Weapons.IsReloading || WeaponBallistics.IsProjectile(definition.delivery);
+                    bool dotOnly = Weapons.IsSprinting || Weapons.IsActionBusy || WeaponBallistics.IsProjectile(definition.delivery);
                     float radius = dotOnly ? 0 : ProjectSpreadRadius(ViewCamera, Weapons.MuzzlePosition, aim, point, angle, definition);
                     crosshair = new PlayerCrosshairState(point, definition.SpreadFraction(angle), IdentifyTarget(point), radius,
-                        dotOnly: dotOnly, obstruction: ReadAimObstruction(aim), spreadHalfAngleDegrees: angle);
+                        dotOnly: dotOnly, obstruction: ReadAimObstruction(aim), spreadHalfAngleDegrees: angle, busy: Weapons.IsActionBusy);
                 }
             }
             state = new PlayerVisualState(basis.FeetPosition, basis.IsSelected, basis.Vitals, basis.Forward, basis.ThrowPreview, crosshair);
@@ -94,7 +94,7 @@ namespace Kocp.PlayerVisualHints.Weapons
 
         PlayerAimObstructionState? ReadAimObstruction(Vector3 target)
         {
-            if (!ShowAimObstruction || Weapons.IsSprinting || Weapons.IsReloading || !Weapons.Animation ||
+            if (!ShowAimObstruction || Weapons.IsSprinting || Weapons.IsActionBusy || !Weapons.Animation ||
                 Weapons.Animation.LastInput.Aim <= .01f) return null;
             if (Weapons.TryGetAimObstruction(out var hit) &&
                 PlayerAimObstructionState.TryProject(ViewCamera, hit.point, target, out var segment)) return segment;

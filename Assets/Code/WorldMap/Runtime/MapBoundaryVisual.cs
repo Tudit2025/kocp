@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -21,6 +22,8 @@ namespace Kocp.WorldMap
         Vector2 meshSize;
         bool dirty = true;
         readonly Plane[] planes = new Plane[6];
+        readonly Vector3[] corners = new Vector3[4];
+        readonly List<(Vector3 origin, bool alongX)> edges = new List<(Vector3, bool)>();
         MaterialPropertyBlock properties;
         static readonly int PeriodId = Shader.PropertyToID("_WorldPeriod");
         static readonly int OriginId = Shader.PropertyToID("_WorldOrigin");
@@ -47,38 +50,87 @@ namespace Kocp.WorldMap
             var size = topology != null ? new Vector2(topology.Width, topology.Depth) : World.UseSceneBounds ? World.SceneSize : World.Layout ?
                 new Vector2(World.Layout.Dimensions.x, World.Layout.Dimensions.y) * MapTopology.TileSize : Vector2.zero;
             if (size.x <= 0 || size.y <= 0) return;
-            if (dirty || meshSize != size || !horizontal || !vertical)
+            var cell = CellSize(size);
+            var strip = new Vector2(cell.x, IsStaggered(size) ? cell.y * .5f : cell.y);
+            if (dirty || meshSize != strip || !horizontal || !vertical)
             {
                 Release(horizontal); Release(vertical);
-                horizontal = CreateStrip(size.x, true, Height, HeightVariation, LateralWave, SegmentLength, Seed);
-                vertical = CreateStrip(size.y, false, Height, HeightVariation, LateralWave, SegmentLength, Seed + 1);
-                meshSize = size; dirty = false;
+                horizontal = CreateStrip(cell.x, true, Height, HeightVariation, LateralWave, SegmentLength, Seed);
+                vertical = CreateStrip(strip.y, false, Height, HeightVariation, LateralWave, SegmentLength, Seed + 1);
+                meshSize = strip; dirty = false;
             }
             var origin = topology != null ? topology.Origin : World.transform.position;
             properties ??= new MaterialPropertyBlock();
             properties.SetVector(PeriodId, new Vector4(size.x, size.y, 0, 0));
             properties.SetVector(OriginId, origin);
             GeometryUtility.CalculateFrustumPlanes(camera, planes);
-            if (!Application.isPlaying)
-            {
-                // A single closed perimeter in the saved scene view.
-                DrawStrip(horizontal, origin, camera);
-                DrawStrip(horizontal, origin + new Vector3(0, 0, size.y), camera);
-                DrawStrip(vertical, origin, camera);
-                DrawStrip(vertical, origin + new Vector3(size.x, 0, 0), camera);
-                return;
-            }
-            // Each lattice edge is owned once. Repeating a four-sided ring would draw
-            // every transparent seam twice, causing overlapping refraction surfaces.
             var local = camera.transform.position - origin;
-            int x0 = Mathf.FloorToInt((local.x - ImageRadius) / size.x);
-            int x1 = Mathf.CeilToInt((local.x + ImageRadius) / size.x);
-            int z0 = Mathf.FloorToInt((local.z - ImageRadius) / size.y);
-            int z1 = Mathf.CeilToInt((local.z + ImageRadius) / size.y);
+            var window = new Bounds(local, new Vector3(ImageRadius * 2, 0, ImageRadius * 2));
+            if (Application.isPlaying)
+                for (int face = 0; face < 2; face++)
+                {
+                    camera.CalculateFrustumCorners(new Rect(0, 0, 1, 1), face == 0 ? camera.nearClipPlane : camera.farClipPlane,
+                        Camera.MonoOrStereoscopicEye.Mono, corners);
+                    foreach (var corner in corners) window.Encapsulate(camera.transform.TransformPoint(corner) - origin);
+                }
+            CollectEdges(size, Rect.MinMaxRect(window.min.x, window.min.z, window.max.x, window.max.z), Application.isPlaying, edges);
+            foreach (var edge in edges) DrawStrip(edge.alongX ? horizontal : vertical, origin + edge.origin, camera);
+        }
+
+        /// <summary>Authored layouts use 200 m tiles; arbitrary scene rectangles retain their own perimeter.</summary>
+        public Vector2 CellSize(Vector2 size)
+        {
+            if (World && World.Layout)
+            {
+                var dimensions = World.Layout.Dimensions;
+                var layoutSize = new Vector2(dimensions.x, dimensions.y) * MapTopology.TileSize;
+                if (dimensions.x > 0 && dimensions.y > 0 && (layoutSize - size).sqrMagnitude < .001f)
+                    return Vector2.one * MapTopology.TileSize;
+            }
+            return size;
+        }
+
+        bool IsStaggered(Vector2 size) => World && World.Layout && World.Layout.StaggeredColumns && World.Layout.MatchesSize(size);
+
+        /// <summary>Map-local edge origins, each shared tile edge exactly once. Runtime extends the lattice across wraps.</summary>
+        public void CollectEdges(Vector2 size, Rect window, bool periodic, List<(Vector3 origin, bool alongX)> result)
+        {
+            result.Clear();
+            if (size.x <= 0 || size.y <= 0) return;
+            var cell = CellSize(size);
+            if (IsStaggered(size)) { CollectStaggeredEdges(size, window, periodic, cell, result); return; }
+            int x0 = periodic ? Mathf.FloorToInt(window.xMin / cell.x) : 0;
+            int z0 = periodic ? Mathf.FloorToInt(window.yMin / cell.y) : 0;
+            int x1 = periodic ? Mathf.CeilToInt(window.xMax / cell.x) : Mathf.RoundToInt(size.x / cell.x);
+            int z1 = periodic ? Mathf.CeilToInt(window.yMax / cell.y) : Mathf.RoundToInt(size.y / cell.y);
+            // Separate lattice axes prevent double refraction on shared edges; no four-sided rings per tile.
             for (int z = z0; z <= z1; z++) for (int x = x0; x < x1; x++)
-                DrawStrip(horizontal, origin + new Vector3(x * size.x, 0, z * size.y), camera);
+                result.Add((new Vector3(x * cell.x, 0, z * cell.y), true));
             for (int x = x0; x <= x1; x++) for (int z = z0; z < z1; z++)
-                DrawStrip(vertical, origin + new Vector3(x * size.x, 0, z * size.y), camera);
+                result.Add((new Vector3(x * cell.x, 0, z * cell.y), false));
+        }
+        static void CollectStaggeredEdges(Vector2 size, Rect window, bool periodic, Vector2 cell, List<(Vector3 origin, bool alongX)> result)
+        {
+            float half = cell.y * .5f;
+            int columns = Mathf.RoundToInt(size.x / cell.x), rows = Mathf.RoundToInt(size.y / cell.y);
+            int x0 = periodic ? Mathf.FloorToInt(window.xMin / cell.x) : 0;
+            int x1 = periodic ? Mathf.CeilToInt(window.xMax / cell.x) : columns;
+            for (int x = x0; x < x1; x++)
+            {
+                float offset = (x & 1) != 0 ? half : 0;
+                int z0 = periodic ? Mathf.FloorToInt((window.yMin - offset) / cell.y) : 0;
+                int z1 = periodic ? Mathf.CeilToInt((window.yMax - offset) / cell.y) : rows;
+                for (int z = z0; z <= z1; z++) result.Add((new Vector3(x * cell.x, 0, z * cell.y + offset), true));
+            }
+            // Split shared vertical sides at the half-tile T junctions, keeping one owner per segment.
+            for (int x = x0; x <= x1; x++)
+            {
+                int bottom = x == 0 ? 0 : x == columns ? ((columns - 1) & 1) : 0;
+                int top = rows * 2 + (x == 0 ? 0 : x == columns ? ((columns - 1) & 1) : 1);
+                int z0 = periodic ? Mathf.FloorToInt(window.yMin / half) : bottom;
+                int z1 = periodic ? Mathf.CeilToInt(window.yMax / half) : top;
+                for (int z = z0; z < z1; z++) result.Add((new Vector3(x * cell.x, 0, z * half), false));
+            }
         }
         void DrawStrip(Mesh mesh, Vector3 origin, Camera camera)
         {

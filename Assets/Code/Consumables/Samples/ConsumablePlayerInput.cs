@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Linq;
+using Kocp.Spatial;
+using System.Collections.Generic;
 using Kocp.Consumables.Characters;
 using Kocp.PlayerControl;
 using Kocp.PlayerVisualHints;
@@ -24,6 +26,17 @@ namespace Kocp.Consumables.Samples
         GUIStyle label, small;
         Font font;
 
+        bool Request(ConsumableCommand command, string item = null)
+        {
+            if (Actor.RequestRemote != null) return Actor.RequestRemote(command, item);
+            switch (command)
+            {
+                case ConsumableCommand.Prepare: return Actor.Prepare(Actor.Catalog.Find(item));
+                case ConsumableCommand.Confirm: return Actor.Confirm();
+                case ConsumableCommand.Cancel: Actor.Cancel(); return true;
+                default: return false;
+            }
+        }
         void Start()
         {
             if (!Actor) Actor = GetComponent<ConsumableController>();
@@ -39,16 +52,17 @@ namespace Kocp.Consumables.Samples
         void Update()
         {
             if (!Actor || !Player || !Player.ControlsEnabled || !Actor.Target || !Actor.Target.Alive)
-            { if (InventoryOpen) CloseInventory(); if (Actor && Actor.Prepared) Actor.Cancel(); if (Player) Player.SetActionBlock(this, false); return; }
+            { if (InventoryOpen) CloseInventory(); if (Actor && Actor.Prepared) Request(ConsumableCommand.Cancel); if (Player) Player.SetActionBlock(this, false); return; }
             var k = Keyboard.current; var m = Mouse.current; if (k == null || m == null) return;
             if (!m.leftButton.isPressed) suppressConfirm = false;
             if (k.bKey.wasPressedThisFrame) { if (InventoryOpen) CloseInventory(); else if (!Actor.Busy) OpenInventory(); }
-            if (AllowTrainingSupply && k.f7Key.wasPressedThisFrame)
+            if (Actor.HasSimulationAuthority && AllowTrainingSupply && k.f7Key.wasPressedThisFrame)
             { foreach (var item in Actor.Catalog.Items) Actor.Inventory.Add(item, Mathf.Max(0, 2 - Actor.Inventory.Count(item))); Notice("训练补给已领取（仅训练场）"); }
             if (k.vKey.wasPressedThisFrame && !InventoryOpen && !Actor.Busy)
             {
                 int n = 0;
-                foreach (var pickup in new List<ConsumablePickup>(ConsumablePickup.Active)) if (pickup) n += pickup.TryTake(Actor);
+                if (Actor.RequestRemote != null) Actor.RequestRemote.Invoke(ConsumableCommand.Pickup, null);
+                else foreach (var pickup in new List<ConsumablePickup>(ConsumablePickup.Active)) if (pickup) n += pickup.TryTake(Actor);
                 Notice(n > 0 ? "拾取 " + n + " 件" : "附近无可容纳的消耗品");
             }
             if (!InventoryOpen && Player.PointerCaptured)
@@ -58,11 +72,17 @@ namespace Kocp.Consumables.Samples
                 if (Actor.Prepared && Player.Camera)
                 {
                     var ray = Player.Camera.ScreenPointToRay(Player.CrosshairScreenPosition);
-                    var floor = new Plane(Vector3.up, transform.position);
-                    if (floor.Raycast(ray, out float distance)) Actor.SetAimPoint(ray.GetPoint(distance));
-                    if (m.rightButton.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame) { Actor.Cancel(); suppressConfirm = true; }
+                    var hits = WorldSpace.RaycastAll(transform, ray.origin, ray.direction, 1000, ~0)
+                        .Where(h => !WorldSpace.BelongsTo(h.collider.transform, transform)).OrderBy(h => h.distance).ToArray();
+                    if (hits.Length > 0) Actor.SetAimPoint(hits[0].point);
+                    else
+                    {
+                        var floor = new Plane(Vector3.up, transform.position);
+                        if (floor.Raycast(ray, out float distance)) Actor.SetAimPoint(ray.GetPoint(distance));
+                    }
+                    if (m.rightButton.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame) { Request(ConsumableCommand.Cancel); suppressConfirm = true; }
                     else if (!suppressConfirm && m.leftButton.wasPressedThisFrame)
-                    { if (!Actor.Confirm()) Notice("当前无法使用"); suppressConfirm = true; }
+                    { if (!Request(ConsumableCommand.Confirm)) Notice("当前无法使用"); suppressConfirm = true; }
                 }
             }
             if (InventoryOpen && k.escapeKey.wasPressedThisFrame) CloseInventory();
@@ -70,12 +90,12 @@ namespace Kocp.Consumables.Samples
         }
         void Ready(ConsumableDefinition item)
         {
-            if (!item || !Actor.Prepare(item)) { Notice("没有符合当前需求的可用物品"); return; }
+            if (!item || !Request(ConsumableCommand.Prepare,item ? item.Id : null)) { Notice("没有符合当前需求的可用物品"); return; }
             suppressConfirm = true;
         }
         void OpenInventory()
         {
-            Actor.Cancel();
+            Request(ConsumableCommand.Cancel);
             var point = Player.PointerCaptured ? Player.CrosshairScreenPosition : Mouse.current.position.ReadValue();
             pointerWasEnabled = Player.PointerCaptureEnabled; Player.SetPointerCaptureEnabled(false);
             Mouse.current.WarpCursorPosition(point);
@@ -161,7 +181,8 @@ namespace Kocp.Consumables.Samples
                     GUI.Label(new Rect(bag.x + 12, bag.yMax - 48, 395, 23), stack.Item.Label + " · " + stack.Item.Width + "×" + stack.Item.Height, small);
                     if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
                     {
-                        if (Actor.Inventory.Remove(stack.Item, 1) > 0) ConsumablePickup.Create(stack.Item, 1, transform.position + transform.forward * .7f + Vector3.up * .1f, transform);
+                        if (Actor.RequestRemote != null) Actor.RequestRemote.Invoke(ConsumableCommand.Drop, stack.Item.Id);
+                        else if (Actor.Inventory.Remove(stack.Item, 1) > 0) ConsumablePickup.Create(stack.Item, 1, transform.position + transform.forward * .7f + Vector3.up * .1f, transform);
                         Event.current.Use(); break;
                     }
                 }
@@ -173,7 +194,7 @@ namespace Kocp.Consumables.Samples
         {
             if (InventoryOpen && Player) CloseInventory();
             if (Player) Player.SetActionBlock(this, false);
-            if (Actor) Actor.Cancel(); if (Preview) Preview.Hide();
+            if (Actor) Request(ConsumableCommand.Cancel); if (Preview) Preview.Hide();
         }
         void OnDestroy()
         { if (Actor) Actor.Finished -= Finished; if (font) Destroy(font); }

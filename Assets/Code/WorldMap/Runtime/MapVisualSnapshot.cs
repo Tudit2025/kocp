@@ -17,6 +17,7 @@ namespace Kocp.WorldMap
         ParticleSystem.Particle[][] particleBuffers;
         Mesh[] particleTrailMeshes;
         MeshRenderer[] particleTrailViews;
+        readonly List<Material> sharedMaterials = new List<Material>();
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         Vector3[] positions = Array.Empty<Vector3>();
         readonly Dictionary<Transform, Transform> sources = new Dictionary<Transform, Transform>();
@@ -125,7 +126,20 @@ namespace Kocp.WorldMap
 
         static void RemoveScripts(GameObject root)
         {
-            var remaining = new List<MonoBehaviour>(root.GetComponentsInChildren<MonoBehaviour>(true));
+            // RequireComponent only relates components on the same GameObject. Group once instead
+            // of comparing every imported prop script with every other script in a whole tile.
+            var groups = new Dictionary<GameObject, List<MonoBehaviour>>();
+            foreach (var script in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (!script) continue;
+                if (!groups.TryGetValue(script.gameObject, out var group))
+                    groups.Add(script.gameObject, group = new List<MonoBehaviour>());
+                group.Add(script);
+            }
+            foreach (var group in groups.Values) RemoveScripts(group);
+        }
+        static void RemoveScripts(List<MonoBehaviour> remaining)
+        {
             // Respect RequireComponent dependencies even if components were added in an unusual order.
             while (remaining.Count > 0)
             {
@@ -147,6 +161,17 @@ namespace Kocp.WorldMap
             }
         }
         static bool Requires(Type type, Component component) => type != null && type.IsInstanceOfType(component);
+
+        // Immutable local-space hierarchies only need one root translation when a cached image
+        // changes periodic offset. World-space effects must still use the full snapshot path.
+        internal bool TryTranslateRoot(Vector3 offset)
+        {
+            if (particles != null && particles.Length != 0) return false;
+            if (renderers != null) foreach (var renderer in renderers)
+                if (renderer is TrailRenderer || renderer is LineRenderer) return false;
+            Root.transform.position = source.transform.position + offset;
+            return true;
+        }
 
         void SynchronizeTransforms(Vector3 offset)
         {
@@ -179,11 +204,12 @@ namespace Kocp.WorldMap
                 var from = renderers[i]; var to = rendererCopies[i];
                 if (!from || !to) continue;
                 to.enabled = from.enabled; to.forceRenderingOff = from.forceRenderingOff;
-                to.sharedMaterials = from.sharedMaterials; to.renderingLayerMask = from.renderingLayerMask;
+                from.GetSharedMaterials(sharedMaterials); to.SetSharedMaterials(sharedMaterials);
+                to.renderingLayerMask = from.renderingLayerMask;
                 to.shadowCastingMode = from.shadowCastingMode; to.receiveShadows = from.receiveShadows;
                 to.sortingLayerID = from.sortingLayerID; to.sortingOrder = from.sortingOrder;
                 from.GetPropertyBlock(block); to.SetPropertyBlock(block);
-                for (int m = 0; m < from.sharedMaterials.Length; m++) { from.GetPropertyBlock(block, m); to.SetPropertyBlock(block, m); }
+                for (int m = 0; m < sharedMaterials.Count; m++) { from.GetPropertyBlock(block, m); to.SetPropertyBlock(block, m); }
                 if (from is SkinnedMeshRenderer skin && to is SkinnedMeshRenderer skinCopy)
                 {
                     skinCopy.sharedMesh = skin.sharedMesh; skinCopy.localBounds = skin.localBounds;

@@ -37,6 +37,22 @@ namespace Kocp.WorldMap
             bridges.Clear();
             if (HasPresentation) Authority.GetComponents(bridges);
         }
+        internal void Suspend()
+        {
+            if (Authority && HasPresentation) Authority.RemoveImage(transform);
+            gameObject.SetActive(false);
+        }
+        internal void Resume(Vector3 offset)
+        {
+            if (Offset != offset)
+            {
+                if (!Authority || Authority.DynamicPresentation || !physicsSynchronized || snapshot == null || !snapshot.TryTranslateRoot(offset))
+                    synchronized = physicsSynchronized = false;
+                Offset = offset;
+            }
+            if (Authority && HasPresentation) Authority.AddImage(transform);
+            gameObject.SetActive(true);
+        }
         public void Synchronize()
         {
             if (!HasPresentation) { SynchronizePhysics(); return; }

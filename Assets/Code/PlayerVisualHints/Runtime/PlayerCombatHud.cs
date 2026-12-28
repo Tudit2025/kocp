@@ -98,7 +98,7 @@ namespace Kocp.PlayerVisualHints
                 var item=slots[i];bool selected=item.Id==EquippedWeapon.Id&&EquippedWeapon.IsValid;
                 Rect tile=selected?new Rect(r.x,r.y,102,85):new Rect(r.x+107,r.y+20+other++*23.25f,51,21.25f);
                 if(!item.IsValid||(selected&&!ShowWeapon))continue;
-                Icon(tile,item.Icon,item.Rounds==0?new Color32(255,85,85,255):Color.white);
+                CombatHudWeaponDrawing.Draw(tile,item,item.Rounds==0?new Color32(255,85,85,255):Color.white);
                 bool saved=GUI.enabled;GUI.enabled=saved&&CanInteract;if(GUI.Button(tile,GUIContent.none,click))WeaponSlotRequested?.Invoke(i);GUI.enabled=saved;
             }
             if(!ShowWeapon||!EquippedWeapon.IsValid)return;

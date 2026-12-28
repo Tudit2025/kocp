@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Kocp.PlayerVisualHints;
+using Kocp.PlayerVisualHints.Weapons;
 using Kocp.WeaponGameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,6 +18,7 @@ namespace Kocp.SceneReview
         public PlayerCombatHud View { get; private set; }
         readonly int[] indices = { -1, -1, -1 };
         readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
+        readonly WeaponAttachmentHudCache attachmentHud = new WeaponAttachmentHudCache();
         static readonly Dictionary<string, string> Labels = new Dictionary<string, string>
         {
             {"300ss","MCX"}, {"bcar","SCAR 17"}, {"bm4","M4"}, {"gali","GALIL ARM"},
@@ -28,7 +30,7 @@ namespace Kocp.SceneReview
         public void Bind(ParkVisualReview review, PlayerCombatHud view)
         {
             if (View) View.WeaponSlotRequested -= SelectSlot;
-            Review = review; View = view; clockStarted = Time.timeAsDouble;
+            Review = review; View = view; clockStarted = Time.timeAsDouble; attachmentHud.Clear();
             for (int i = 0; i < indices.Length; i++) indices[i] = Review.Player.Weapons.SlotIndex(i);
             View.WeaponSlotRequested += SelectSlot;
             Synchronize();
@@ -40,7 +42,7 @@ namespace Kocp.SceneReview
             var weapons = Review.Player.Weapons;
             if (!weapons || !weapons.isActiveAndEnabled || (weapons.Combatant && !weapons.Combatant.Alive)) return;
             int index = IndexAt(slot);
-            if (index >= 0 && index < weapons.Catalog.weapons.Length) weapons.RequestEquip(index);
+            if (index >= 0 && index < weapons.Catalog.weapons.Length) Review.Player.CommandSink.Request(Kocp.PlayerControl.PlayerAction.EquipWeapon, index);
             Synchronize();
         }
 
@@ -78,7 +80,7 @@ namespace Kocp.SceneReview
         {
             string id = state.Definition.id;
             if (!icons.TryGetValue(id, out var icon)) { icon = state.Definition.hudIcon ? state.Definition.hudIcon : Resources.Load<Texture2D>("CombatHud/Weapons/" + id); icons[id] = icon; }
-            return new CombatHudWeapon(id, Labels.TryGetValue(id, out var label) ? label : state.Definition.displayName, icon, state.Rounds, state.Reserve, selected, state.Definition.capacity);
+            return new CombatHudWeapon(id, Labels.TryGetValue(id, out var label) ? label : state.Definition.displayName, icon, state.Rounds, state.Reserve, selected, state.Definition.capacity, attachmentHud.Read(state.Definition));
         }
 
         void OnDisable() { if (View) View.Hide(); }

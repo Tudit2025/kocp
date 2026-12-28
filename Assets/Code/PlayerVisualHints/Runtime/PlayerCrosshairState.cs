@@ -12,12 +12,13 @@ namespace Kocp.PlayerVisualHints
         public readonly PlayerCrosshairTarget Target;
         public readonly float? RadiusPixels;
         public readonly bool DotOnly;
+        public readonly bool Busy;
         public readonly PlayerAimObstructionState? Obstruction;
         public PlayerCrosshairState(Vector2 screenPoint, float spread, PlayerCrosshairTarget target = PlayerCrosshairTarget.Other, float? radiusPixels = null, bool dotOnly = false,
-            PlayerAimObstructionState? obstruction = null, float spreadHalfAngleDegrees = 0)
+            PlayerAimObstructionState? obstruction = null, float spreadHalfAngleDegrees = 0, bool busy = false)
         {
             ScreenPoint = screenPoint; Spread = spread; Target = target; RadiusPixels = radiusPixels;
-            DotOnly = dotOnly; Obstruction = obstruction; SpreadHalfAngleDegrees = spreadHalfAngleDegrees;
+            Busy = busy; DotOnly = dotOnly; Obstruction = obstruction; SpreadHalfAngleDegrees = spreadHalfAngleDegrees;
         }
         public bool IsValid => float.IsFinite(ScreenPoint.x) && float.IsFinite(ScreenPoint.y) &&
             float.IsFinite(Spread) && Spread >= 0 && Spread <= 1 &&

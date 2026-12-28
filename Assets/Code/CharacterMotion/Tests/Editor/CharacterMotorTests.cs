@@ -117,6 +117,27 @@ namespace Kocp.CharacterMotion.Tests
             Assert.That(Horizontal.magnitude, Is.EqualTo(motor.CrouchSpeed).Within(.04f));
         }
 
+        [UnityTest]
+        public IEnumerator ExternalTicksDoNotDoubleSimulateAndRestoredStateReplays()
+        {
+            motor.AutomaticSimulation = false;
+            motor.SetCommand(Vector3.forward, Vector3.forward, true, true);
+            Vector3 initial = motor.transform.position;
+            yield return Frames(6);
+            Assert.That(motor.transform.position, Is.EqualTo(initial));
+            for (int i = 0; i < 18; i++) motor.Simulate(1f / 60);
+            var checkpoint = motor.CaptureState();
+            for (int i = 0; i < 12; i++) motor.Simulate(1f / 60);
+            var expected = motor.CaptureState();
+            motor.Stop(); motor.RestoreState(checkpoint);
+            Physics.SyncTransforms();
+            Assert.That(motor.GetComponent<CharacterController>().height,
+                Is.EqualTo(Mathf.Lerp(motor.StandingHeight, motor.CrouchedHeight, checkpoint.Crouch)).Within(.001f));
+            for (int i = 0; i < 12; i++) motor.Simulate(1f / 60);
+            Assert.That(Vector3.Distance(motor.transform.position, expected.Position), Is.LessThan(.01f));
+            Assert.That(Vector3.Distance(motor.Velocity, expected.Velocity), Is.LessThan(.02f));
+        }
+
         static IEnumerator Frames(int count)
         {
             for (int i = 0; i < count; i++) yield return null;

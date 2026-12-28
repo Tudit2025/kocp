@@ -31,6 +31,7 @@ namespace Kocp.WeaponAssets
         public string id,displayName,dimensionSource,dimensionNote;
         public FeedStyle feedStyle;public float referenceLength;
         public WeaponPoseSetting[] poses;
+        [Min(.05f)] public float lowerWeaponSeconds=.18f,raiseWeaponSeconds=.24f;
         public float aimingTorsoYaw=0;
         [Range(0,1)] public float primaryHandCurl=.85f,supportHandCurl=.55f;
         public VisualRecoilSetting recoil=new VisualRecoilSetting();

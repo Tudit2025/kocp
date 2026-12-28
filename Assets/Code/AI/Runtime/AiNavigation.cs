@@ -17,6 +17,7 @@ namespace Kocp.AI
         Vector3 progressPosition;
         float nextRequest, lastProgress;
         int retries;
+        int requestedFrame;
         bool requested;
         public void Bind(IAiActor value)
         {
@@ -44,6 +45,7 @@ namespace Kocp.AI
             { Stop(); Status = AiNavigationStatus.Unreachable; return false; }
             Destination = hit.position; Agent.stoppingDistance = stopDistance; Agent.isStopped = false;
             if (!Agent.SetDestination(Destination)) { Stop(); Status = AiNavigationStatus.Unreachable; return false; }
+            requestedFrame = Time.frameCount;
             requested = true; nextRequest = now + RepathInterval; lastProgress = now;
             progressPosition = actor.Position; retries = 0; Status = AiNavigationStatus.Pending; return true;
         }
@@ -61,7 +63,10 @@ namespace Kocp.AI
             Agent.speed = Mathf.Max(.05f, actor.Speed(run, crouch));
             float braking = Mathf.Max(.01f, actor.BrakingAcceleration);
             Agent.acceleration = braking;
-            if (Agent.pathPending) { Status = AiNavigationStatus.Pending; return Vector3.zero; }
+            // Warp clears the old path before the native navigation update publishes its replacement.
+            // pathPending can briefly be false too; do not classify that transient as unreachable.
+            if (Agent.pathPending || (Status == AiNavigationStatus.Pending && Time.frameCount <= requestedFrame + 1))
+            { Status = AiNavigationStatus.Pending; return Vector3.zero; }
             float distance = Vector3.ProjectOnPlane(Destination - actor.Position, Vector3.up).magnitude;
             if ((!Agent.hasPath || Agent.remainingDistance <= Agent.stoppingDistance + .08f) &&
                 distance <= Agent.stoppingDistance + .15f && Mathf.Abs(Destination.y - actor.Position.y) < .5f)
@@ -83,7 +88,7 @@ namespace Kocp.AI
             {
                 lastProgress = now;
                 if (++retries > 2) { Stop(); Status = AiNavigationStatus.Stuck; return Vector3.zero; }
-                Agent.SetDestination(Destination); Status = AiNavigationStatus.Pending; return Vector3.zero;
+                Agent.SetDestination(Destination); requestedFrame = Time.frameCount; Status = AiNavigationStatus.Pending; return Vector3.zero;
             }
             Status = AiNavigationStatus.Moving;
             // Limit requested speed to what the motor can brake before the end of the path.
@@ -104,7 +109,7 @@ namespace Kocp.AI
             Destination += delta;
             if (!Agent || !Agent.enabled || actor == null) return;
             if (!Agent.Warp(actor.Position)) { Stop(); Status = AiNavigationStatus.OffNavMesh; return; }
-            if (requested) { Agent.isStopped = false; Agent.SetDestination(Destination); Status = AiNavigationStatus.Pending; }
+            if (requested) { Agent.isStopped = false; Agent.SetDestination(Destination); requestedFrame = Time.frameCount; Status = AiNavigationStatus.Pending; }
         }
         void LateUpdate()
         {

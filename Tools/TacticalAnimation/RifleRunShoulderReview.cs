@@ -30,7 +30,7 @@ namespace Kocp.Weapons.Editor
                 var report=new Report();
                 for(int w=0;w<weapons.Catalog.weapons.Length;w++)
                 {
-                    weapons.RequestEquip(w);if(!weapons.Equipped.StockContact)continue;
+                    weapons.RequestEquip(w);weapons.Tick(5);if(!weapons.Equipped.StockContact)continue;
                     var setting=Array.Find(weapons.Equipped.profile.poses,p=>p.name=="Sprint");var original=setting.euler;
                     foreach(float pitch in new[]{20f,35f,55f})foreach(float yaw in new[]{-30f,-50f,-70f})
                     {

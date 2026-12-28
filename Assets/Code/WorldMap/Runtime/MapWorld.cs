@@ -41,6 +41,8 @@ namespace Kocp.WorldMap
             Topology == null ? Physics.RaycastAll(origin, direction, distance, mask, triggers) : MapPhysics.RaycastAll(this, origin, direction, distance, mask, triggers);
         public IEnumerable<Kocp.Spatial.SpatialCollider> OverlapSphere(Vector3 center, float radius, int mask, QueryTriggerInteraction triggers) =>
             MapPhysics.OverlapSphere(this, center, radius, mask, triggers);
+        public IEnumerable<Kocp.Spatial.SpatialCollider> OverlapBox(Vector3 center, Vector3 halfExtents, int mask, QueryTriggerInteraction triggers) =>
+            MapPhysics.OverlapBox(this, center, halfExtents, mask, triggers);
         public IEnumerable<RaycastHit> SphereCastAll(Vector3 origin, float radius, Vector3 direction, float distance, int mask, QueryTriggerInteraction triggers) =>
             Topology == null ? Physics.SphereCastAll(origin, radius, direction, distance, mask, triggers) :
             MapPhysics.SphereCastAll(this, origin, radius, direction, distance, mask, triggers);
@@ -55,7 +57,9 @@ namespace Kocp.WorldMap
             }
             if (transform.rotation != Quaternion.identity || (transform.lossyScale - Vector3.one).sqrMagnitude > .000001f)
                 throw new InvalidOperationException("MapWorld supports translation only; rotation and scale must be identity.");
-            var topology = UseSceneBounds ? new MapTopology(Vector2Int.one, transform.position, SceneSize) : new MapTopology(Layout.Dimensions, transform.position);
+            var topology = UseSceneBounds && (!Layout || !Layout.MatchesSize(SceneSize))
+                ? new MapTopology(Vector2Int.one, transform.position, SceneSize)
+                : Layout.CreateTopology(transform.position);
             if (UseSceneBounds) { ClearChunks(); Topology = topology; InvalidateSpatialBounds(); Rebuilt?.Invoke(); return; }
             var nextProvider = chunkProvider ?? new PrefabChunks();
             var next = new List<GameObject>();

@@ -101,8 +101,6 @@ namespace Kocp.WorldMap.Editor
             var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = 1.6f;
             sun.transform.rotation = Quaternion.Euler(55,-25,0); RenderSettings.ambientLight = new Color(.6f,.65f,.7f);
             AssetDatabase.SaveAssets(); EditorSceneManager.SaveScene(scene, ScenePath);
-            var scenePaths = new[] { "Assets/Scenes/ParkPrototype03.unity", "Assets/Scenes/CharacterDemo.unity", "Assets/Scenes/AppearanceWardrobe.unity", ScenePath };
-            EditorBuildSettings.scenes = scenePaths.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
             Debug.Log("WORLD_MAP_BUILD_OK");
         }
 

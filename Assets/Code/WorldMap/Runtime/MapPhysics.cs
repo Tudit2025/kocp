@@ -6,6 +6,16 @@ namespace Kocp.WorldMap
     /// <summary>Queries translated canonical geometry, independent of visible replicas.</summary>
     public static class MapPhysics
     {
+        public static IEnumerable<Kocp.Spatial.SpatialCollider> OverlapBox(MapWorld world, Vector3 center, Vector3 halfExtents, int mask, QueryTriggerInteraction triggers)
+        {
+            if (!MapTopology.Finite(center) || !MapTopology.Finite(halfExtents) || halfExtents.x < 0 || halfExtents.y < 0 || halfExtents.z < 0) yield break;
+            foreach (var image in Images(world, new Bounds(center, halfExtents * 2)))
+            {
+                Vector3 offset = world.Topology?.ImageOffset(image) ?? Vector3.zero;
+                foreach (var collider in Physics.OverlapBox(center - offset, halfExtents, Quaternion.identity, mask, triggers))
+                    if (Canonical(world, collider)) yield return new Kocp.Spatial.SpatialCollider(collider, offset);
+            }
+        }
         public static IEnumerable<Kocp.Spatial.SpatialCollider> OverlapSphere(MapWorld world, Vector3 center, float radius, int mask, QueryTriggerInteraction triggers)
         {
             if (!MapTopology.Finite(center) || !float.IsFinite(radius) || radius < 0) yield break;

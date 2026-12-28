@@ -75,5 +75,29 @@ namespace Kocp.Consumables
             if (committing) throw new InvalidOperationException("Cannot drain stock during effect resolution.");
             var result = stacks.ToArray(); stacks.Clear(); return result;
         }
+    
+        public ConsumableStackReplica[] CaptureReplica()
+        {
+            var result = new ConsumableStackReplica[stacks.Count];
+            for (int i = 0; i < result.Length; i++) result[i] = new ConsumableStackReplica {
+                Id = stacks[i].Item.Id, Count = stacks[i].Count, X = stacks[i].X, Y = stacks[i].Y };
+            return result;
+        }
+        public void ApplyReplica(ConsumableCatalog catalog, ConsumableStackReplica[] value)
+        {
+            if (committing || !catalog || value == null || value.Length > Width * Height) throw new ArgumentException("Invalid inventory replica.");
+            var validated = new List<Stack>(); var occupied = new bool[Width, Height];
+            foreach (var s in value)
+            {
+                var item = Array.Find(catalog.Items, x => x && x.Id == s.Id);
+                if (!item || s.Count < 1 || s.Count > item.StackLimit || s.X < 0 || s.Y < 0 ||
+                    s.X + item.Width > Width || s.Y + item.Height > Height) throw new ArgumentException("Invalid inventory stack.");
+                for (int x = s.X; x < s.X + item.Width; x++) for (int y = s.Y; y < s.Y + item.Height; y++)
+                { if (occupied[x, y]) throw new ArgumentException("Overlapping inventory stacks."); occupied[x, y] = true; }
+                validated.Add(new Stack { Item = item, Count = s.Count, X = s.X, Y = s.Y });
+            }
+            stacks.Clear(); stacks.AddRange(validated);
+        }
+    
     }
 }

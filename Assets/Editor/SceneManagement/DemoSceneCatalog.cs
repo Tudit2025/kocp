@@ -49,6 +49,9 @@ namespace Kocp.SceneManagement.Editor
             EditorBuildSettings.scenes = paths.Select(path => new EditorBuildSettingsScene(path, true)).ToArray();
         }
 
+        [MenuItem("Tools/KOCP/Scenes/00 Playable Loop Landscape")]
+        static void OpenLoop() => Open("Assets/Scenes/RandomLoopMap.unity");
+
         [MenuItem("Tools/KOCP/Scenes/01 Park")]
         static void OpenPark() => Open(Park);
         [MenuItem("Tools/KOCP/Scenes/02 Character and Weapon Training")]

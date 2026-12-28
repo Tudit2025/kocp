@@ -13,9 +13,9 @@ namespace Kocp.WeaponGameplay
         public Vector3 PrimaryOffset=new Vector3(-.18f,-.07f,-.11f);
         public Vector3 HeavyOffset=new Vector3(.18f,-.06f,-.11f);
         [Range(-10,10)] public float PrimaryTilt,HeavyTilt;
-        readonly GameObject[] visuals=new GameObject[2];
-        readonly int[] indices={-1,-1};
-        readonly Bounds[] bounds=new Bounds[2];
+        [SerializeField, HideInInspector] GameObject[] visuals=new GameObject[2];
+        [SerializeField, HideInInspector] int[] indices={-1,-1};
+        [SerializeField, HideInInspector] Bounds[] bounds=new Bounds[2];
         public GameObject VisualAt(int slot)=>slot==0?visuals[0]:slot==2?visuals[1]:null;
 
         void OnEnable(){if(!Weapons)Weapons=GetComponent<GameWeaponController>();}
@@ -39,6 +39,7 @@ namespace Kocp.WeaponGameplay
                     {
                         var prefab=Weapons.Catalog.weapons[index].visualPrefab;
                         visuals[i]=Instantiate(prefab,rig.transform);visuals[i].name="BackCarry_"+Weapons.Catalog.weapons[index].id;
+                        WeaponAttachmentVisuals.Create(Weapons.StateAt(index).Definition,visuals[i].transform);
                         foreach(var c in visuals[i].GetComponentsInChildren<Collider>(true))c.enabled=false;
                         foreach(var t in visuals[i].GetComponentsInChildren<Transform>(true))t.gameObject.layer=2;
                         var weaponRig=visuals[i].GetComponent<WeaponRig>();if(weaponRig)weaponRig.enabled=false;

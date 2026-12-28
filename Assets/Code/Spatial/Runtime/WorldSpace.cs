@@ -10,6 +10,7 @@ namespace Kocp.Spatial
         IEnumerable<RaycastHit> RaycastAll(Vector3 origin, Vector3 direction, float distance, int mask, QueryTriggerInteraction triggers);
         IEnumerable<RaycastHit> SphereCastAll(Vector3 origin, float radius, Vector3 direction, float distance, int mask, QueryTriggerInteraction triggers);
         IEnumerable<SpatialCollider> OverlapSphere(Vector3 center, float radius, int mask, QueryTriggerInteraction triggers);
+        IEnumerable<SpatialCollider> OverlapBox(Vector3 center, Vector3 halfExtents, int mask, QueryTriggerInteraction triggers);
     }
 
     public readonly struct SpatialCollider
@@ -64,6 +65,14 @@ namespace Kocp.Spatial
             var space = Space(observer);
             if (space != null) { foreach (var hit in space.OverlapSphere(center, radius, mask, triggers)) yield return hit; }
             else foreach (var collider in Physics.OverlapSphere(center, radius, mask, triggers)) yield return new SpatialCollider(collider, Vector3.zero);
+        }
+        // Axis-aligned deployment/occupancy volume, with the same source identity as other queries.
+        public static IEnumerable<SpatialCollider> OverlapBox(Transform observer, Vector3 center, Vector3 halfExtents, int mask, QueryTriggerInteraction triggers)
+        {
+            var space = Space(observer);
+            if (space != null) { foreach (var hit in space.OverlapBox(center, halfExtents, mask, triggers)) yield return hit; }
+            else foreach (var collider in Physics.OverlapBox(center, halfExtents, Quaternion.identity, mask, triggers))
+                yield return new SpatialCollider(collider, Vector3.zero);
         }
         public static IEnumerable<RaycastHit> SphereCastAll(Transform observer, Vector3 origin, float radius, Vector3 direction,
             float distance, int mask, QueryTriggerInteraction triggers = QueryTriggerInteraction.Ignore) =>

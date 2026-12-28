@@ -112,7 +112,10 @@ namespace Kocp.WeaponGameplay.Tests
             system.SetCommand(false,false,false,Vector3.forward,aiming:true);system.Tick(10);
             system.SetAimAngularSpeed(10000);float before=system.State.SpreadHalfAngleDegrees;
             system.RequestEquip(1);Assert.That(system.StateAt(0).AimAngularSpeed,Is.Zero);
-            system.RequestEquip(0);Assert.That(system.State.SpreadHalfAngleDegrees,Is.EqualTo(before));
+            definition.spreadRecoveryRate=0;
+            system.Tick(.5f);system.RequestEquip(0);system.Tick(.5f);
+            Assert.That(system.State.SpreadHalfAngleDegrees,Is.EqualTo(Mathf.Max(before,definition.unaimedHalfAngleDegrees)));
+            definition.spreadRecoveryRate=4;
             system.Tick(10);Assert.That(system.State.SpreadHalfAngleDegrees,Is.EqualTo(1));
             system.Suspend();Assert.That(system.State.AimAngularSpeed,Is.Zero);
         }

@@ -10,6 +10,9 @@ namespace Kocp.WorldMap.Tests
     {
         [TestCase(true, 76f)]
         [TestCase(false, 64f)]
+        [TestCase(true, 200f)]
+        [TestCase(false, 200f)]
+        [TestCase(false, 100f)]
         public void CurtainMeetsGroundAndRepeatsWithoutCornerGaps(bool alongX, float length)
         {
             var mesh = MapBoundaryVisual.CreateStrip(length, alongX, .55f, .17f, .07f, .22f, 7319);
@@ -43,6 +46,33 @@ namespace Kocp.WorldMap.Tests
             try { CollectionAssert.AreEqual(a.vertices, b.vertices); CollectionAssert.AreNotEqual(a.vertices, c.vertices); }
             finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); Object.DestroyImmediate(c); }
         }
+        [Test] public void SavedLoopMapDrawsEveryTileEdgeOnceIncludingItsOuterPerimeter()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/RandomLoopMap.unity");
+            var boundary = Object.FindFirstObjectByType<MapBoundaryVisual>();
+            var edges = new System.Collections.Generic.List<(Vector3 origin, bool alongX)>();
+            var size = boundary.World.SceneSize;
+            Assert.That(boundary.CellSize(size), Is.EqualTo(Vector2.one * 200));
+            boundary.CollectEdges(size, default, false, edges);
+            Assert.That(boundary.World.Layout.StaggeredColumns, Is.True);
+            Assert.That(edges.Count, Is.EqualTo(63));
+            Assert.That(edges.Distinct().Count(), Is.EqualTo(edges.Count));
+            Assert.That(edges.Count(e=>e.alongX), Is.EqualTo(20));
+            Assert.That(edges.Count(e=>!e.alongX), Is.EqualTo(43));
+            for(int x=0;x<4;x++)
+            {
+                var zs=edges.Where(e=>e.alongX&&e.origin.x==x*200).Select(e=>e.origin.z).ToArray();
+                CollectionAssert.AreEquivalent(Enumerable.Range(0,5).Select(z=>z*200f+(x%2)*100), zs);
+            }
+            Assert.That(edges, Does.Contain((new Vector3(0,0,200),true)));
+            Assert.That(edges, Has.No.Member((new Vector3(200,0,200),true)), "T junction must not become an orthogonal cross.");
+            Assert.That(edges, Does.Contain((new Vector3(200,0,100),true)));
+            boundary.CollectEdges(size, new Rect(745, 745, 110, 110), true, edges);
+            var before = edges.Select(e => (e.origin - new Vector3(800, 0, 800), e.alongX)).ToArray();
+            boundary.CollectEdges(size, new Rect(-55, -55, 110, 110), true, edges);
+            CollectionAssert.AreEquivalent(before, edges);
+        }
+
         [Test] public void SavedParkBoundaryIsVisualOnlyAndUsesAnimatedFractureMaterial()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/ParkPrototype03.unity");
@@ -50,6 +80,10 @@ namespace Kocp.WorldMap.Tests
             Assert.That(boundary, Is.Not.Null);
             Assert.That(boundary.World.SceneSize, Is.EqualTo(new Vector2(76, 64)));
             Assert.That(boundary.Height, Is.EqualTo(.55f));
+            Assert.That(boundary.CellSize(boundary.World.SceneSize), Is.EqualTo(new Vector2(76, 64)));
+            var edges = new System.Collections.Generic.List<(Vector3 origin, bool alongX)>();
+            boundary.CollectEdges(boundary.World.SceneSize, default, false, edges);
+            Assert.That(edges.Count, Is.EqualTo(4));
             Assert.That(boundary.GetComponentsInChildren<Collider>(true), Is.Empty);
             Assert.That(boundary.GetComponentsInChildren<Rigidbody>(true), Is.Empty);
             Assert.That(boundary.GetComponentsInChildren<MapEntity>(true), Is.Empty);

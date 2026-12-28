@@ -24,6 +24,8 @@ namespace Kocp.WeaponGameplay
         [Range(2,5)] public int burstCount=3;
         public float burstRecovery=.24f;
         public Texture2D hudIcon;
+        [Header("Static attachments")]
+        public WeaponAttachmentSlot[] attachmentSlots = Array.Empty<WeaponAttachmentSlot>();
         [Header("Heavy projectile prototype")]
         public float projectileSpeed=28,blastRadius=3;
         public ProjectileProfile projectileProfile;
@@ -66,6 +68,7 @@ namespace Kocp.WeaponGameplay
         public float shotPitch=1,shotGainDb;
         public void Validate()
         {
+            WeaponAttachmentSlot.Validate(this);
             if(!float.IsFinite(viewDistanceMultiplier)||viewDistanceMultiplier<1||viewDistanceMultiplier>10)throw new InvalidOperationException("viewDistanceMultiplier must be between 1 and 10: "+id);
             if(projectileProfile)projectileProfile.Validate();
             if(shotAudio)shotAudio.Validate();

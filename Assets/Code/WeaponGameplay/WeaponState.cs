@@ -4,9 +4,11 @@ using UnityEngine;
 namespace Kocp.WeaponGameplay
 {
     // Ammo belongs to this per-player, per-weapon state, never to the shared definition.
-    public sealed class WeaponState
+    public sealed class WeaponState : IDisposable
     {
+        public readonly WeaponDefinition BaseDefinition;
         public readonly WeaponDefinition Definition;
+        bool disposed;
         public int Rounds { get; private set; }
         public int Reserve { get; private set; }
         public bool MagazineInstalled { get; internal set; }=true;
@@ -32,9 +34,11 @@ namespace Kocp.WeaponGameplay
         public bool MechanismReady=>MagazineInstalled&&!CoverOpen&&!NeedsCycle;
         public WeaponState(WeaponDefinition definition,int rounds=-1,int reserve=-1)
         {
-            Definition=definition??throw new ArgumentNullException(nameof(definition));
+            BaseDefinition=definition??throw new ArgumentNullException(nameof(definition));
+            Definition=WeaponAttachmentResolver.Resolve(definition);
+            definition=Definition;
             Rounds=rounds<0?definition.capacity:rounds;Reserve=reserve<0?definition.initialReserve:reserve;
-            if(Rounds<0||Rounds>definition.capacity||Reserve<0)throw new ArgumentOutOfRangeException(nameof(rounds));
+            if(Rounds<0||Rounds>definition.capacity||Reserve<0){Dispose();throw new ArgumentOutOfRangeException(nameof(rounds));}
             StanceSpreadDegrees=StanceHalfAngleDegrees-definition.aimedHalfAngleDegrees;
         }
         public void SetAccuracyState(WeaponAccuracyState value)
@@ -99,5 +103,19 @@ namespace Kocp.WeaponGameplay
         public void RefillReserve(int amount)
         {if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));Reserve=Math.Min(Definition.capacity*20,Reserve+amount);}
         public void CompleteCycle(){NeedsCycle=false;}
+        public void Dispose()
+        {
+            if(disposed)return;
+            disposed=true;
+            if(Definition!=BaseDefinition)WeaponRangeParameters.Release(Definition);
+        }
+    
+        internal void ApplyReplica(WeaponReplicaState s)
+        {
+            Rounds = s.Rounds; Reserve = s.Reserve; ShotCount = s.Shots; MagazineInstalled = s.Magazine;
+            CoverOpen = s.Cover; NeedsCycle = s.Cycle; Reloading = s.Reloading; BloomDegrees = s.Bloom;
+            StanceSpreadDegrees = s.Stance; AimAngularSpeed = s.AimSpeed; RecoilOffset = s.Recoil; AccuracyState = s.Accuracy;
+        }
+    
     }
 }

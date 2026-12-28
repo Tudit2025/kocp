@@ -9,6 +9,7 @@ namespace Kocp.WorldMap
     {
         [SerializeField] MapWorld world;
         public bool WrapPosition = true;
+        public bool AutomaticWrapping { get; set; } = true;
         [Tooltip("Maintain nearby native collision images for a controller, rigidbody or ragdoll. Periodic queries and pickups do not require this.")]
         public bool RequiresContactReplicas;
         public bool DynamicPresentation = true;
@@ -17,6 +18,9 @@ namespace Kocp.WorldMap
         Bounds cachedContactBounds;
         bool cachedHasContacts;
         int cachedBoundsVersion = -1;
+        int boundsComponentsVersion = -1;
+        readonly List<Renderer> boundsRenderers = new List<Renderer>();
+        readonly List<Collider> boundsColliders = new List<Collider>();
         [Min(0)] public float BoundsPadding = 2;
         public MapWorld World => world;
         public Kocp.Spatial.IWorldSpace Space => world && world.isActiveAndEnabled ? world : null;
@@ -40,11 +44,13 @@ namespace Kocp.WorldMap
         }
         void OnEnable() { if (world) world.Register(this); }
         void OnDisable() { if (world) world.Unregister(this); }
-        void LateUpdate() { WrapNow(); }
-        void FixedUpdate() { WrapNow(); }
+        void LateUpdate() { if (AutomaticWrapping) WrapNow(); }
+        void FixedUpdate() { if (AutomaticWrapping) WrapNow(); }
 
         /// <summary>Call after equipment/hierarchy/component changes; transform, materials and effects synchronize automatically.</summary>
         public void InvalidatePresentation() { PresentationVersion++; if (world) world.InvalidateSpatialBounds(); }
+        /// <summary>Invalidate spatial query caches after an external authoritative position correction.</summary>
+        public void NotifyPositionChanged() { if (world) world.InvalidateSpatialBounds(); }
         public Vector3 WrapNow()
         {
             if (!WrapPosition || !world || !world.isActiveAndEnabled || world.Topology == null || !isActiveAndEnabled) return Vector3.zero;
@@ -84,12 +90,20 @@ namespace Kocp.WorldMap
         {
             if (!DynamicPresentation && cachedBoundsVersion == PresentationVersion)
             { bounds = cachedBounds; contactBounds = cachedContactBounds; hasContacts = cachedHasContacts; return; }
+            if (boundsComponentsVersion != PresentationVersion)
+            {
+                GetComponentsInChildren(true, boundsRenderers);
+                GetComponentsInChildren(true, boundsColliders);
+                boundsRenderers.RemoveAll(value => value.GetComponentInParent<MapEntity>(true) != this);
+                boundsColliders.RemoveAll(value => value.GetComponentInParent<MapEntity>(true) != this);
+                boundsComponentsVersion = PresentationVersion;
+            }
             bounds = new Bounds(transform.position, Vector3.zero);
             contactBounds = bounds; hasContacts = false;
-            foreach (var renderer in GetComponentsInChildren<Renderer>())
-                if (renderer.enabled && renderer.GetComponentInParent<MapEntity>() == this) bounds.Encapsulate(renderer.bounds);
-            foreach (var collider in GetComponentsInChildren<Collider>())
-                if (collider.enabled && collider.GetComponentInParent<MapEntity>() == this)
+            foreach (var renderer in boundsRenderers)
+                if (renderer && renderer.enabled && renderer.gameObject.activeInHierarchy) bounds.Encapsulate(renderer.bounds);
+            foreach (var collider in boundsColliders)
+                if (collider && collider.enabled && collider.gameObject.activeInHierarchy)
                 {
                     var shape = CurrentColliderBounds(collider);
                     bounds.Encapsulate(shape);

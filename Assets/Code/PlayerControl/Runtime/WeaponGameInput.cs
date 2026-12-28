@@ -17,6 +17,18 @@ namespace Kocp.PlayerControl
         public Camera Camera;
         public WeaponPickup[] Pickups=new WeaponPickup[0];
         public DamageableTarget[] Targets=new DamageableTarget[0];
+        IPlayerCommandSink commandSink;
+        public IPlayerCommandSink CommandSink => commandSink ?? (commandSink = new LocalPlayerCommandSink(this));
+        public void BindCommandSink(IPlayerCommandSink value)
+        {
+            CommandSink.Stop(); ClearAimResolvers();
+            commandSink = value ?? new LocalPlayerCommandSink(this);
+        }
+        void Submit(Vector3 movement,Vector3 facing,bool sprint,bool crouch,Vector3 aimPosition,bool held,bool pressed,bool aiming,bool moving)
+        {
+            CommandSink.Submit(new PlayerCommand { Movement=Vector3.ClampMagnitude(movement,1), Facing=facing,
+                Sprint=sprint,Crouch=crouch,AimPoint=aimPosition,FireHeld=held,FirePressed=pressed,Aiming=aiming,Moving=moving });
+        }
         bool aim,run,pointerOverUI;Vector3 aimPoint;
         string notice;float noticeTime;
         public bool ControlsEnabled=true;
@@ -26,6 +38,7 @@ namespace Kocp.PlayerControl
         public bool ShowHUD=true;
         public bool CameraFeedbackEnabled=true;
         [Min(0)] public float MouseSensitivity=1;
+        bool debugPanelOpen;
         [Min(0)] public float RecoilCursorMultiplier=3;
         WeaponCameraRecoil cameraRecoil;
         GameWeaponController observedWeapons;
@@ -65,12 +78,12 @@ namespace Kocp.PlayerControl
         }
         public bool CapturePointer()
         {
-            if(!Application.isPlaying||!isActiveAndEnabled||!ControlsEnabled||!PointerCaptureEnabled||!focused||!Camera||!Weapons||
+            if(!Application.isPlaying||!isActiveAndEnabled||debugPanelOpen||!ControlsEnabled||!PointerCaptureEnabled||!focused||!Camera||!Weapons||
                 (Weapons.Combatant&&!Weapons.Combatant.Alive))return false;
             if(pointerOwner&&pointerOwner!=this)pointerOwner.ReleasePointer();
             pointerOwner=this;PointerCapture.Capture();
             captureRequested=false;suppressFireUntilReleased=true;pointerOverUI=false;ExternalPointerOverUI=false;
-            Weapons.Initialize();Weapons.State.ConsumeRecoilOffset();
+            Weapons.Initialize();if(CommandSink.UsesLocalAimResolver)Weapons.State.ConsumeRecoilOffset();
             UpdateAimPoint(CrosshairScreenPosition);
             return PointerCaptured;
         }
@@ -84,9 +97,7 @@ namespace Kocp.PlayerControl
         {
             IsPrecisionAiming=false;
             aim=run=false;
-            if(Weapons&&Weapons.Runtime!=null)
-            {Weapons.ClearCommand();Weapons.Runtime.SetCommand(false,false,false,aimPoint);}
-            if(Motor)Motor.SetCommand(Vector3.zero,transform.forward,false,false);
+            CommandSink.Stop();
         }
         void OnEnable(){captureRequested=true;}
         void OnApplicationFocus(bool value){focused=value;if(!value)ReleasePointer();}
@@ -94,6 +105,15 @@ namespace Kocp.PlayerControl
         void Start(){if(!Camera)Camera=UnityEngine.Camera.main;}
         void Update()
         {
+            var debugKeyboard=Keyboard.current;
+            if(ControlsEnabled&&debugKeyboard!=null&&debugKeyboard.backquoteKey.wasPressedThisFrame)
+                SetDebugPanelOpen(!debugPanelOpen);
+            if(debugPanelOpen)
+            {
+                if(!ControlsEnabled||debugKeyboard?.escapeKey.wasPressedThisFrame==true)SetDebugPanelOpen(false);
+                ReleasePointer();
+                return;
+            }
             // Once disabled, another host may supply commands (showcases and scripted reviews).
             if(!ControlsEnabled){if(pointerOwner==this)ReleasePointer();return;}
             if(!PointerCaptureEnabled||!focused){ReleasePointer();return;}
@@ -121,8 +141,8 @@ namespace Kocp.PlayerControl
                         Vector3 freeMove=freeRight*((k.dKey.isPressed?1:0)-(k.aKey.isPressed?1:0))+freeForward*((k.wKey.isPressed?1:0)-(k.sKey.isPressed?1:0));
                         bool freeCrouch=k.leftCtrlKey.isPressed||k.cKey.isPressed;
                         run=k.leftShiftKey.isPressed&&!Weapons.IsReloading&&!freeCrouch&&freeMove.sqrMagnitude>.001f;
-                        Motor.SetCommand(freeMove,freeMove.sqrMagnitude>.001f?freeMove:transform.forward,run,freeCrouch);
-                        Weapons.SetCommand(false,false,run,Weapons.EffectiveAimPoint,false,freeMove.sqrMagnitude>.001f);
+                        Submit(freeMove,freeMove.sqrMagnitude>.001f?freeMove:transform.forward,run,freeCrouch,
+                            Weapons.EffectiveAimPoint,false,false,false,freeMove.sqrMagnitude>.001f);
                     }
                     return;
                 }
@@ -139,21 +159,18 @@ namespace Kocp.PlayerControl
             aim=canRaise&&(preciseAim||m.leftButton.isPressed);
             bool crouch=k.leftCtrlKey.isPressed||k.cKey.isPressed;
             run=k.leftShiftKey.isPressed&&!aim&&!Weapons.IsReloading&&!crouch&&move.sqrMagnitude>.001f;
-            Motor.SetCommand(move,CharacterMotor.ResolveFacing(move,aimPoint-transform.position,run),run,crouch);
             bool moving=move.sqrMagnitude>.001f||Vector3.ProjectOnPlane(Motor.Velocity,Vector3.up).sqrMagnitude>.0025f;
-            Weapons.SetCommand(!suppressFireUntilReleased&&m.leftButton.isPressed,!suppressFireUntilReleased&&m.leftButton.wasPressedThisFrame,run,aimPoint,preciseAim,moving);
-            Weapons.Runtime.DiagnosticRole="player";
-            if(!ExternalActionActive&&k.rKey.wasPressedThisFrame)Weapons.RequestReload();
-            if(!ExternalActionActive&&k.tabKey.wasPressedThisFrame)Weapons.ToggleHolster();
-            if(!ExternalActionActive&&k.zKey.wasPressedThisFrame)Weapons.CycleWeapon(-1);
+            Submit(move,CharacterMotor.ResolveFacing(move,aimPoint-transform.position,run),run,crouch,aimPoint,
+                !suppressFireUntilReleased&&m.leftButton.isPressed,!suppressFireUntilReleased&&m.leftButton.wasPressedThisFrame,preciseAim,moving);
+            if(!ExternalActionActive&&k.rKey.wasPressedThisFrame)CommandSink.Request(PlayerAction.Reload);
+            if(!ExternalActionActive&&k.tabKey.wasPressedThisFrame)CommandSink.Request(PlayerAction.ToggleHolster);
+            if(!ExternalActionActive&&k.zKey.wasPressedThisFrame)CommandSink.Request(PlayerAction.PreviousWeapon);
             if(!ExternalActionActive&&k.xKey.wasPressedThisFrame)
             {
-                WeaponPickup nearest=null;float best=1.8f;
-                foreach(var p in Pickups){if(!p)continue;float d=Vector3.Distance(transform.position,p.transform.position);if(d<best){nearest=p;best=d;}}
-                notice=nearest&&nearest.TryEquip(Weapons)?"Equipped from rack (ammo is preserved)":"Move closer to a weapon rack";noticeTime=2;
+                notice=CommandSink.Request(PlayerAction.Pickup)?"Pickup requested":"Move closer to a weapon rack";noticeTime=2;
             }
-            if(k.fKey.wasPressedThisFrame){Weapons.State.RefillReserve(Weapons.State.Definition.capacity*3);notice="Test range: reserve supplied";noticeTime=2;}
-            if(k.tKey.wasPressedThisFrame){foreach(var t in Targets)if(t)t.ResetTarget();}
+            if(k.fKey.wasPressedThisFrame&&CommandSink.Request(PlayerAction.RefillTrainingAmmo)){notice="Test range: reserve supplied";noticeTime=2;}
+            if(k.tKey.wasPressedThisFrame)CommandSink.Request(PlayerAction.ResetTrainingTargets);
             noticeTime-=Time.deltaTime;
         }
         // Camera followers run earlier in LateUpdate; refresh before the animator and weapon fire.
@@ -185,12 +202,15 @@ namespace Kocp.PlayerControl
                 observedWeapons=Weapons;observedWeapons.GunplayResolved+=OnGunplayResolved;
             }
             aimPoint=ResolveCameraRay(Camera.ScreenPointToRay(screenPoint));
-            Weapons.Runtime.SetAimPoint(aimPoint);
-            Weapons.Runtime.AimPointResolver=ResolveEffectiveAimPoint;
+            if(CommandSink.UsesLocalAimResolver)
+            {
+                Weapons.Runtime.SetAimPoint(aimPoint);
+                Weapons.Runtime.AimPointResolver=ResolveEffectiveAimPoint;
+            }
         }
         void OnGunplayResolved(GunplayShot shot)
         {
-            if(!ControlsEnabled||!PointerCaptured||!Camera)return;
+            if(!ControlsEnabled||!PointerCaptured||!Camera||!CommandSink.UsesLocalAimResolver)return;
             Vector3 recoil=Weapons.State.ConsumeRecoilOffset();
             Vector3 raw=Camera.WorldToScreenPoint(Weapons.InputAimPoint);
             Vector3 displaced=Camera.WorldToScreenPoint(Weapons.InputAimPoint+recoil);
@@ -214,17 +234,19 @@ namespace Kocp.PlayerControl
         }
         void OnDisable()
         {
+            SetDebugPanelOpen(false);
             ReleasePointer();ClearAimResolvers();if(cameraRecoil)cameraRecoil.Bind(null);
             if(observedWeapons)observedWeapons.GunplayResolved-=OnGunplayResolved;observedWeapons=null;
         }
         public AnimationInput ReadAnimationState()=>new AnimationInput{Velocity=Motor.Velocity,Grounded=Motor.Grounded,Crouch=Motor.Crouch,Sprint=run?1:0,Aim=aim?1:0,Weapon=Weapons.Holstered?0:1,AimPoint=Weapons.EffectiveAimPoint};
         void OnGUI()
         {
+            if(debugPanelOpen){DrawDebugPanel();return;}
             if(!ShowHUD||!Weapons||Weapons.State==null)return;
             GUI.Box(new Rect(16,16,620,92),"KOCP / WEAPON FIELD");
             GUI.Label(new Rect(28,40,600,23),"WASD move | Shift run | Ctrl crouch | RMB aim | LMB fire | R reload");
             GUI.Label(new Rect(28,62,600,23),"Wheel zoom | Q/E orbit | Z switch | X rack | Tab holster | F supply | T reset targets");
-            GUI.Label(new Rect(28,84,600,23),"Esc releases mouse | Click the world to capture | Move mouse to move the reticle");
+            GUI.Label(new Rect(28,84,600,23),"Esc releases mouse | Click world to capture | ` opens aim speed debug");
             var state=Weapons.State;float x=Screen.width-408,y=Screen.height-200;
             GUI.Box(new Rect(x,y,392,184),state.Definition.displayName);
             GUI.Label(new Rect(x+14,y+26,365,24),$"{state.Rounds} / {state.Definition.capacity}    RESERVE {state.Reserve}    {state.Definition.fireMode}");
@@ -232,9 +254,28 @@ namespace Kocp.PlayerControl
             GUI.Label(new Rect(x+14,y+51,365,24),status);
             bool guiEnabled=GUI.enabled;GUI.enabled=guiEnabled&&!PointerCaptured;
             for(int i=0;i<Weapons.Catalog.weapons.Length;i++)
-            {int index=i;if(GUI.Button(new Rect(x+10+(i%4)*94,y+80+(i/4)*30,88,26),Weapons.Catalog.weapons[i].id))Weapons.RequestEquip(index);}
+            {int index=i;if(GUI.Button(new Rect(x+10+(i%4)*94,y+80+(i/4)*30,88,26),Weapons.Catalog.weapons[i].id))CommandSink.Request(PlayerAction.EquipWeapon,index);}
             GUI.enabled=guiEnabled;
             if(noticeTime>0)GUI.Label(new Rect(20,Screen.height-38,700,25),notice);
+        }
+        void SetDebugPanelOpen(bool value)
+        {
+            debugPanelOpen=value;
+            SetActionBlock(this,value);
+            // Closing leaves the cursor free until the player clicks the world again.
+            ReleasePointer();
+        }
+        void DrawDebugPanel()
+        {
+            float x=Mathf.Max(0,(Screen.width-360)*.5f),y=Mathf.Max(0,(Screen.height-180)*.5f);
+            GUI.Box(new Rect(x,y,360,180),"PLAYER DEBUG / AIM SPEED");
+            GUI.Label(new Rect(x+16,y+30,328,24),$"Mouse sensitivity: {MouseSensitivity:0.00}x");
+            float speed=GUI.HorizontalSlider(new Rect(x+16,y+62,328,20),MouseSensitivity,.1f,5f);
+            if(speed!=MouseSensitivity)MouseSensitivity=Mathf.Round(speed*100)/100;
+            GUI.Label(new Rect(x+16,y+86,328,24),"0.10x - 5.00x | Applies immediately");
+            if(GUI.Button(new Rect(x+16,y+116,156,28),"Reset to 1.00x"))MouseSensitivity=1;
+            if(GUI.Button(new Rect(x+188,y+116,156,28),"Close (` / Esc)"))SetDebugPanelOpen(false);
+            GUI.Label(new Rect(x+16,y+148,328,24),"After closing, click the world to resume.");
         }
     }
 }

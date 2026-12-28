@@ -12,7 +12,9 @@ namespace Kocp.PlayerVisualHints
         public bool ShowRangeRing = true;
         public PlayerCrosshairState? Crosshair { get; private set; }
         public bool IsShowing => Crosshair.HasValue;
-        public bool IsSpreadVisible => IsShowing && !Crosshair.Value.DotOnly;
+        public bool IsWaiting => IsShowing && Crosshair.Value.Busy;
+        public bool IsSpreadVisible => IsShowing && !Crosshair.Value.DotOnly && !IsWaiting;
+        public float WaitingRadius = 11, WaitingDegreesPerSecond = 240;
         public float Radius => Crosshair.HasValue ? Mathf.Lerp(MinimumRadius, MaximumRadius, Crosshair.Value.Spread) : 0;
         public float ScreenRadius => Crosshair.HasValue && Crosshair.Value.RadiusPixels.HasValue ? Crosshair.Value.RadiusPixels.Value :
             Radius * Mathf.Max(.5f, Mathf.Min(Screen.width / 1440f, Screen.height / 900f));
@@ -64,10 +66,30 @@ namespace Kocp.PlayerVisualHints
                     Stroke(new Rect(centre.x - width * .5f, centre.y - radius - length, width, length), LineColor);
                     Stroke(new Rect(centre.x - width * .5f, centre.y + radius, width, length), LineColor);
                 }
+                if (IsWaiting) DrawWaiting(centre, scale, width);
                 float dot = Mathf.Max(2, DotSize * scale);
                 Stroke(new Rect(centre.x - dot * .5f, centre.y - dot * .5f, dot, dot), DotColor);
             }
             finally { GUI.matrix = previousMatrix; GUI.color = previousColor; }
+        }
+        void DrawWaiting(Vector2 centre, float scale, float width)
+        {
+            // A rotating open arc, independent of dispersion and target allegiance. No label.
+            const int segments = 24;
+            float radius = Mathf.Max(5, WaitingRadius) * scale;
+            float phase = Mathf.Repeat(Time.unscaledTime * WaitingDegreesPerSecond, 360) * Mathf.Deg2Rad;
+            for (int i = 0; i < segments; i++)
+            {
+                float a = phase + i * Mathf.PI * 1.5f / segments;
+                float b = phase + (i + 1) * Mathf.PI * 1.5f / segments;
+                Vector2 start = centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                Vector2 end = centre + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * radius;
+                Vector2 delta = end - start;
+                GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, start);
+                Stroke(new Rect(start.x, start.y - width * .5f, delta.magnitude + 1, width),
+                    new Color(Color.r, Color.g, Color.b, Color.a * Mathf.Lerp(.2f, 1, (float)i / (segments - 1))));
+                GUI.matrix = Matrix4x4.identity;
+            }
         }
         void Stroke(Rect rect, Color color)
         {

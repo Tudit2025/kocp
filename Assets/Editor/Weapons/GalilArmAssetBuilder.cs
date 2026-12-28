@@ -92,7 +92,7 @@ namespace Kocp.Weapons.Editor
                 var appearance = actor.GetComponent<CharacterAppearance>(); appearance.Apply(appearance.Catalog.defaults);
                 var a = actor.GetComponent<ProceduralAnimator>(); var w = actor.GetComponent<GameWeaponController>();
                 a.AutomaticEvaluation = false; a.StateSource = null; a.Initialize(new Ground()); w.Initialize();
-                w.RequestEquip(Array.FindIndex(w.Catalog.weapons, d => d.id == "gali"));
+                w.RequestEquip(Array.FindIndex(w.Catalog.weapons, d => d.id == "gali")); w.Tick(5);
                 if (w.State.Definition != definition) throw new InvalidOperationException("Catalog did not equip the replaced asset");
                 var skin = appearance.Target; var baked = new Mesh();
                 var body = new GameObject("Baked pose", typeof(MeshFilter), typeof(MeshRenderer)); body.transform.SetParent(skin.transform, false);

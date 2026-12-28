@@ -51,3 +51,23 @@ Interruptible stages stop immediately; noninterruptible commits complete once be
 Verify ready, aimed, walking, running, kneeling, full/partial/empty reload, cancellation, cycling, switching and ragdoll. Wrist error must remain within 4 cm along the complete action, not only in a still image. Check shoulder side, reach, curls, material identity and ammunition conservation. See [weapon tools](../Tools/Weapons/README.md).
 
 `TacticalWeaponRegressionTests` checks every catalog weapon against anatomical shoulder/torso axes, including standing and crouched empty reloads and actual palm-to-magazine distance. `ShoulderReloadReview.ExportBatch` renders front, rear and side views and records complete reload traces in `output/ShoulderReload` (override with `KOCP_HAND_REVIEW_OUTPUT`). Inspect those views as well as marker errors; marker agreement alone cannot validate an incorrectly authored contact.
+
+## Weapon switching
+
+`WeaponSystem` owns Lowering → Raising and the single equipment handoff. Shared asset profiles
+provide `lowerWeaponSeconds` (0.18 s) and `raiseWeaponSeconds` (0.24 s), clamped to 0.05–2 s.
+The outgoing weapon remains selected until lowering completes. Repeated selection during an
+active transition is ignored. Reload cancellation and hand recovery finish before lowering;
+fire, reload and other upper-body actions remain blocked through raising. Startup equipment
+is immediate. Suspend cancels pending transitions without undoing ammo or a completed handoff.
+
+`WeaponPoseDriver` consumes the shared phase weight, releases shoulder contact, lowers the
+weapon and blends wrists toward the existing free-arm targets before raising the next gun.
+It uses the existing pose composition and bone writer; gait is not reset. The held mesh is
+hidden at the fully lowered handoff, and back carry follows actual held visibility.
+
+The crosshair snapshot exposes `Busy` during reload, hand recovery and switching. Its view
+draws a rotating open arc around the target dot, hides the spread arms/ring while busy and
+restores them when ready. Dot target colors are retained. No text is displayed; UI owns no
+weapon timers or gameplay state. Death, throwing, disable and deselection retain existing
+crosshair visibility rules.

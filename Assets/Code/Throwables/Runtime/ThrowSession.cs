@@ -47,6 +47,11 @@ namespace Kocp.Throwables
             if (Stock != null) throw new InvalidOperationException("Refill the bound inventory instead.");
             remaining = checked(remaining + amount);
         }
+        public void ApplyReplica(int count, float cooldown)
+        {
+            if (throwing || count < 0) throw new ArgumentException("Invalid throwable replica.");
+            ValidateTime(cooldown); if (Stock == null) remaining = count; CooldownRemaining = cooldown;
+        }
         static void ValidateTime(float value)
         {
             if (!float.IsFinite(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value));

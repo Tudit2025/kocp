@@ -30,8 +30,7 @@ namespace Kocp.SceneReview.Editor
                 Wall("South",new Vector3(0,2,-31.5f),new Vector3(76,5,1));
                 Wall("North",new Vector3(0,2,31.5f),new Vector3(76,5,1));
             }
-            EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)}
-                .Concat(EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath)).ToArray();
+            Kocp.SceneManagement.Editor.DemoSceneCatalog.ConfigureBuildSettings();
         }
     }
 }

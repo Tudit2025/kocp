@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -46,6 +47,25 @@ namespace Kocp.WorldMap.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => topology.Wrap(new Vector3(float.NaN,0,0)));
             Assert.Throws<ArgumentOutOfRangeException>(() => topology.ImagesOverlapping(new Bounds(),new Bounds(Vector3.zero,Vector3.one*100000),new List<Vector2Int>()));
         }
+        [Test] public void StaggeredColumnsHaveSixReciprocalNeighborsIncludingAcrossBothPeriods()
+        {
+            var topology = new MapTopology(new Vector2Int(4,4), staggeredColumns: true);
+            var neighbors = new List<Vector2Int>(); var reverse = new List<Vector2Int>();
+            for (int x=0;x<4;x++) for(int z=0;z<4;z++)
+            {
+                var tile = new Vector2Int(x,z); topology.Neighbors(tile, neighbors);
+                Assert.That(neighbors.Distinct().Count(), Is.EqualTo(6));
+                foreach(var other in neighbors) { topology.Neighbors(other,reverse); Assert.That(reverse, Does.Contain(tile)); }
+                var center=topology.TileOrigin(tile)+new Vector3(100,0,100);
+                foreach(var offset in new[]{Vector3.zero,new Vector3(-800,0,800),new Vector3(800,0,-1600)})
+                    Assert.That(topology.TileAt(center+offset), Is.EqualTo(tile));
+            }
+            Assert.That(topology.TileOrigin(new Vector2Int(1,0)), Is.EqualTo(new Vector3(200,0,100)));
+            Assert.That(topology.TileAt(new Vector3(250,0,50)), Is.EqualTo(new Vector2Int(1,3)));
+            Assert.That(topology.TileLocalPoint(new Vector3(250,0,50)), Is.EqualTo(new Vector3(50,0,150)));
+            Assert.Throws<ArgumentException>(()=>new MapTopology(new Vector2Int(3,4),staggeredColumns:true));
+        }
+
         [Test] public void CoreHasNoGameplayInputOrSampleDependency()
         {
             foreach (var assembly in typeof(MapWorld).Assembly.GetReferencedAssemblies())

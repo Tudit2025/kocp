@@ -2,10 +2,11 @@
 
 ## Project entry points
 
-`ProjectSettings/KocpSceneInventory.json` owns maintained scenes and their purposes. Four default-build scenes are mirrored in `ProjectSettings/EditorBuildSettings.asset`; other scenes support separate builds, training or authoring. Static and Unity checks read the same inventory.
+`ProjectSettings/KocpSceneInventory.json` owns maintained scenes and their purposes. Five default-build scenes are mirrored in `ProjectSettings/EditorBuildSettings.asset`; other scenes support separate builds, training or authoring. Static and Unity checks read the same inventory. RandomLoopMap is the default gameplay entry; ParkPrototype03 remains the maintained composition source and regression scene.
 
 | Scene | Purpose |
 | --- | --- |
+| `Assets/Scenes/RandomLoopMap.unity` | Integrated gameplay on a seeded 4x4 periodic landscape |
 | `Assets/Scenes/ParkPrototype03.unity` | Playable wrapping park, player, three patrol AI, cover, vision, grass, combat and wardrobe |
 | `Assets/Scenes/CharacterDemo.unity` | Character and weapon training; F4 switches to throwable training |
 | `Assets/Scenes/AppearanceWardrobe.unity` | Body05 appearance inspection and saved outfit selection |
@@ -15,7 +16,7 @@
 | `Assets/Scenes/MapPathWalls.unity` | Editable wall-family examples and closed-loop validation |
 | `Assets/Scenes/MapPathWallCatalog.unity` | Comparison of the twelve maintained production wall assets |
 
-Body05 and Appearance05 are the current wardrobe and dressed gameplay body/catalog in ParkPrototype03 and CharacterDemo. Existing paths and component names containing Prototype03 or Appearance03 remain stable identities; they do not establish the actor's body. The lower-level weapon/procedural authoring inputs and compatibility tests still use Prototype03 assets. Older geometry helper modules under Tools are dependencies of the current authoring pipeline, not additional playable bodies. Ad-hoc resource inspection uses unsaved scenes. `Assets > KOCP > Preview Selected Prefab (Unsaved)` opens a temporary inspection scene.
+Body05 and Appearance05 are the current wardrobe and dressed gameplay body/catalog in RandomLoopMap, ParkPrototype03 and CharacterDemo. Existing paths and component names containing Prototype03 or Appearance03 remain stable identities; they do not establish the actor's body. The lower-level weapon/procedural authoring inputs and compatibility tests still use Prototype03 assets. Older geometry helper modules under Tools are dependencies of the current authoring pipeline, not additional playable bodies. Ad-hoc resource inspection uses unsaved scenes. `Assets > KOCP > Preview Selected Prefab (Unsaved)` opens a temporary inspection scene.
 
 ## State ownership
 

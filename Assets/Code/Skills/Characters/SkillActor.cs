@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Kocp.Combat;
 using Kocp.Health;
+using Kocp.Spatial;
 using UnityEngine;
 
 namespace Kocp.Skills.Characters
@@ -18,6 +19,7 @@ namespace Kocp.Skills.Characters
         public int Index { get; private set; }
         public SkillDelivery Mode { get; private set; }
         public GameObject Device { get; private set; }
+        public event Action<GameObject> DeviceCreated;
         public DamageableTarget DeviceHealth { get; private set; }
         public string Notice { get; private set; } = "Choose a skill with 4-9; press J to prepare.";
         public bool HandsBusy => Session.Phase == SkillPhase.Prepared || (Session.Phase == SkillPhase.Active && Mode == SkillDelivery.HandService);
@@ -41,11 +43,13 @@ namespace Kocp.Skills.Characters
         void Start() => Initialize();
         public bool Select(int index)
         {
+            if (!HasSimulationAuthority) return RequestRemote?.Invoke(SkillCommand.Select, index) ?? false;
             if (Definitions == null || index < 0 || index >= Definitions.Length || Session.Phase == SkillPhase.Active) return false;
             Cancel(); Index = index; Notice = Definition.Label; return true;
         }
         public bool Prepare()
         {
+            if (!HasSimulationAuthority) return RequestRemote?.Invoke(SkillCommand.Prepare, 0) ?? false;
             Initialize(); if (!Owner || !Owner.Alive || !Definition || !Session.Prepare()) return false;
             try
             {
@@ -56,12 +60,13 @@ namespace Kocp.Skills.Characters
             }
             catch { Session.Cancel(); ClearPreview(); throw; }
         }
-        public void Cancel() { Session.Cancel(); ClearPreview(); }
+        public void Cancel() { if (!HasSimulationAuthority) { RequestRemote?.Invoke(SkillCommand.Cancel, 0); return; } Session.Cancel(); ClearPreview(); }
         static void Dispose(GameObject go) { if(!go)return;go.SetActive(false);if(Application.isPlaying)Destroy(go);else DestroyImmediate(go); }
         void ClearPreview() { Dispose(preview); preview = null; }
         public void SetAim(Vector3 point) { if (float.IsFinite(point.x) && float.IsFinite(point.y) && float.IsFinite(point.z)) AimPoint = point; }
         public bool Use(bool secondary)
         {
+            if (!HasSimulationAuthority) return RequestRemote?.Invoke(SkillCommand.Use, secondary ? 1 : 0) ?? false;
             if (!Owner || !Owner.Alive || !Definition) return false;
             if (Session.Phase == SkillPhase.Active && Mode == SkillDelivery.HandService) return Service();
             if (Session.Phase != SkillPhase.Prepared) return false;
@@ -80,21 +85,22 @@ namespace Kocp.Skills.Characters
         }
         public bool Placement(out Vector3 point)
         {
-            point = AimPoint;
+            point = WorldSpace.Nearest(transform, AimPoint);
             if ((point-transform.position).sqrMagnitude > Definition.DeployRange*Definition.DeployRange) return false;
-            var hits = Physics.RaycastAll(point+Vector3.up*.4f, Vector3.down, 1.2f, WorldMask, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance);
+            var hits = WorldSpace.RaycastAll(transform, point+Vector3.up*.4f, Vector3.down, 1.2f, WorldMask).OrderBy(h => h.distance);
             bool found = false;
             foreach (var h in hits)
             {
-                if (h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<DamageableTarget>()) continue;
+                if (WorldSpace.BelongsTo(h.collider.transform, transform) || WorldSpace.Component<DamageableTarget>(h.collider.transform) != null) continue;
                 if (h.normal.y < .7f) return false;
                 point = h.point+Vector3.up*.025f; found = true; break;
             }
             if (!found || !ClearLine(transform.position+Vector3.up, point+Vector3.up*.4f, null)) return false;
-            // Conservative deployment volume; prevents materializing through walls or in another actor.
+            // Preserve the authored deployment box, including translated geometry across seams.
             var bounds = PrefabBounds();
-            foreach (var c in Physics.OverlapBox(point+bounds.center, bounds.extents*.95f, Quaternion.identity, WorldMask, QueryTriggerInteraction.Ignore))
-                if (!c.transform.IsChildOf(transform)) return false;
+            var volume = new Bounds(point+bounds.center, bounds.size*.95f);
+            foreach (var hit in WorldSpace.OverlapBox(transform, volume.center, volume.extents, WorldMask, QueryTriggerInteraction.Ignore))
+                if (!WorldSpace.BelongsTo(hit.Collider.transform, transform)) return false;
             return true;
         }
         Bounds PrefabBounds()
@@ -123,7 +129,8 @@ namespace Kocp.Skills.Characters
                     OuterRadius = Mathf.Max(.065f,Mathf.Min(b.extents.x,b.extents.z)) }).ToArray();
                 health.ResetTarget();
                 foreach (var own in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(col,own,true);
-                Device = created; DeviceHealth = health; return true;
+                Device = created; DeviceHealth = health;
+                DeviceCreated?.Invoke(created); return true;
             }
             catch { Dispose(created); Device = null; DeviceHealth = null; throw; }
         }
@@ -134,14 +141,14 @@ namespace Kocp.Skills.Characters
         }
         bool Strike(bool atFeet)
         {
-            Vector3 point = atFeet ? transform.position+transform.forward*1.3f : AimPoint;
+            Vector3 point = atFeet ? transform.position+transform.forward*1.3f : WorldSpace.Nearest(transform, AimPoint);
             if (Vector3.ProjectOnPlane(point-transform.position,Vector3.up).magnitude > Definition.Range || !ClearLine(transform.position+Vector3.up,point+Vector3.up*.15f,null))
             { Notice = "Strike is out of reach or obstructed."; return false; }
             bool success = Session.UseOnce(Definition.Cost, () =>
             {
                 foreach (var target in DamageableTarget.Active.ToArray())
-                    if (Enemy(target) && Vector3.Distance(target.transform.position,point)<1.8f && ClearLine(point+Vector3.up*.4f,target.ZoneCenter(0),target))
-                        target.ApplyHit(HitZone.UpperChest,Definition.Amount,3,(target.transform.position-point).normalized);
+                    if (Enemy(target) && Vector3.Distance(WorldSpace.Nearest(transform,point,target.transform.position),point)<1.8f && ClearLine(point+Vector3.up*.4f,target.ZoneCenter(0),target))
+                        target.ApplyHit(HitZone.UpperChest,Definition.Amount,3,(WorldSpace.Nearest(transform,point,target.transform.position)-point).normalized);
                 ShowBeam(transform.position+Vector3.up,point+Vector3.up*.12f); return true;
             });
             if (success) { ClearPreview(); Notice = "Hammer discharged."; } else Notice = "Not enough battery.";
@@ -149,6 +156,7 @@ namespace Kocp.Skills.Characters
         }
         public void Command()
         {
+            if (!HasSimulationAuthority) { RequestRemote?.Invoke(SkillCommand.Command, 0); return; }
             if (Session.Phase != SkillPhase.Active) return;
             if (Mode == SkillDelivery.HandService) { Recall(); return; }
             if (Mode == SkillDelivery.Station)
@@ -159,6 +167,7 @@ namespace Kocp.Skills.Characters
         }
         public void Recall()
         {
+            if (!HasSimulationAuthority) { RequestRemote?.Invoke(SkillCommand.Recall, 0); return; }
             if (Session.Phase != SkillPhase.Active) { Cancel(); return; }
             float refund = Session.Recall(RemainingFraction); RemoveDevice(); Notice = $"Recalled: +{refund:F1} battery.";
         }
@@ -166,6 +175,7 @@ namespace Kocp.Skills.Characters
         { Dispose(Device); Device = null; DeviceHealth = null; priority = follow = null; }
         public void Advance(float dt)
         {
+            if (!HasSimulationAuthority) return;
             Initialize(); Session.Advance(dt);
             if (!Owner || !Owner.Alive) { Cancel(); Recall(); return; }
             UpdatePreview();
@@ -177,6 +187,7 @@ namespace Kocp.Skills.Characters
             else if (Mode == SkillDelivery.Follow || Mode == SkillDelivery.Station)
             {
                 Vector3 destination = Mode == SkillDelivery.Follow ? AttachedPosition(Mode) : stationPoint+Vector3.up*1.7f;
+                destination = WorldSpace.Nearest(transform, Device.transform.position, destination);
                 Vector3 step = Vector3.MoveTowards(Device.transform.position,destination,5*dt);
                 if (ClearLine(Device.transform.position,step,null)) Device.transform.position=step;
                 foreach(var rotor in Device.GetComponentsInChildren<Transform>()) if(rotor.name.StartsWith("Rotor_")) rotor.Rotate(Vector3.up,1200*dt);
@@ -206,8 +217,8 @@ namespace Kocp.Skills.Characters
             bool ok=Session.Effect(cost,()=>
             {
                 if(healing) { if(target.Heal(amount,Owner.GetInstanceID())<=0) return false; }
-                else target.ApplyHit(HitZone.UpperChest,amount,3,(target.transform.position-origin).normalized);
-                ShowBeam(origin,target.ZoneCenter(0)); return true;
+                else target.ApplyHit(HitZone.UpperChest,amount,3,(WorldSpace.Nearest(transform,origin,target.transform.position)-origin).normalized);
+                ShowBeam(origin,WorldSpace.Nearest(transform,origin,target.ZoneCenter(0))); return true;
             });
             if(!ok && Session.Battery+ .00001f<cost) Recall();
             return ok;
@@ -215,12 +226,12 @@ namespace Kocp.Skills.Characters
         DamageableTarget ChooseTarget(Vector3 origin,bool friendly,bool manual)
         {
             bool Valid(DamageableTarget t)=>t && t.Alive && t!=DeviceHealth && (friendly?Friendly(t)&&t.Health<t.MaximumHealth:Enemy(t)) &&
-                Vector3.Distance(origin,t.transform.position)<=Definition.Range && ClearLine(origin+Vector3.up*.4f,t.ZoneCenter(0),t);
-            if(manual) { var selected=Pointed(friendly); return Valid(selected)?selected:Vector3.Distance(AimPoint,transform.position)<1.5f&&Valid(Owner)?Owner:null; }
+                Vector3.Distance(origin,WorldSpace.Nearest(transform,origin,t.transform.position))<=Definition.Range && ClearLine(origin+Vector3.up*.4f,t.ZoneCenter(0),t);
+            if(manual) { var selected=Pointed(friendly); return Valid(selected)?selected:Vector3.Distance(WorldSpace.Nearest(transform,AimPoint),transform.position)<1.5f&&Valid(Owner)?Owner:null; }
             if(Valid(priority)) return priority;
             DamageableTarget best=null; float distance=float.MaxValue;
             foreach(var t in DamageableTarget.Active) if(Valid(t))
-            { float d=(origin-t.transform.position).sqrMagnitude; if(d<distance) {distance=d;best=t;} }
+            { float d=(origin-WorldSpace.Nearest(transform,origin,t.transform.position)).sqrMagnitude; if(d<distance) {distance=d;best=t;} }
             return best;
         }
         DamageableTarget Pointed(bool friendly)
@@ -229,21 +240,22 @@ namespace Kocp.Skills.Characters
             foreach(var t in DamageableTarget.Active)
             {
                 if(!t || !t.Alive || t==DeviceHealth || !(friendly?Friendly(t):Enemy(t))) continue;
-                float d=Vector3.ProjectOnPlane(t.transform.position-AimPoint,Vector3.up).magnitude;
+                float d=Vector3.ProjectOnPlane(WorldSpace.Nearest(transform,AimPoint,t.transform.position)-AimPoint,Vector3.up).magnitude;
                 if(d<distance) {distance=d;best=t;}
             }
             return best;
         }
         static int Team(DamageableTarget t)=>t?t.GetComponent<ICombatAffiliation>()?.Team??-1:-1;
-        bool Friendly(DamageableTarget t)=>t==Owner || (Team(Owner)>=0 && Team(t)==Team(Owner));
-        bool Enemy(DamageableTarget t)=>t && t.Alive && t!=Owner && t!=DeviceHealth && Team(t)>=0 && Team(Owner)>=0 && Team(t)!=Team(Owner);
+        bool Friendly(DamageableTarget t)=>t && WorldSpace.SharesSpace(transform,t.transform) && (t==Owner || (Team(Owner)>=0 && Team(t)==Team(Owner)));
+        bool Enemy(DamageableTarget t)=>t && WorldSpace.SharesSpace(transform,t.transform) && t.Alive && t!=Owner && t!=DeviceHealth && Team(t)>=0 && Team(Owner)>=0 && Team(t)!=Team(Owner);
         public bool ClearLine(Vector3 from,Vector3 to,DamageableTarget target)
         {
+            to = WorldSpace.Nearest(transform,from,to);
             Vector3 delta=to-from; if(delta.sqrMagnitude<.0001f) return true;
-            foreach(var hit in Physics.RaycastAll(from,delta.normalized,delta.magnitude,WorldMask,QueryTriggerInteraction.Ignore).OrderBy(h=>h.distance))
+            foreach(var hit in WorldSpace.RaycastAll(transform,from,delta.normalized,delta.magnitude,WorldMask).OrderBy(h=>h.distance))
             {
-                if(hit.collider.transform.IsChildOf(transform) || (Device && hit.collider.transform.IsChildOf(Device.transform))) continue;
-                if(target && hit.collider.GetComponentInParent<DamageableTarget>()==target) return true;
+                if(WorldSpace.BelongsTo(hit.collider.transform,transform) || (Device && WorldSpace.BelongsTo(hit.collider.transform,Device.transform))) continue;
+                if(target && WorldSpace.Component<DamageableTarget>(hit.collider.transform)==target) return true;
                 return false;
             }
             return true;
@@ -251,13 +263,57 @@ namespace Kocp.Skills.Characters
         void ShowBeam(Vector3 start,Vector3 end)
         {
             if(!BeamMaterial) return;
-            if(!beam) { var go=new GameObject("Skill feedback"); beam=go.AddComponent<LineRenderer>(); beam.sharedMaterial=BeamMaterial; beam.positionCount=2; beam.startWidth=beam.endWidth=.035f; }
+            if(!beam) { var go=new GameObject("Skill feedback"); go.transform.SetParent(transform,false); beam=go.AddComponent<LineRenderer>(); beam.sharedMaterial=BeamMaterial; beam.positionCount=2; beam.startWidth=beam.endWidth=.035f; }
             beam.SetPosition(0,start); beam.SetPosition(1,end); beam.enabled=true; beamTime=.12f;
         }
         void Died(TargetHit hit) { Cancel(); Recall(); }
+        public void TranslateOwner(Vector3 delta)
+        {
+            AimPoint += delta;
+            if (preview) preview.transform.position += delta;
+            if (Device && (Mode == SkillDelivery.Attach || Mode == SkillDelivery.HandService)) Device.transform.position += delta;
+        }
         void ResetLife() { Cancel(); Recall(); }
-        void OnDisable() { Cancel(); Recall(); if(beam) beam.enabled=false; }
+        void OnDisable()
+        {
+            if (HasSimulationAuthority) { Cancel(); Recall(); }
+            else { ClearPreview(); RemoveDevice(); }
+            if (beam) beam.enabled = false;
+        }
         void OnDestroy()
-        { if(bound && Owner) {Owner.Incapacitated-=Died;Owner.Reset-=ResetLife;} if(beam) Dispose(beam.gameObject); }
+        { ClearPreview(); RemoveDevice(); if(bound && Owner) {Owner.Incapacitated-=Died;Owner.Reset-=ResetLife;} if(beam) Dispose(beam.gameObject); }
+    
+        public bool HasSimulationAuthority { get; set; } = true;
+        public Func<SkillCommand, int, bool> RequestRemote;
+        public SkillReplicaState CaptureReplica() => new SkillReplicaState { Index = Index, Mode = Mode,
+            Phase = Session.Phase, Battery = Session.Battery, Deposit = Session.Deposit, Cooldown = Session.Cooldown,
+            HasDevice = Device, HasPreview = preview, Position = Device ? Device.transform.position : default,
+            Rotation = Device ? Device.transform.rotation : Quaternion.identity, Health = DeviceHealth ? DeviceHealth.CaptureReplica() : null,
+            RotorRotations = Device ? Device.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Rotor_")).Select(t => t.localRotation).ToArray() : null,
+            Beam = beam && beam.enabled, BeamStart = beam ? beam.GetPosition(0) : default, BeamEnd = beam ? beam.GetPosition(1) : default };
+        public void ApplyReplica(SkillReplicaState s)
+        {
+            if (HasSimulationAuthority) throw new InvalidOperationException("Cannot overwrite an authoritative skill.");
+            if (s == null || Definitions == null || s.Index < 0 || s.Index >= Definitions.Length) throw new ArgumentException("Invalid skill index.");
+            bool changed = Index != s.Index || Mode != s.Mode;
+            if (changed || !s.HasDevice) RemoveDevice();
+            if (changed || !s.HasPreview) ClearPreview();
+            Index = s.Index; Mode = s.Mode; Session.ApplyReplica(s.Phase, s.Battery, s.Deposit, s.Cooldown);
+            if (s.HasDevice && !Device) CreateDevice(s.Mode, s.Position);
+            if (Device)
+            {
+                Device.transform.SetPositionAndRotation(s.Position, s.Rotation);
+                DeviceHealth.AutomaticSimulation = DeviceHealth.HasSimulationAuthority = false;
+                if (s.Health != null) DeviceHealth.ApplyReplica(s.Health);
+                var rotors = Device.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Rotor_")).ToArray();
+                if (s.RotorRotations != null && s.RotorRotations.Length == rotors.Length)
+                    for (int i = 0; i < rotors.Length; i++) rotors[i].localRotation = s.RotorRotations[i];
+            }
+            if (s.HasPreview && !preview)
+            { preview = Instantiate(Definition.Prefab); foreach (var c in preview.GetComponentsInChildren<Collider>()) c.enabled = false; }
+            UpdatePreview();
+            if (s.Beam) ShowBeam(s.BeamStart, s.BeamEnd); else if (beam) beam.enabled = false;
+        }
+    
     }
 }

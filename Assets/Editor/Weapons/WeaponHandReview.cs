@@ -62,7 +62,7 @@ namespace Kocp.Weapons.Editor
             {
                 for (int weapon = 0; weapon < weapons.Catalog.weapons.Length; weapon++)
                 {
-                    weapons.RequestEquip(weapon);
+                    weapons.RequestEquip(weapon); weapons.Tick(5);
                     float originalYaw = weapons.Equipped.profile.aimingTorsoYaw;
                     foreach (float yaw in sweep ? new[] { -30f, -15f, 0f, 15f, 30f } : new[] { originalYaw })
                     {

@@ -1,4 +1,4 @@
-﻿using Kocp.PlayerControl;
+using Kocp.PlayerControl;
 using Kocp.Audio;
 using Kocp.Audio.Footsteps;
 using Kocp.Audio.Animation;
@@ -272,8 +272,17 @@ namespace Kocp.SceneReview
         void OnEnable() { if (VisualHints) VisualHints.enabled = true; if (Sounds) Sounds.enabled = true; if (Hearing) Hearing.enabled = true; }
         void OnDestroy() { if (VisualHints) Destroy(VisualHints.gameObject); if (Sounds) Destroy(Sounds.gameObject); }
 
+        public Action NetworkRespawn;
+        public void BindNetworkPlayer(WeaponGameInput value)
+        {
+            if (!value) return; Player = ScenePlayer = value; value.Camera = View;
+            if (Hearing) Hearing.Target = value.transform;
+            if (weaponVisualSource) weaponVisualSource.Weapons = value.Weapons;
+            if (visionHint) visionHint.IgnoreRoot = value.transform;
+        }
         public void ResetPlayer()
         {
+            if (NetworkRespawn != null) { NetworkRespawn(); return; }
             if (!Player) return;
             var ragdoll = Player.GetComponent<HumanoidRagdoll>();
             if (ragdoll && ragdoll.IsRagdoll)

@@ -10,12 +10,14 @@ namespace Kocp.Audio.Footsteps
         public float CellSize = .2f;
         public int Width, Height;
         public byte[] Cells;
+        public bool Periodic;
         public bool TrySample(Vector3 position, out FootstepSurfaceKind surface)
         {
             surface = default;
             if (!float.IsFinite(position.sqrMagnitude) || CellSize <= 0 || Width <= 0 || Height <= 0 || Cells == null || Cells.Length != Width * Height) return false;
             int x = Mathf.FloorToInt((position.x - Origin.x) / CellSize), z = Mathf.FloorToInt((position.z - Origin.y) / CellSize);
-            if (x < 0 || z < 0 || x >= Width || z >= Height) return false;
+            if (Periodic) { x = (x % Width + Width) % Width; z = (z % Height + Height) % Height; }
+            else if (x < 0 || z < 0 || x >= Width || z >= Height) return false;
             surface = (FootstepSurfaceKind)Cells[z * Width + x]; return true;
         }
     }

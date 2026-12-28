@@ -36,6 +36,31 @@ namespace Kocp.WeaponGameplay.Tests
                 weapons.SetCommand(false, false, input.Sprint > .5f, input.AimPoint); weapons.Tick(1f / 60); animation.Evaluate(input, 1f / 60);
             }
         }
+        [TestCase(30)][TestCase(60)][TestCase(120)]
+        public void SwitchingRunsThroughPosePipelineAndRestoresGripTargets(int fps)
+        {
+            var input = Input; Step(input);
+            foreach (int target in new[] { weapons.SlotIndex(1), weapons.SlotIndex(2), weapons.SlotIndex(0) })
+            {
+                Vector3 start = animation.CurrentPose.LeftHand.Position;
+                weapons.RequestEquip(target); bool lowered = false, raised = false; float movement = 0;
+                for (int i = 0; i < fps; i++)
+                {
+                    weapons.Tick(1f / fps); animation.Evaluate(input, 1f / fps);
+                    lowered |= weapons.Runtime.SwitchPhase == WeaponSwitchPhase.Lowering;
+                    raised |= weapons.Runtime.SwitchPhase == WeaponSwitchPhase.Raising;
+                    movement = Mathf.Max(movement, Vector3.Distance(start, animation.CurrentPose.LeftHand.Position));
+                    Assert.That(float.IsFinite(animation.CurrentPose.WeaponPose.position.x), Is.True);
+                    Assert.That(Vector3.Distance(animation.Rig[BoneId.LeftHand].Transform.position, animation.CurrentPose.LeftHand.Position), Is.LessThan(.04f), "Left wrist reach during switch");
+                    Assert.That(Vector3.Distance(animation.Rig[BoneId.RightHand].Transform.position, animation.CurrentPose.RightHand.Position), Is.LessThan(.04f), "Right wrist reach during switch");
+                }
+                Assert.That(lowered && raised, Is.True); Assert.That(movement, Is.GreaterThan(.03f));
+                Assert.That(weapons.CurrentIndex, Is.EqualTo(target)); Assert.That(weapons.IsSwitching, Is.False);
+                Assert.That(Vector3.Distance(animation.CurrentPose.LeftHand.Position, weapons.Animation.Weapon.LeftGrip.position), Is.LessThan(.04f));
+                Assert.That(Vector3.Distance(animation.CurrentPose.RightHand.Position, weapons.Animation.Weapon.RightGrip.position), Is.LessThan(.04f));
+            }
+        }
+
         [Test] public void EveryWeaponKeepsRightShoulderAndRightTriggerAcrossStances()
         {
             var rig = animation.Rig;
@@ -51,7 +76,7 @@ namespace Kocp.WeaponGameplay.Tests
                 var defaults = prefab.GetComponent<WeaponRig>();
                 Assert.That(primaryInLeftSlot ? defaults.LeftGrip : defaults.RightGrip, Is.SameAs(prefab.PrimaryGrip));
                 Assert.That(primaryInLeftSlot ? defaults.RightGrip : defaults.LeftGrip, Is.SameAs(prefab.SupportGrip));
-                weapons.RequestEquip(i);
+                weapons.RequestEquip(i); Step(Input, 30);
                 var weaponRig = weapons.Equipped.GetComponent<WeaponRig>();
                 Assert.That(primaryInLeftSlot ? weaponRig.LeftGrip : weaponRig.RightGrip, Is.SameAs(weapons.Equipped.PrimaryGrip));
                 Assert.That(primaryInLeftSlot ? weaponRig.RightGrip : weaponRig.LeftGrip, Is.SameAs(weapons.Equipped.SupportGrip));
@@ -242,7 +267,7 @@ namespace Kocp.WeaponGameplay.Tests
         [Test] public void ManualCycleUsesAuthoredHandAfterWeaponIdentityChanges()
         {
             int index = System.Array.FindIndex(weapons.Catalog.weapons, definition => definition.id == "sscm");
-            weapons.RequestEquip(index);
+            weapons.RequestEquip(index); Step(Input, 30);
             var original = weapons.Equipped.profile;
             var profile = Object.Instantiate(original);
             weapons.Equipped.profile = profile;

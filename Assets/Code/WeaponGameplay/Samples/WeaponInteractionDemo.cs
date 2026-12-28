@@ -28,6 +28,7 @@ namespace Kocp.WeaponGameplay.Samples
         public bool ClosePlayer {get;private set;}
         public bool SlowMotion {get;private set;}
         public bool KeyboardControls=true;
+        public bool NetworkSession;
         public bool ShowInterface=true;
         public string[] ViewNames={"自由试玩","弹匣换弹","逐发装填","弹链装填","栓动操作","场景总览"};
         float originalTimeScale=1;
@@ -56,7 +57,7 @@ namespace Kocp.WeaponGameplay.Samples
             var audioFocus=Camera?Camera.GetComponent<WeaponAudioFocus>():null;if(audioFocus)audioFocus.Target=Observed.transform;
             ApplyCamera();
         }
-        public void SetSlowMotion(bool value){SlowMotion=value;Time.timeScale=value?originalTimeScale*.35f:originalTimeScale;}
+        public void SetSlowMotion(bool value){if(NetworkSession)return;SlowMotion=value;Time.timeScale=value?originalTimeScale*.35f:originalTimeScale;}
         public void TogglePlayerClose(){if(View!=0)SetView(0);ClosePlayer=!ClosePlayer;ApplyCamera();}
         void Update()
         {

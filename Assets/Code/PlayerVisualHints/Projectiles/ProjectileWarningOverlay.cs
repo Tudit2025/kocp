@@ -36,8 +36,26 @@ namespace Kocp.PlayerVisualHints.Projectiles
                 {
                     DrawWarning(camera, area.Source);
                 }
+                var visuals = ProjectileVisualWorld.Current;
+                if (visuals && ProjectileInstance.Active.Count == 0)
+                    foreach (var flight in visuals.Flights)
+                        if (flight.Active && flight.Profile && flight.Profile.ShowWarning)
+                            DrawReplicaWarning(camera, flight.Profile, flight.Owner, flight.Nearest(camera.transform.position));
+                if (visuals) foreach (var area in visuals.RemoteAreas)
+                    DrawReplicaWarning(camera, area.Profile, area.Owner, area.Nearest(camera.transform.position));
             }
             finally { GUI.color = previous; GUI.depth = depth; GUI.matrix = matrix; }
+        }
+        void DrawReplicaWarning(Camera camera, ProjectileProfile profile, Transform owner, Vector3 position)
+        {
+            if (!profile || Vector3.Distance(position, camera.transform.position) > MaximumDistance || !TryProject(camera, position, out var point)) return;
+            if (!ShowThroughWalls)
+            {
+                var delta = position - camera.transform.position;
+                foreach (var hit in WorldSpace.RaycastAll(owner, camera.transform.position, delta.normalized, Mathf.Max(0, delta.magnitude - .25f), ObstructionMask))
+                    if (!WorldSpace.BelongsTo(hit.collider.transform, owner)) return;
+            }
+            DrawFrame(point, profile.WarningColor);
         }
         void DrawWarning(Camera camera, ProjectileInstance flight)
         {

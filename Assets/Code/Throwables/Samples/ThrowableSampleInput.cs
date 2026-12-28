@@ -16,6 +16,8 @@ namespace Kocp.Throwables.Samples
         public CharacterMotor ControlledMotor => Motor;
         public Camera ViewCamera;
         public bool ControlsEnabled = true;
+        public System.Action<Vector3, Vector3, bool, bool> SubmitMovement;
+        public System.Func<int, bool> RequestRemote;
         public ThrowableSampleTarget[] Targets = new ThrowableSampleTarget[0];
         public ThrowableProjectile ContactPrefab;
         Vector3 direction = Vector3.forward;
@@ -44,11 +46,12 @@ namespace Kocp.Throwables.Samples
             }
             bool crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
             running = keyboard.leftShiftKey.isPressed && !crouch && move.sqrMagnitude > .001f;
-            Motor.SetCommand(move,direction,running,crouch);
-            if (keyboard.rKey.wasPressedThisFrame) { Launcher.Initialize(); Launcher.Session.Refill(6); status = "Range supply: +6"; }
-            if (keyboard.tKey.wasPressedThisFrame) foreach (var target in Targets) if (target) target.ResetHealth();
+            if (SubmitMovement != null) SubmitMovement(move,direction,running,crouch); else Motor.SetCommand(move,direction,running,crouch);
+            if (keyboard.rKey.wasPressedThisFrame) { if (RequestRemote != null) RequestRemote(1); else { Launcher.Initialize(); Launcher.Session.Refill(6); } status = "Range supply requested"; }
+            if (keyboard.tKey.wasPressedThisFrame) { if (RequestRemote != null) RequestRemote(2); else foreach (var target in Targets) if (target) target.ResetHealth(); }
             if (keyboard.vKey.wasPressedThisFrame && !AnimatedThrow.Busy)
             {
+                if (RequestRemote != null) { RequestRemote(3); return; }
                 var spawner = GetComponent<RigidbodyThrowableSpawner>();
                 if (spawner)
                 {
@@ -60,7 +63,7 @@ namespace Kocp.Throwables.Samples
             }
             bool overHud = mouse.position.ReadValue().x < 620 && mouse.position.ReadValue().y > Screen.height - 125;
             if (!overHud && mouse.leftButton.wasPressedThisFrame)
-                status = AnimatedThrow.TryThrow(direction) ? "Throw started. Fuse starts at hand release." : "Cannot throw: busy, empty or cooling down.";
+                status = (RequestRemote != null ? RequestRemote(0) : AnimatedThrow.TryThrow(direction)) ? "Throw requested. Fuse starts at hand release." : "Cannot throw: busy, empty or cooling down.";
             aimAvailable = !overHud;
         }
 
@@ -75,7 +78,7 @@ namespace Kocp.Throwables.Samples
         }
         public AnimationInput ReadAnimationState() => new AnimationInput { Velocity = Motor.Velocity, Grounded = Motor.Grounded,
             Crouch = Motor.Crouch, Sprint = running ? 1 : 0, AimPoint = transform.position + direction * 10 + Vector3.up * 1.3f };
-        void OnDisable() { aimAvailable = running = false; if (Motor) Motor.SetCommand(Vector3.zero,transform.forward,false,false); }
+        void OnDisable() { aimAvailable = running = false; if (SubmitMovement != null) SubmitMovement(Vector3.zero,transform.forward,false,false); else if (Motor) Motor.SetCommand(Vector3.zero,transform.forward,false,false); }
         void OnApplicationFocus(bool value) { focused = value; if (!value) aimAvailable = false; }
         void OnGUI()
         {

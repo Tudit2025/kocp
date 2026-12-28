@@ -41,6 +41,32 @@ namespace Kocp.PlayerVisualHints.Tests
             Assert.That(hint.IsShowing, Is.False);
         }
 
+        [Test]
+        public void WaitingFollowsReloadRecoverySwitchAndVisibilityWithoutChangingTargetDot()
+        {
+            var source = Source(); var weapons = source.Weapons;
+            var hint = Create("Waiting crosshair").AddComponent<PlayerCrosshairHint>();
+            weapons.State.TryFire(0, true); Assert.That(weapons.RequestReload(), Is.True);
+            source.TryGetVisualState(out var state); hint.Present(state);
+            Assert.That(hint.IsWaiting, Is.True); Assert.That(hint.IsSpreadVisible, Is.False);
+            weapons.CancelReload(); source.TryGetVisualState(out state); hint.Present(state);
+            Assert.That(hint.IsWaiting, Is.True, "Hand recovery still blocks actions");
+            var input = new Kocp.ProceduralAnimation.AnimationInput { Grounded = true, Weapon = 1, AimPoint = weapons.InputAimPoint };
+            for (int i = 0; i < 20; i++) weapons.Animation.Evaluate(input, 1f / 60);
+            source.TryGetVisualState(out state); hint.Present(state); Assert.That(hint.IsWaiting, Is.False);
+            weapons.RequestEquip((weapons.CurrentIndex + 1) % weapons.Runtime.Count);
+            source.TryGetVisualState(out state); hint.Present(state); Assert.That(hint.IsWaiting, Is.True);
+            weapons.Tick(.2f); source.TryGetVisualState(out state); hint.Present(state);
+            Assert.That(hint.IsWaiting, Is.True, "Raising the new weapon is still busy");
+            weapons.Tick(1); source.TryGetVisualState(out state); hint.Present(state);
+            Assert.That(hint.IsWaiting, Is.False); Assert.That(hint.IsSpreadVisible, Is.True);
+            hint.Present(new PlayerVisualState(Vector3.zero, crosshair: new PlayerCrosshairState(Vector2.one, 1, PlayerCrosshairTarget.Enemy, busy: true)));
+            Assert.That(hint.DotColor, Is.EqualTo(Color.red)); Assert.That(hint.IsSpreadVisible, Is.False);
+            hint.Hide(); Assert.That(hint.IsWaiting, Is.False);
+            weapons.enabled = false; source.TryGetVisualState(out state); hint.Present(state);
+            Assert.That(hint.IsShowing, Is.False);
+        }
+
         WeaponPlayerVisualSource Source()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Weapons/Player_Weapons.prefab");
@@ -94,7 +120,7 @@ namespace Kocp.PlayerVisualHints.Tests
             camera.fieldOfView = fov;
             foreach (string id in new[] { "hka", "bm4" })
             {
-                weapons.RequestEquip(System.Array.FindIndex(weapons.Catalog.weapons, d => d.id == id));
+                weapons.RequestEquip(System.Array.FindIndex(weapons.Catalog.weapons, d => d.id == id)); weapons.Tick(1);
                 var muzzle = weapons.MuzzlePosition;
                 camera.transform.SetPositionAndRotation(muzzle - Vector3.forward * 5, Quaternion.identity);
                 foreach (float distance in new[] { 5f, 25f })
@@ -127,7 +153,7 @@ namespace Kocp.PlayerVisualHints.Tests
                 source.ViewCamera.WorldToScreenPoint(weapons.EffectiveAimPoint)), Is.LessThan(.001f));
             state.RecoverGunplay(.1f); source.TryGetVisualState(out var recovering);
             Assert.That(recovering.Crosshair.Value.Spread, Is.LessThan(expanded.Crosshair.Value.Spread));
-            weapons.RequestEquip((weapons.CurrentIndex + 1) % weapons.Catalog.weapons.Length);
+            weapons.RequestEquip((weapons.CurrentIndex + 1) % weapons.Catalog.weapons.Length); weapons.Tick(1);
             source.TryGetVisualState(out var switched);
             Assert.That(switched.Crosshair.Value.Spread, Is.EqualTo(weapons.State.Definition.SpreadFraction(weapons.State.Definition.unaimedHalfAngleDegrees)).Within(.00001f));
             Assert.That(state.Rounds, Is.EqualTo(rounds)); Assert.That(state.Definition.bloomPerShotDegrees, Is.EqualTo(tuning));
@@ -192,7 +218,10 @@ namespace Kocp.PlayerVisualHints.Tests
             source.TryGetVisualState(out var reloading); hint.Present(reloading);
             Assert.That(hint.IsShowing, Is.True); Assert.That(hint.IsSpreadVisible, Is.False);
             Assert.That(Vector2.Distance(hint.Crosshair.Value.ScreenPoint, source.ViewCamera.WorldToScreenPoint(weapons.InputAimPoint)), Is.LessThan(.001f));
-            weapons.Tick(30); source.TryGetVisualState(out var complete); hint.Present(complete);
+            weapons.Tick(30);
+            for (int i = 0; i < 20; i++) weapons.Animation.Evaluate(new Kocp.ProceduralAnimation.AnimationInput
+                { Grounded = true, Weapon = 1, AimPoint = weapons.InputAimPoint }, 1f / 60);
+            source.TryGetVisualState(out var complete); hint.Present(complete);
             Assert.That(weapons.IsReloading, Is.False); Assert.That(hint.IsSpreadVisible, Is.True);
             foreach (var target in new[] { PlayerCrosshairTarget.Enemy, PlayerCrosshairTarget.Friendly, PlayerCrosshairTarget.Other })
             {

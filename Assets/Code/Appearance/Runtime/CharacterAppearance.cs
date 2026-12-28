@@ -17,6 +17,7 @@ namespace Kocp.Appearance
         AppearanceCatalog capturedCatalog;
         public int RebuildCount { get; private set; }
         public AppearanceSelection Selection => (selection ?? Catalog.defaults).Copy();
+        public Func<AppearanceSelection, bool> RequestRemote;
 
         void OnEnable() { if (Application.isPlaying && Catalog && Target) Apply(selection ?? Catalog.defaults); }
         void OnDisable() { Restore(); }
@@ -24,6 +25,7 @@ namespace Kocp.Appearance
 
         public void Apply(AppearanceSelection requested)
         {
+            if (RequestRemote != null) { RequestRemote(requested); return; }
             if (!Catalog || !Target) throw new InvalidOperationException("Assign appearance catalog and body renderer.");
             Catalog.CheckSelection(requested);
             if (!capturedTarget || capturedTarget != Target || capturedCatalog != Catalog)
@@ -50,6 +52,11 @@ namespace Kocp.Appearance
         }
 
         public string SaveJson() => JsonUtility.ToJson(Selection);
+        public bool ApplyReplicaJson(string json)
+        {
+            var request = RequestRemote; RequestRemote = null;
+            try { return TryLoadJson(json, out _); } finally { RequestRemote = request; }
+        }
 
         public bool TryLoadJson(string json, out string error)
         {

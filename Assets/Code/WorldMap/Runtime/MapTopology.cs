@@ -11,17 +11,20 @@ namespace Kocp.WorldMap
         public Vector2Int Dimensions { get; }
         public Vector3 Origin { get; }
         public Vector2 CellSize { get; }
+        public bool StaggeredColumns { get; }
         public float Width => Dimensions.x * CellSize.x;
         public float Depth => Dimensions.y * CellSize.y;
 
-        public MapTopology(Vector2Int dimensions, Vector3 origin = default, Vector2? cellSize = null)
+        public MapTopology(Vector2Int dimensions, Vector3 origin = default, Vector2? cellSize = null, bool staggeredColumns = false)
         {
             var size = cellSize ?? new Vector2(TileSize, TileSize);
             if (dimensions.x < 1 || dimensions.y < 1 || !Finite(origin))
                 throw new ArgumentOutOfRangeException(nameof(dimensions));
             if (!float.IsFinite(size.x * dimensions.x) || !float.IsFinite(size.y * dimensions.y) || size.x <= 0 || size.y <= 0)
                 throw new ArgumentOutOfRangeException(nameof(cellSize));
-            Dimensions = dimensions; Origin = origin; CellSize = size;
+            if (staggeredColumns && (dimensions.x & 1) != 0)
+                throw new ArgumentException("Periodic staggered layouts require an even column count.", nameof(dimensions));
+            Dimensions = dimensions; Origin = origin; CellSize = size; StaggeredColumns = staggeredColumns;
         }
 
         public Vector3 Wrap(Vector3 point)
@@ -35,9 +38,28 @@ namespace Kocp.WorldMap
         public Vector2Int TileAt(Vector3 position)
         {
             Vector3 local = Wrap(position) - Origin;
-            return new Vector2Int(Mathf.FloorToInt(local.x / CellSize.x), Mathf.FloorToInt(local.z / CellSize.y));
+            int x = Mathf.FloorToInt(local.x / CellSize.x);
+            return new Vector2Int(x, Mathf.FloorToInt(Repeat(local.z - ColumnOffset(x), Depth) / CellSize.y));
         }
-        public Vector3 TileOrigin(Vector2Int tile) => Origin + new Vector3(tile.x * CellSize.x, 0, tile.y * CellSize.y);
+        public float ColumnOffset(int column) => StaggeredColumns && (column & 1) != 0 ? CellSize.y * .5f : 0;
+        public Vector3 TileOrigin(Vector2Int tile) => Origin + new Vector3(tile.x * CellSize.x, 0, tile.y * CellSize.y + ColumnOffset(tile.x));
+        public Vector3 TileLocalPoint(Vector3 point)
+        {
+            var tile = TileAt(point);
+            return new Vector3(Repeat(point.x - Origin.x, CellSize.x), point.y - Origin.y,
+                Repeat(point.z - Origin.z - ColumnOffset(tile.x), CellSize.y));
+        }
+        public void Neighbors(Vector2Int tile, List<Vector2Int> result)
+        {
+            result.Clear(); tile = WrapTile(tile);
+            result.Add(WrapTile(tile + Vector2Int.up)); result.Add(WrapTile(tile + Vector2Int.down));
+            int lower = StaggeredColumns && (tile.x & 1) == 0 ? -1 : 0;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                result.Add(WrapTile(new Vector2Int(tile.x + side, tile.y + lower)));
+                if (StaggeredColumns) result.Add(WrapTile(new Vector2Int(tile.x + side, tile.y + lower + 1)));
+            }
+        }
         public Vector3 ImageOffset(Vector2Int image) => new Vector3(image.x * Width, 0, image.y * Depth);
         public Vector3 NearestImage(Vector3 observer, Vector3 point)
         {

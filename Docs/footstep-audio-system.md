@@ -29,3 +29,8 @@ powershell -ExecutionPolicy Bypass -File Tools/Footsteps/build-and-test.ps1 -Cop
 ```
 
 Preparation reads the archived source package. The isolated build refreshes audio assets and the surface map while preserving tuned cues/mappings; only its declared audio directory is copied back. Tests cover gait selection, cadence, silence cases, surface queries, repetition, per-emitter limits, voice budget and listener lifecycle. Fresh Unity audio captures validate audible output; old mixes and result XML are disposable.
+
+`FootstepSurfaceMap.Periodic` optionally repeats baked cells on both axes. RandomLoopMap
+enables it because staggered terrain can extend beyond the canonical 800 m coordinate
+range; replica hits are converted to source coordinates before sampling. Existing
+nonperiodic maps continue to reject out-of-range samples.

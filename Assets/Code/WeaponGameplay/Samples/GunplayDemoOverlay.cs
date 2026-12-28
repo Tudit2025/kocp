@@ -21,6 +21,7 @@ namespace Kocp.WeaponGameplay.Samples
         EnemyMarkerHint markers;
         double clockStarted;
         readonly Dictionary<string,Texture2D> icons=new Dictionary<string,Texture2D>();
+        readonly WeaponAttachmentHudCache attachmentHud=new WeaponAttachmentHudCache();
         public PlayerVisualHintSystem VisualHints { get; private set; }
         CombatPlayerVisualSource visualSource;
         WeaponPlayerVisualSource weaponVisualSource;
@@ -70,7 +71,7 @@ namespace Kocp.WeaponGameplay.Samples
             visualSource.ShowVitals=Demo&&Demo.ShowInterface;
             visualSource.IsSelected=Demo&&Demo.View==0;
             weaponVisualSource.Weapons=weapon;weaponVisualSource.ViewCamera=Demo?Demo.Camera:null;
-            weaponVisualSource.ShowCrosshair=Demo&&Demo.ShowInterface&&Demo.View==0&&Demo.Player.CrosshairVisible;
+            weaponVisualSource.ShowCrosshair=Demo&&Demo.ShowInterface&&Demo.View==0&&Demo.Player&&Demo.Player.CrosshairVisible;
             visionHint.ViewCamera=Demo?Demo.Camera:null;
             visionHint.IgnoreRoot=weapon?weapon.transform:null;
             VisualHints.Visible=Demo&&Demo.isActiveAndEnabled&&weapon&&weapon.State!=null;
@@ -84,14 +85,15 @@ namespace Kocp.WeaponGameplay.Samples
         {
             var d=state.Definition;
             if(!icons.TryGetValue(d.id,out var icon)){icon=d.hudIcon?d.hudIcon:Resources.Load<Texture2D>("CombatHud/Weapons/"+d.id);icons[d.id]=icon;}
-            return new CombatHudWeapon(d.id,d.displayName,icon,state.Rounds,state.Reserve,selected,d.capacity);
+            return new CombatHudWeapon(d.id,d.displayName,icon,state.Rounds,state.Reserve,selected,d.capacity,attachmentHud.Read(d));
         }
         void Equip(int slot)
         {
-            if(Demo&&Demo.View==0&&Demo.Player.ControlsEnabled&&(!Demo.Player.Weapons.Combatant||Demo.Player.Weapons.Combatant.Alive))Demo.Player.Weapons.RequestEquipSlot(slot);
+            if(Demo&&Demo.View==0&&Demo.Player&&Demo.Player.ControlsEnabled&&(!Demo.Player.Weapons.Combatant||Demo.Player.Weapons.Combatant.Alive))Demo.Player.CommandSink.Request(Kocp.PlayerControl.PlayerAction.EquipWeapon,Demo.Player.Weapons.SlotIndex(slot));
         }
         public void ResetCombat()
         {
+            if (Demo && Demo.NetworkSession) return;
             foreach(var t in DamageableTarget.Active)t.ResetTarget();
             if(Opponent)Opponent.Firing=false;
         }

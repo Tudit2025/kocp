@@ -46,9 +46,12 @@ for name, (path, references) in list(assemblies.items()):
     assemblies[name] = (path, normalized)
 
 allowed = {
+    'Kocp.Networking.Integration': {'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.ProceduralAnimation', 'Kocp.PlayerControl', 'Kocp.WorldMap', 'Kocp.AI', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Skills', 'Kocp.Skills.Characters', 'Kocp.Throwables', 'Kocp.Throwables.Animation', 'Kocp.WeaponAssets', 'Kocp.Appearance'},
+    'Kocp.Networking.Scenes': {'FishNet.Runtime', 'Kocp.Networking.Integration', 'Kocp.Networking.FishNet', 'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Consumables.Samples', 'Kocp.PlayerControl', 'Kocp.PlayerVisualHints.Combat', 'Kocp.PlayerVisualHints.Weapons', 'Kocp.SceneReview', 'Kocp.Skills.Characters', 'Kocp.Skills.Samples', 'Kocp.Throwables.Samples', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.WeaponGameplay.Samples', 'Kocp.WorldMap', 'Kocp.WorldMap.Samples', 'Kocp.Projectiles', 'Kocp.Projectiles.Presentation', 'Kocp.Audio', 'Kocp.Spatial', 'Kocp.Skills', 'Kocp.Combat.Presentation', 'Unity.InputSystem', 'Kocp.Projectiles.Samples', 'Kocp.Throwables', 'Kocp.Appearance', 'Kocp.WorldMap.Gameplay'},
+    'Kocp.Networking.FishNet': {'FishNet.Runtime', 'Kocp.Networking.Integration', 'Kocp.CharacterMotion', 'Kocp.PlayerControl', 'Kocp.WorldMap'},
     'Kocp.MapPaths': set(),
     'Kocp.Skills': set(),
-    'Kocp.Skills.Characters': {'Kocp.Skills', 'Kocp.Combat', 'Kocp.Health'},
+    'Kocp.Skills.Characters': {'Kocp.Skills', 'Kocp.Combat', 'Kocp.Health', 'Kocp.Spatial'},
     'Kocp.GroundSurfaces': set(),
     'Kocp.Consumables': {'Kocp.Health', 'Kocp.Audio', 'Kocp.Projectiles', 'Kocp.Throwables'},
     'Kocp.Consumables.Characters': {'Kocp.Consumables', 'Kocp.Health', 'Kocp.Audio', 'Kocp.Combat', 'Kocp.CharacterMotion', 'Kocp.ProceduralAnimation', 'Kocp.Throwables', 'Kocp.Throwables.Animation', 'Kocp.Projectiles', 'Kocp.Projectiles.Combat', 'Kocp.Spatial'},
@@ -59,9 +62,9 @@ allowed = {
     'Kocp.Projectiles': {'Kocp.Spatial'},
     'Kocp.Projectiles.Presentation': {'Kocp.Projectiles', 'Kocp.Spatial'},
     'Kocp.Projectiles.Combat': {'Kocp.Projectiles', 'Kocp.Spatial', 'Kocp.Combat', 'Kocp.Health'},
-    'Kocp.PlayerVisualHints.Projectiles': {'Kocp.Projectiles', 'Kocp.Spatial'},
+    'Kocp.PlayerVisualHints.Projectiles': {'Kocp.Projectiles', 'Kocp.Spatial', 'Kocp.Projectiles.Presentation'},
     'Kocp.WorldMap': {'Kocp.Spatial'},
-    'Kocp.WorldMap.Gameplay': {'Kocp.Spatial', 'Kocp.ProceduralAnimation', 'Kocp.Combat', 'Kocp.Combat.Presentation', 'Kocp.Audio', 'Kocp.WorldMap', 'Kocp.AI', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.Throwables'},
+    'Kocp.WorldMap.Gameplay': {'Kocp.Throwables.Combat', 'Kocp.Skills.Characters', 'Kocp.WorldMap.Combat', 'Kocp.Spatial', 'Kocp.ProceduralAnimation', 'Kocp.Combat', 'Kocp.Combat.Presentation', 'Kocp.Audio', 'Kocp.WorldMap', 'Kocp.AI', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.Throwables'},
     'Kocp.WorldMap.Combat': {'Kocp.WorldMap', 'Kocp.Combat'},
     'Kocp.Health': set(),
     'Kocp.Combat': {'Kocp.Health'},
@@ -107,13 +110,13 @@ for name, permitted in allowed.items():
     if unexpected:
         errors.append(f'{name}: forbidden dependencies {sorted(unexpected)}')
 
-composition = {'Kocp.SceneReview', 'Kocp.AI.ParkDemo'}
+composition = {'Kocp.SceneReview', 'Kocp.AI.ParkDemo', 'Kocp.Networking.Scenes'}
 for name, (_, references) in assemblies.items():
     if not name.endswith(('.Samples', '.Tests', '.Editor')):
         if name not in allowed:
             errors.append(f'Runtime assembly has no boundary policy: {name}')
         for dependency in references:
-            if dependency.endswith(('.Samples', '.Tests', '.Editor')):
+            if dependency.endswith(('.Samples', '.Tests', '.Editor')) and not (name == 'Kocp.Networking.Scenes' and dependency.endswith('.Samples')):
                 errors.append(f'Runtime depends on development module: {name} -> {dependency}')
             if name not in composition and dependency in composition:
                 errors.append(f'Runtime depends on scene composition: {name} -> {dependency}')

@@ -143,7 +143,7 @@ namespace Kocp.WeaponGameplay.Tests
                 weapons.ToggleHolster();weapons.SetCommand(true,true,false,aim);yield return null;weapons.SetCommand(false,false,false,aim);
                 Assert.That(weapons.State.Rounds,Is.EqualTo(rounds-1),"Holstered shot rejected");weapons.ToggleHolster();
             }
-            weapons.RequestEquip(0);yield return null;Assert.That(weapons.State.Rounds,Is.EqualTo(Definition("300ss").capacity-1),"Switching must preserve ammo");
+            weapons.RequestEquip(0);for(int f=0;f<35;f++)yield return null;Assert.That(weapons.State.Rounds,Is.EqualTo(Definition("300ss").capacity-1),"Switching must preserve ammo");
             Time.captureDeltaTime=0;yield return new ExitPlayMode();
         }
         [UnityTearDown]
@@ -195,9 +195,10 @@ namespace Kocp.WeaponGameplay.Tests
             int rounds=weapons.State.Rounds,total=rounds+weapons.State.Reserve;Assert.That(weapons.RequestReload(),Is.True);
             for(int f=0;f<300&&weapons.State.MagazineInstalled;f++)yield return null;
             Assert.That(weapons.State.MagazineInstalled,Is.False);weapons.RequestEquip(2);
-            for(int f=0;f<40;f++)yield return null;
+            for(int f=0;f<120&&weapons.IsActionBusy;f++)yield return null;
+            Assert.That(weapons.IsActionBusy,Is.False,"Reload recovery and both switch phases must finish before switching back");
             Assert.That(weapons.CurrentIndex,Is.EqualTo(2));Assert.That(weapons.StateAt(0).Rounds,Is.EqualTo(rounds));Assert.That(weapons.StateAt(0).MagazineInstalled,Is.False);
-            weapons.RequestEquip(0);for(int f=0;f<10;f++)yield return null;
+            weapons.RequestEquip(0);for(int f=0;f<35;f++)yield return null;
             weapons.enabled=false;Assert.That(weapons.Equipped.gameObject.activeSelf,Is.False);Assert.That(animation.PoseModifier,Is.Null);
             weapons.enabled=true;yield return null;Assert.That(weapons.State.MagazineInstalled,Is.False);Assert.That(animation.PoseModifier,Is.SameAs(weapons));
             Assert.That(weapons.RequestReload(),Is.True);for(int f=0;f<400&&weapons.IsReloading;f++)yield return null;

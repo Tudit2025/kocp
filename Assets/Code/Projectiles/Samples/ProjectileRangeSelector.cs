@@ -12,6 +12,8 @@ namespace Kocp.Projectiles.Samples
     public sealed class ProjectileRangeSelector : MonoBehaviour
     {
         public bool Open;
+        public System.Func<string, bool> RequestRemote;
+        public System.Func<bool> RequestTrigger;
         RigidbodyThrowableSpawner spawner;
         ThrowableSampleInput throwing;
         WeaponGameInput weaponInput;
@@ -40,6 +42,7 @@ namespace Kocp.Projectiles.Samples
         public bool Select(ProjectileRecipe recipe)
         {
             if(recipe==null||!recipe.Profile)return false;
+            if (RequestRemote != null) return RequestRemote(recipe.Id);
             if(spawner && recipe.Profile.Family==ProjectileFamily.HandGrenade)
             {
                 if(throwing && throwing.AnimatedThrow && throwing.AnimatedThrow.Busy)return false;
@@ -79,9 +82,17 @@ namespace Kocp.Projectiles.Samples
             {
                 var settings=spawner.NextTriggerSettings??spawner.Prefab.LaunchSettings;
                 if(GUI.Button(new Rect(x+16,y+38,290,32),"INSTANCE TRIGGER: "+settings.Trigger+"  /  V"))
-                    spawner.NextTriggerSettings=settings.Trigger==ProjectileTrigger.Timer?ProjectileLaunchSettings.Contact():ProjectileLaunchSettings.Timed();
+                { if (RequestTrigger != null) RequestTrigger(); else spawner.NextTriggerSettings=settings.Trigger==ProjectileTrigger.Timer?ProjectileLaunchSettings.Contact():ProjectileLaunchSettings.Timed(); }
                 GUI.Label(new Rect(x+16,y+78,290,42),"Design default: timed fuse at hand release.\nTrigger changes affect the next throw only.");
             }
+        }
+        public void PresentSelection(string id)
+        {
+            var recipe = ProjectileCatalog.Load()?.Find(id); if (recipe == null || !recipe.Profile) return;
+            selected = recipe.Profile.Label;
+            if (weapons) weapons.SelectedProjectileId = id;
+            if (spawner && recipe.Profile.Family == ProjectileFamily.HandGrenade)
+            { var prefab = Resources.Load<ThrowableProjectile>("Projectiles/Throwables/" + id); if (prefab) spawner.Prefab = prefab; }
         }
     }
 }

@@ -17,6 +17,20 @@ namespace Kocp.ProceduralAnimation
         static readonly int[] parents = { -1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13 };
         static readonly float[] weights = { 12, 22, 5, 2.5f, 1.5f, .6f, 2.5f, 1.5f, .6f, 7, 3, 1.2f, 7, 3, 1.2f };
 
+        internal RagdollPhysicsRig(HumanoidRigBinding rig, Rigidbody[] bodies, Collider[] colliders, CharacterJoint[] joints)
+        {
+            if (bodies.Length != ids.Length || colliders == null || colliders.Length != ids.Length || joints == null || joints.Length != ids.Length - 1)
+                throw new InvalidOperationException("Incomplete cloned ragdoll ownership.");
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (!bodies[i] || bodies[i].transform != rig[ids[i]].Transform || !colliders[i] || !colliders[i].transform.IsChildOf(bodies[i].transform) ||
+                    (i > 0 && (!joints[i - 1] || joints[i - 1].transform != bodies[i].transform || joints[i - 1].connectedBody != bodies[parents[i]])))
+                    throw new InvalidOperationException("Invalid cloned ragdoll ownership.");
+            }
+            Bodies = bodies; Colliders = colliders; Joints = joints;
+            SetDynamic(false);
+        }
+
         internal RagdollPhysicsRig(HumanoidRigBinding rig, float mass, int layer)
         {
             float size = rig.CreateMetrics().Size;

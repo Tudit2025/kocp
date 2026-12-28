@@ -27,7 +27,7 @@ namespace Kocp.Consumables.Characters
         public int TryTake(ConsumableController actor)
         {
             if (SpaceSource) Space = WorldSpace.Space(SpaceSource);
-            if (taking || !actor || !actor.Target || !actor.Target.Alive || Count <= 0 || Space != WorldSpace.Space(actor.transform)) return 0;
+            if (taking || !actor || !actor.HasSimulationAuthority || !actor.Target || !actor.Target.Alive || Count <= 0 || Space != WorldSpace.Space(actor.transform)) return 0;
             var position = Space?.Nearest(actor.transform.position, transform.position) ?? transform.position;
             if (Vector3.Distance(actor.transform.position, position) > 2) return 0;
             taking = true;
