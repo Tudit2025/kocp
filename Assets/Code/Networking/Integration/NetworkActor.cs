@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Kocp.Inventory;
 using Kocp.AI;
 using Kocp.Appearance;
 using Kocp.CharacterMotion;
@@ -26,6 +27,7 @@ namespace Kocp.Networking
         public readonly GameWeaponController Weapons;
         public readonly SkillActor Skill;
         public readonly ConsumableController Consumables;
+        public readonly BackpackController Backpack;
         public readonly WeaponGameInput Input;
         public readonly ProceduralAnimator Animation;
         public readonly MapEntity Entity;
@@ -62,6 +64,7 @@ namespace Kocp.Networking
             if (Health) Health.HasSimulationAuthority = Health.AutomaticSimulation = authority;
             if (Skill) { Skill.Initialize(); Skill.HasSimulationAuthority = authority; }
             if (Consumables) { Consumables.Initialize(); Consumables.HasSimulationAuthority = authority; }
+            if (player && (Consumables || Weapons || Skill)) Backpack = BackpackController.Attach(root, authority);
             if (Motor)
             {
                 Motor.AutomaticSimulation = authority;
@@ -89,6 +92,7 @@ namespace Kocp.Networking
         public void Submit(NetworkInput input, double now)
         {
             if (!Authority || !Alive) return;
+            if (Input && !Input.GroundCommandsAllowed) { buffer.Clear(); return; }
             var command = input.Command;
             // Clients cannot shoot while another server-owned upper-body action is active.
             if ((Skill && Skill.HandsBusy) || (Consumables && (Consumables.Prepared || Consumables.Busy)))
@@ -109,7 +113,8 @@ namespace Kocp.Networking
                 var request = Skill.RequestRemote; Skill.RequestRemote = null;
                 try { Skill.Recall(); } finally { Skill.RequestRemote = request; }
             }
-            var c = Alive ? buffer.Consume(now, .25) : default;
+            if (Input && !Input.GroundCommandsAllowed) buffer.Clear();
+            var c = Alive && (!Input || Input.GroundCommandsAllowed) ? buffer.Consume(now, .25) : default;
             if (animationSource) animationSource.Command = c;
             if (local != null) local.Submit(c);
             else if (Motor) Motor.SetCommand(c.Movement, c.Facing, c.Sprint, c.Crouch);
@@ -125,9 +130,13 @@ namespace Kocp.Networking
         }
         bool ExecuteAction(NetworkAction action)
         {
-            if (!Authority || !Alive || !Root) return false;
+            if (!Authority || !Alive || !Root || (Input && !Input.GroundCommandsAllowed)) return false;
             switch (action.Kind)
             {
+                case NetworkActionKind.Backpack:
+                    if (!Backpack || string.IsNullOrEmpty(action.Payload) || action.Payload.Length > 512) return false;
+                    try { return Backpack.Execute(JsonUtility.FromJson<BackpackCommand>(action.Payload)); }
+                    catch (ArgumentException) { return false; }
                 case NetworkActionKind.Weapon:
                     if ((Skill && Skill.HandsBusy) || (Consumables && Consumables.Busy)) return false;
                     return local != null && local.Request((PlayerAction)action.Code, action.Argument);
@@ -135,7 +144,7 @@ namespace Kocp.Networking
                     if (!Skill || (Consumables && (Consumables.Prepared || Consumables.Busy))) return false;
                     switch ((SkillCommand)action.Code)
                     {
-                        case SkillCommand.Select: return Skill.Select(action.Argument);
+                        case SkillCommand.Select: return (!Input || Input.TrainingCommandsAllowed) && Skill.Select(action.Argument);
                         case SkillCommand.Prepare: return (!Weapons || Weapons.CanBeginUpperBodyAction) && Skill.Prepare();
                         case SkillCommand.Cancel: Skill.Cancel(); return true;
                         case SkillCommand.Use:
@@ -156,10 +165,18 @@ namespace Kocp.Networking
                         case ConsumableCommand.Confirm: return Consumables.Confirm();
                         case ConsumableCommand.Cancel: Consumables.Cancel(); return true;
                         case ConsumableCommand.Pickup:
+                            if (Backpack) return Backpack.Execute(new BackpackCommand { Action=BackpackAction.Pickup });
                             int count = 0;
                             foreach (var p in new List<ConsumablePickup>(ConsumablePickup.Active)) if (p) count += p.TryTake(Consumables);
                             return count > 0;
                         case ConsumableCommand.Drop:
+                            if (Backpack && item)
+                            {
+                                var key=ConsumableItems.Key(item);
+                                foreach(var stack in Backpack.Bag.Snapshot())if(stack.Item.Equals(key))
+                                    return Backpack.Execute(new BackpackCommand { Action=BackpackAction.Drop, StackId=stack.Id, Amount="1" });
+                                return false;
+                            }
                             if (item && !Consumables.Busy && Consumables.Inventory.Remove(item, 1) > 0)
                             { ConsumablePickup.Create(item, 1, Root.transform.position + Root.transform.forward * .7f + Vector3.up * .1f, Root.transform); return true; }
                             break;
@@ -178,6 +195,8 @@ namespace Kocp.Networking
             var t = Root.transform;
             var weapon = Weapons ? Weapons.Runtime.CaptureReplica() : null;
             if (!privateState && weapon != null) weapon.Reserve = 0;
+            var skill = Skill ? Skill.CaptureReplica() : null;
+            if (!privateState && skill != null) skill.Battery = 0;
             return new NetworkActorState { Id = Id, Owner = Owner, Generation = Generation, Source = Source, Player = Player,
                 Revision = ++revision, Discontinuity = discontinuity, Active = Root.activeSelf, Position = t.position, Rotation = t.rotation,
                 HasMotor = Motor, Motor = Motor ? Motor.CaptureState() : default,
@@ -187,7 +206,9 @@ namespace Kocp.Networking
                 ThrowStock = Launcher != null && privateState ? Launcher.Session.Remaining : 0,
                 ThrowCooldown = Launcher != null ? Launcher.Session.CooldownRemaining : 0,
                 Appearance = Appearance ? Appearance.SaveJson() : null,
-                Skill = Skill ? Skill.CaptureReplica() : null, Consumable = Consumables ? Consumables.CaptureReplica(privateState) : null,
+                Skill = skill, Consumable = Consumables ? Consumables.CaptureReplica(privateState && !Backpack) : null,
+                Backpack = Backpack && privateState ? Backpack.Capture() : null,
+                HasBackpack = Backpack && privateState,
                 Pose = CapturePose(), Colliders = CaptureColliders() };
         }
         NetworkColliderState[] CaptureColliders()
@@ -225,13 +246,14 @@ namespace Kocp.Networking
             blendTo = s.Position; blendRotationTo = s.Rotation;
             if (Entity && Entity.World) blendTo = Entity.World.Nearest(blendFrom, blendTo);
             if (s.Health != null && Health) Health.ApplyReplica(s.Health);
+            if (s.HasBackpack && Backpack) Backpack.Apply(s.Backpack);
             if (Weapons && s.Ammunition != null && s.Ammunition.Length > 0) Weapons.Runtime.ApplyAmmunitionReplica(s.Ammunition);
             if (Weapons && s.WeaponSlots != null) foreach (int index in s.WeaponSlots)
                 if (index >= 0 && index < Weapons.Runtime.Count) Weapons.Loadout.Select(index);
             if (s.Weapon != null && Weapons) Weapons.ApplyReplica(s.Weapon);
             if (carry) carry.Refresh();
             if (s.Skill != null && Skill) Skill.ApplyReplica(s.Skill);
-            if (s.Consumable != null && Consumables) Consumables.ApplyReplica(s.Consumable);
+            if (s.Consumable != null && Consumables) Consumables.ApplyReplica(s.Consumable, !Backpack);
             if (Launcher) Launcher.Session.ApplyReplica(s.ThrowStock, s.ThrowCooldown);
             if (s.HasMotor && Motor) Motor.RestoreState(s.Motor);
             else Root.transform.SetPositionAndRotation(s.Position, s.Rotation);

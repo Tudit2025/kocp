@@ -29,4 +29,4 @@ Use finalize_assets.py with the workflow Python environment when reprocessing
 existing raw output. Do not treat removed raw images as a persistent input;
 regenerate them first. Keep workflows and source references; remove contact
 sheets, runtime screenshots, run receipts and one-run verification summaries
-after review. See Docs/weapon-asset-production-standard.md.
+after review. See Docs/standards/weapon-asset-production-standard.md.

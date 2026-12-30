@@ -21,6 +21,7 @@ namespace Kocp.Skills.Samples
         ConsumableController consumables;
         bool Request(SkillCommand command, int argument = 0)
         {
+            if (command == SkillCommand.Select && Player && !Player.TrainingCommandsAllowed) return false;
             if (Actor.RequestRemote != null) return Actor.RequestRemote(command, argument);
             switch (command)
             {
@@ -38,7 +39,7 @@ namespace Kocp.Skills.Samples
         {
             if(!Actor||!Player)return;
             var k=Keyboard.current; var m=Mouse.current;
-            if(k==null||m==null||!Player.ControlsEnabled||!Player.PointerCaptured||!Actor.Owner||!Actor.Owner.Alive)
+            if(k==null||m==null||!Player.ControlsAvailable||!Player.PointerCaptured||!Actor.Owner||!Actor.Owner.Alive)
             {Request(SkillCommand.Cancel); Player.SetActionBlock(this,false); hold=0;handled=true;mouseReady=false; return;}
             if(consumables&&(consumables.Prepared||consumables.Busy))
             {Request(SkillCommand.Cancel);if(Actor.Mode==SkillDelivery.HandService)Request(SkillCommand.Recall);Player.SetActionBlock(this,false);return;}
@@ -56,7 +57,7 @@ namespace Kocp.Skills.Samples
             }
             KeyControl[] keys={k.digit4Key,k.digit5Key,k.digit6Key,k.digit7Key,k.digit8Key,k.digit9Key};
             for(int i=0;i<keys.Length;i++)if(keys[i].wasPressedThisFrame)Request(SkillCommand.Select,i);
-            if(Actor.HasSimulationAuthority&&TrainingSupply&&k.f11Key.wasPressedThisFrame)Actor.Session.Supply(100);
+            if(Actor.HasSimulationAuthority&&TrainingSupply&&Player.TrainingCommandsAllowed&&k.f11Key.wasPressedThisFrame)Actor.Session.Supply(100);
             if(k.jKey.wasPressedThisFrame)
             {
                 hold=0;handled=false;

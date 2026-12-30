@@ -51,6 +51,7 @@ namespace Kocp.AI.ParkDemo
         }
         public void ResetEncounter()
         {
+            if (Review && Review.Player && !Review.Player.TrainingCommandsAllowed) return;
             if (spawns == null) return;
             foreach (var brain in Guards) if (brain) brain.enabled = false;
             if (Review && Review.Player)

@@ -14,6 +14,8 @@ namespace Kocp.SceneReview
     {
         [Min(0)] public float HudSessionDuration = 25 * 60;
         double clockStarted;
+        // The composition supplies a read-only clock; this remains the only writer of the HUD timer.
+        public Func<float> RemainingSecondsSource { get; set; }
         public ParkVisualReview Review { get; private set; }
         public PlayerCombatHud View { get; private set; }
         readonly int[] indices = { -1, -1, -1 };
@@ -38,7 +40,7 @@ namespace Kocp.SceneReview
 
         public void SelectSlot(int slot)
         {
-            if (!Review || !Review.isActiveAndEnabled || !Review.Player || !Review.FollowPlayer || Review.InspectPlayer || !Review.Player.ControlsEnabled) return;
+            if (!Review || !Review.isActiveAndEnabled || !Review.Player || !Review.FollowPlayer || Review.InspectPlayer || !Review.Player.ControlsAvailable) return;
             var weapons = Review.Player.Weapons;
             if (!weapons || !weapons.isActiveAndEnabled || (weapons.Combatant && !weapons.Combatant.Alive)) return;
             int index = IndexAt(slot);
@@ -63,9 +65,9 @@ namespace Kocp.SceneReview
             if (!View || !Review || !Review.Player || !Review.Player.Weapons || Review.Player.Weapons.State == null) return;
             var weapons = Review.Player.Weapons;
             for (int i = 0; i < indices.Length; i++) indices[i] = weapons.SlotIndex(i);
-            View.RemainingSeconds = Mathf.Max(0, HudSessionDuration - (float)(Time.timeAsDouble - clockStarted));
+            View.RemainingSeconds = Mathf.Max(0, RemainingSecondsSource != null ? RemainingSecondsSource() : HudSessionDuration - (float)(Time.timeAsDouble - clockStarted));
             View.Heading = Review.View ? Review.View.transform.eulerAngles.y : 0;
-            View.CanInteract = Review.isActiveAndEnabled && Review.FollowPlayer && !Review.InspectPlayer && Review.Player.ControlsEnabled &&
+            View.CanInteract = Review.isActiveAndEnabled && Review.FollowPlayer && !Review.InspectPlayer && Review.Player.ControlsAvailable &&
                 !Review.Player.PointerCaptured && (!weapons.Combatant || weapons.Combatant.Alive);
             View.ShowWeapon = !weapons.Holstered;
             View.SetWeapon(Read(weapons.State, true));

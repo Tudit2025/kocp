@@ -13,6 +13,30 @@ namespace Kocp.Networking.Tests
 {
     public sealed class NetworkingBoundaryTests
     {
+        sealed class FlowPolicy : IPlayerCommandPolicy
+        {
+            public bool GroundCommandsAllowed { get; set; }
+            public bool TrainingCommandsAllowed => false;
+        }
+        [Test] public void ServerDriverClearsBufferedInputWhenFlowRevokesGroundActions()
+        {
+            var root = new GameObject("Server flow capabilities");
+            try
+            {
+                var motor = root.AddComponent<CharacterMotor>();
+                var input = root.AddComponent<WeaponGameInput>(); input.Motor = motor;
+                var actor = new NetworkActor(root, 1, 1, "flow", true, true);
+                var policy = new FlowPolicy { GroundCommandsAllowed = true }; input.AddCommandPolicy(policy);
+                actor.Submit(new NetworkInput { Command = new PlayerCommand { Movement = Vector3.forward, Facing = Vector3.forward } }, 1);
+                actor.Drive(1.01); Assert.That(motor.CaptureState().Movement, Is.EqualTo(Vector3.forward));
+                policy.GroundCommandsAllowed = false; actor.Drive(1.02);
+                Assert.That(motor.CaptureState().Movement, Is.EqualTo(Vector3.zero));
+                actor.Submit(new NetworkInput { Command = new PlayerCommand { Movement = Vector3.forward, Facing = Vector3.forward } }, 1.025);
+                policy.GroundCommandsAllowed = true; actor.Drive(1.03);
+                Assert.That(motor.CaptureState().Movement, Is.EqualTo(Vector3.zero), "Resuming cannot replay buffered old-life input.");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
         [Test]
         public void FrameEdgesSurviveUntilOneTickAndInputExpires()
         {

@@ -30,5 +30,5 @@ Optional fresh review: Slot23ReviewCapture.Run in isolated Unity, followed by
 python Tools/Weapons/Slot23/build_review.py. KOCP_SLOT23_REVIEW selects capture
 output. Remove completed review HTML, images and audition mixes afterward.
 
-Canonical contracts: Docs/weapon-asset-production-standard.md,
-Docs/weapon-animation-standard.md, Docs/weapon-game-integration-standard.md.
+Canonical contracts: Docs/standards/weapon-asset-production-standard.md,
+Docs/standards/weapon-animation-standard.md, Docs/standards/weapon-game-integration-standard.md.

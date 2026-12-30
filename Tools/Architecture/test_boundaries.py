@@ -59,6 +59,11 @@ class BoundaryPolicyTests(unittest.TestCase):
     def test_current_project(self):
         self.check()
 
+    def test_match_flow_cannot_acquire_engine_references(self):
+        self.change('Assets/Code/MatchFlow/Runtime/Kocp.MatchFlow.asmdef',
+                    lambda text: text.replace('"noEngineReferences": true', '"noEngineReferences": false'),
+                    'MatchFlow must remain engine-independent')
+
     def test_unregistered_scene_is_rejected(self):
         path = self.project / 'Assets/Scenes/Unregistered.unity'
         try:

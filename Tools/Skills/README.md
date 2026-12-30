@@ -1,7 +1,7 @@
 # Skill base prototypes
 
 For the playable version, open `Assets/Game/Skills/SkillTraining.unity` and see
-`Docs/skill-system.md`. Run `build-runtime.ps1 -CopyBack` to build its definitions,
+`Docs/guides/skill-system.md`. Run `build-runtime.ps1 -CopyBack` to build its definitions,
 scene and focused tests; this does not regenerate the art described below.
 
 Six original tactical device studies: shield generator, powered breaching hammer,

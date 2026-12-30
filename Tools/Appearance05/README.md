@@ -1,6 +1,6 @@
 # Body05 wardrobe authoring
 
-The canonical contract is [character-appearance-standard.md](../../Docs/character-appearance-standard.md).
+The canonical contract is [character-appearance-standard.md](../../Docs/standards/character-appearance-standard.md).
 
 `build_clothes.py` fits all 13 stable wardrobe choices to Body05 and writes the
 maintained `clothes.json` authoring input. It uses Python/NumPy and the existing
@@ -25,7 +25,7 @@ identities. The Body05 base must be rebuilt before refitting if its anatomy chan
 The build also owns the shared character pixel surface library and material tokens.
 Canvas, denim and tactical cloth can be selected independently of diffuse color;
 the browser preview loads the authored pattern, normal, response and skin maps.
-See [character-pixel-surfaces.md](../../Docs/character-pixel-surfaces.md).
+See [character-pixel-surfaces.md](../../Docs/standards/character-pixel-surfaces.md).
 
 The foot correction is authored in `CharacterBody05/stylize.py` and the footwear
 support-line contours in `build_clothes.py`. `review_feet.py` compares the current

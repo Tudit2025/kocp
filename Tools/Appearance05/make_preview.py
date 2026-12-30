@@ -46,8 +46,8 @@ template=template[:start]+'''<div class="panel"><strong>Body05 衣装标准</str
 template=template.replace('<button id="briefs" class="active">内衣遮罩</button>','<button id="briefs" class="active" style="display:none">内衣遮罩</button>')
 template=template.replace('clay:false','clay:true')
 template=template.replace('<button id="clay">体块检查</button>','<button id="clay" class="active">体块检查</button>')
-template=template.replace('<a href="../../Assets/Art/Characters/Body05/Body05.obj" download>下载低面数 OBJ</a> · <a href="../../Assets/Art/Characters/Body05/Body05.glb" download>下载带绑定 GLB</a> · <a href="../../Docs/character-body05.md">尺寸与制作说明</a>',
-                          '<a href="../../Assets/Scenes/AppearanceWardrobe.unity">Unity 衣柜场景</a> · <a href="../../Assets/Game/Appearance05/Character05_Appearance.prefab">着装角色 Prefab</a> · <a href="../../Docs/character-appearance-standard.md">衣装规格</a>')
+template=template.replace('<a href="../../Assets/Art/Characters/Body05/Body05.obj" download>下载低面数 OBJ</a> · <a href="../../Assets/Art/Characters/Body05/Body05.glb" download>下载带绑定 GLB</a> · <a href="../../Docs/guides/character-body05.md">尺寸与制作说明</a>',
+                          '<a href="../../Assets/Scenes/AppearanceWardrobe.unity">Unity 衣柜场景</a> · <a href="../../Assets/Game/Appearance05/Character05_Appearance.prefab">着装角色 Prefab</a> · <a href="../../Docs/standards/character-appearance-standard.md">衣装规格</a>')
 # Use a vertex color stream so all material groups can share this inspection draw.
 template=template.replace('function buffers(p,n,r=p){','function buffers(p,n,r=p,c=null){')
 template=template.replace('br=gl.createBuffer();','br=gl.createBuffer(),bc=gl.createBuffer();')

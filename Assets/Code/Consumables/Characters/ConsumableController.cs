@@ -23,6 +23,7 @@ namespace Kocp.Consumables.Characters
         [Range(1, ThrowBallistics.DefaultRange)] public float MaximumThrowRange = ThrowBallistics.DefaultRange;
         public float ThrowRange => Mathf.Clamp(MaximumThrowRange, 1, ThrowBallistics.DefaultRange);
         public ConsumableInventory Inventory { get; } = new ConsumableInventory();
+        public bool ExternalDeathSettlement { get; set; }
         public ConsumableDefinition Prepared { get; private set; }
         public bool UsingMedical { get; private set; }
         public bool Busy => replicaBusy || UsingMedical || (ThrowAnimation && ThrowAnimation.Busy);
@@ -40,6 +41,7 @@ namespace Kocp.Consumables.Characters
         {
             if (bound) return;
             if (!Catalog) Catalog = ConsumableCatalog.Load();
+            Inventory.Register(Catalog);
             if (!Target) Target = GetComponent<DamageableTarget>();
             if (!Animation) Animation = GetComponent<ProceduralAnimator>();
             if (!Motor) Motor = GetComponent<CharacterMotor>();
@@ -178,6 +180,7 @@ namespace Kocp.Consumables.Characters
         {
             if (!HasSimulationAuthority) return;
             Cancel(); int i = 0;
+            if (ExternalDeathSettlement) return;
             foreach (var stack in Inventory.Drain())
             {
                 float angle = i++ * 2.399963f;
@@ -219,12 +222,12 @@ namespace Kocp.Consumables.Characters
         public ConsumableReplicaState CaptureReplica(bool includeInventory) => new ConsumableReplicaState {
             Prepared = Prepared ? Prepared.Id : null, Medical = UsingMedical, Busy = Busy, Progress = Progress,
             Inventory = includeInventory ? Inventory.CaptureReplica() : null };
-        public void ApplyReplica(ConsumableReplicaState s)
+        public void ApplyReplica(ConsumableReplicaState s, bool includeInventory = true)
         {
             if (HasSimulationAuthority) throw new InvalidOperationException("Cannot overwrite authoritative consumables.");
             if (s == null || !float.IsFinite(s.Progress) || s.Progress < 0 || s.Progress > 1) throw new ArgumentException("Invalid consumable replica.");
             Initialize();
-            if (s.Inventory != null) Inventory.ApplyReplica(Catalog, s.Inventory);
+            if (includeInventory && s.Inventory != null) Inventory.ApplyReplica(Catalog, s.Inventory);
             var item = Array.Find(Catalog.Items, x => x && x.Id == s.Prepared);
             if (Prepared != item)
             {

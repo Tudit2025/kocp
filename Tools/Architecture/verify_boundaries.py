@@ -26,7 +26,7 @@ for path in (ROOT / 'Assets').rglob('*.asmdef'):
 for path in CODE.rglob('*.asmref'):
     errors.append(f'Assembly redirect bypasses module boundary: {path.relative_to(ROOT)}')
 
-for module in ('Health', 'Skills'):
+for module in ('Health', 'Skills', 'MatchFlow'):
     if 'Kocp.' + module in assemblies:
         definition = json.loads(assemblies['Kocp.' + module][0].read_text(encoding='utf-8-sig'))
         if not definition.get('noEngineReferences', False):
@@ -46,14 +46,21 @@ for name, (path, references) in list(assemblies.items()):
     assemblies[name] = (path, normalized)
 
 allowed = {
-    'Kocp.Networking.Integration': {'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.ProceduralAnimation', 'Kocp.PlayerControl', 'Kocp.WorldMap', 'Kocp.AI', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Skills', 'Kocp.Skills.Characters', 'Kocp.Throwables', 'Kocp.Throwables.Animation', 'Kocp.WeaponAssets', 'Kocp.Appearance'},
-    'Kocp.Networking.Scenes': {'FishNet.Runtime', 'Kocp.Networking.Integration', 'Kocp.Networking.FishNet', 'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Consumables.Samples', 'Kocp.PlayerControl', 'Kocp.PlayerVisualHints.Combat', 'Kocp.PlayerVisualHints.Weapons', 'Kocp.SceneReview', 'Kocp.Skills.Characters', 'Kocp.Skills.Samples', 'Kocp.Throwables.Samples', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.WeaponGameplay.Samples', 'Kocp.WorldMap', 'Kocp.WorldMap.Samples', 'Kocp.Projectiles', 'Kocp.Projectiles.Presentation', 'Kocp.Audio', 'Kocp.Spatial', 'Kocp.Skills', 'Kocp.Combat.Presentation', 'Unity.InputSystem', 'Kocp.Projectiles.Samples', 'Kocp.Throwables', 'Kocp.Appearance', 'Kocp.WorldMap.Gameplay'},
+    'Kocp.Inventory.Characters': {'Kocp.WeaponGameplay', 'Kocp.Combat', 'Kocp.Skills.Characters', 'Kocp.PlayerControl', 'Kocp.Operations', 'Kocp.Skills', 'Kocp.Spatial', 'Kocp.Consumables', 'Kocp.WorldMap', 'Kocp.Consumables.Characters', 'Kocp.WeaponGameplay.Characters'},
+    'Kocp.Operations': set(),
+    'Kocp.Operations.Unity': {'Kocp.Operations'},
+    'Kocp.MatchFlow': set(),
+    'Kocp.MatchFlow.Unity': {'Kocp.MatchFlow'},
+    'Kocp.MatchFlow.Integration': {'Kocp.MatchFlow', 'Kocp.MatchFlow.Unity', 'Kocp.Combat', 'Kocp.PlayerControl'},
+    'Kocp.MatchFlow.Scenes': {'Kocp.MatchFlow', 'Kocp.MatchFlow.Unity', 'Kocp.SceneReview'},
+    'Kocp.Networking.Integration': {'Kocp.Operations', 'Kocp.Inventory.Characters', 'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.ProceduralAnimation', 'Kocp.PlayerControl', 'Kocp.WorldMap', 'Kocp.AI', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Skills', 'Kocp.Skills.Characters', 'Kocp.Throwables', 'Kocp.Throwables.Animation', 'Kocp.WeaponAssets', 'Kocp.Appearance'},
+    'Kocp.Networking.Scenes': {'Kocp.Operations', 'Kocp.Inventory.Characters', 'FishNet.Runtime', 'Kocp.Networking.Integration', 'Kocp.Networking.FishNet', 'Kocp.CharacterMotion', 'Kocp.Combat', 'Kocp.Consumables', 'Kocp.Consumables.Characters', 'Kocp.Consumables.Samples', 'Kocp.PlayerControl', 'Kocp.PlayerVisualHints.Combat', 'Kocp.PlayerVisualHints.Weapons', 'Kocp.SceneReview', 'Kocp.Skills.Characters', 'Kocp.Skills.Samples', 'Kocp.Throwables.Samples', 'Kocp.WeaponGameplay', 'Kocp.WeaponGameplay.Characters', 'Kocp.WeaponGameplay.Samples', 'Kocp.WorldMap', 'Kocp.WorldMap.Samples', 'Kocp.Projectiles', 'Kocp.Projectiles.Presentation', 'Kocp.Audio', 'Kocp.Spatial', 'Kocp.Skills', 'Kocp.Combat.Presentation', 'Unity.InputSystem', 'Kocp.Projectiles.Samples', 'Kocp.Throwables', 'Kocp.Appearance', 'Kocp.WorldMap.Gameplay'},
     'Kocp.Networking.FishNet': {'FishNet.Runtime', 'Kocp.Networking.Integration', 'Kocp.CharacterMotion', 'Kocp.PlayerControl', 'Kocp.WorldMap'},
     'Kocp.MapPaths': set(),
-    'Kocp.Skills': set(),
+    'Kocp.Skills': {'Kocp.Operations'},
     'Kocp.Skills.Characters': {'Kocp.Skills', 'Kocp.Combat', 'Kocp.Health', 'Kocp.Spatial'},
     'Kocp.GroundSurfaces': set(),
-    'Kocp.Consumables': {'Kocp.Health', 'Kocp.Audio', 'Kocp.Projectiles', 'Kocp.Throwables'},
+    'Kocp.Consumables': {'Kocp.Operations', 'Kocp.Health', 'Kocp.Audio', 'Kocp.Projectiles', 'Kocp.Throwables'},
     'Kocp.Consumables.Characters': {'Kocp.Consumables', 'Kocp.Health', 'Kocp.Audio', 'Kocp.Combat', 'Kocp.CharacterMotion', 'Kocp.ProceduralAnimation', 'Kocp.Throwables', 'Kocp.Throwables.Animation', 'Kocp.Projectiles', 'Kocp.Projectiles.Combat', 'Kocp.Spatial'},
     'Kocp.Audio': set(),
     'Kocp.Audio.Footsteps': {'Kocp.Audio', 'Kocp.Spatial'},
@@ -79,7 +86,7 @@ allowed = {
     'Kocp.AI': {'Kocp.Spatial', 'Kocp.Vision'},
     'Kocp.PlayerVisualHints.Vision': {'Kocp.Vision', 'Kocp.PlayerVisualHints', 'Unity.ugui', 'Unity.RenderPipelines.Core.Runtime', 'Unity.RenderPipelines.Universal.Runtime'},
     'Kocp.Appearance': {'Unity.RenderPipelines.Core.Runtime', 'Unity.RenderPipelines.Universal.Runtime'},
-    'Kocp.WeaponGameplay': {'Kocp.Spatial', 'Kocp.WeaponAssets', 'Kocp.Combat', 'Kocp.Projectiles'},
+    'Kocp.WeaponGameplay': {'Kocp.Operations', 'Kocp.Spatial', 'Kocp.WeaponAssets', 'Kocp.Combat', 'Kocp.Projectiles'},
     'Kocp.WeaponGameplay.Standalone.Tests': {'Kocp.WeaponGameplay', 'Kocp.WeaponAssets', 'Kocp.Combat'},
     'Kocp.Throwables.Combat': {'Kocp.Throwables', 'Kocp.Combat'},
     'Kocp.PlayerVisualHints.Combat': {'Kocp.Spatial', 'Kocp.PlayerVisualHints', 'Kocp.Combat', 'Kocp.Vision', 'Kocp.PlayerVisualHints.Vision'},
@@ -110,7 +117,7 @@ for name, permitted in allowed.items():
     if unexpected:
         errors.append(f'{name}: forbidden dependencies {sorted(unexpected)}')
 
-composition = {'Kocp.SceneReview', 'Kocp.AI.ParkDemo', 'Kocp.Networking.Scenes'}
+composition = {'Kocp.SceneReview', 'Kocp.AI.ParkDemo', 'Kocp.Networking.Scenes', 'Kocp.MatchFlow.Scenes'}
 for name, (_, references) in assemblies.items():
     if not name.endswith(('.Samples', '.Tests', '.Editor')):
         if name not in allowed:

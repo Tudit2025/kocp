@@ -1,6 +1,6 @@
 # Weapon production tools
 
-Read the [asset](../../Docs/weapon-asset-production-standard.md), [animation](../../Docs/weapon-animation-standard.md), [gameplay](../../Docs/weapon-game-integration-standard.md) and [audio](../../Docs/weapon-audio-standard.md) standards. The catalog contains 12 original weapons and nine supplemental entries.
+Read the [asset](../../Docs/standards/weapon-asset-production-standard.md), [animation](../../Docs/standards/weapon-animation-standard.md), [gameplay](../../Docs/standards/weapon-game-integration-standard.md) and [audio](../../Docs/standards/weapon-audio-standard.md) standards. The catalog contains 12 original weapons and nine supplemental entries.
 
 | Task | Command from project root |
 | --- | --- |

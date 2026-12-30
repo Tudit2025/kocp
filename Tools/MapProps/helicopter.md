@@ -1,7 +1,7 @@
 # Static utility helicopter
 
 `Assets/Art/MapProps/Prefabs/Urban/P_uh60_Parked.prefab` is a parked,
-UH-60-inspired utility helicopter. Follow the [map prop standard](../../Docs/map-prop-production-standard.md).
+UH-60-inspired utility helicopter. Follow the [map prop standard](../../Docs/standards/map-prop-production-standard.md).
 The authoritative recipe is `Assets/Editor/MapProps/ScenePropHelicopter.cs`;
 `catalog.json` declares its 6,500–22,000 visible-triangle budget.
 

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
+using Kocp.Inventory;
+using Kocp.Operations;
 using Kocp.Consumables;
 using Kocp.Consumables.Characters;
 using Kocp.Projectiles;
@@ -14,12 +17,15 @@ namespace Kocp.Networking.Scenes
     [Serializable] public struct NetworkPickup
     { public int Id, Count; public string Item; public Vector3 Position; }
     [Serializable] public sealed class NetworkEffectsState
-    { public uint Revision; public NetworkFlight[] Flights, Areas; public NetworkPickup[] Pickups; }
+    { public uint Revision; public NetworkFlight[] Flights, Areas; public NetworkPickup[] Pickups; public NetworkResource[] Resources; }
+    [Serializable] public struct NetworkResource
+    { public int Id,Item; public string Table,Amount; public Vector3 Position; }
     public sealed class NetworkWorldEffects
     {
         readonly NetworkContent content;
         readonly Dictionary<int, ProjectileVisualWorld.FlightVisual> flights = new Dictionary<int, ProjectileVisualWorld.FlightVisual>();
         readonly Dictionary<int, ConsumablePickup> pickups = new Dictionary<int, ConsumablePickup>();
+        readonly Dictionary<int, ResourcePickup> resources = new Dictionary<int, ResourcePickup>();
         readonly HashSet<int> resolved = new HashSet<int>();
         readonly Dictionary<int, SightVolumes.Volume> smoke = new Dictionary<int, SightVolumes.Volume>();
         readonly HashSet<int> areaSeen = new HashSet<int>();
@@ -34,7 +40,9 @@ namespace Kocp.Networking.Scenes
                 Profile = Array.IndexOf(content.Projectiles, a.Source.Profile), Owner = OwnerId(a.Source.Owner), Position = a.Source.Position,
                 Remaining = a.Remaining, Radius = a.Source.Payload.Radius }).ToArray(),
             Pickups = ConsumablePickup.Active.Where(p => p && p.Item && p.Count > 0).Select(p => new NetworkPickup {
-                Id = p.GetInstanceID(), Item = p.Item.Id, Count = p.Count, Position = p.transform.position }).ToArray() };
+                Id = p.GetInstanceID(), Item = p.Item.Id, Count = p.Count, Position = p.transform.position }).ToArray(),
+            Resources = ResourcePickup.Active.Where(p => p && p.Authority && p.Amount > 0).Select(p => new NetworkResource {
+                Id=p.GetInstanceID(),Item=p.Item.Id,Table=p.Item.Table,Amount=p.Amount.ToString(CultureInfo.InvariantCulture),Position=p.transform.position }).ToArray() };
         int OwnerId(Transform source)
         {
             if (source && Scene != null) foreach (var a in Scene.Actors.Values)
@@ -66,6 +74,17 @@ namespace Kocp.Networking.Scenes
                 pickup.Count = p.Count; pickup.transform.position = p.Position;
             }
             foreach (var id in pickups.Keys.ToArray()) if (!live.Contains(id)) { if (pickups[id]) UnityEngine.Object.Destroy(pickups[id].gameObject); pickups.Remove(id); }
+            live.Clear();
+            foreach(var p in state.Resources ?? Array.Empty<NetworkResource>())
+            {
+                live.Add(p.Id);decimal amount=decimal.Parse(p.Amount,CultureInfo.InvariantCulture);
+                if(!resources.TryGetValue(p.Id,out var pickup)||!pickup)
+                {pickup=ResourcePickup.Create(new ItemKey(p.Table,p.Item),amount,p.Position,Owner(-1),catalog,false);resources[p.Id]=pickup;}
+                pickup.ApplyAmount(amount);pickup.transform.position=p.Position;
+                pickup.GetComponent<Kocp.WorldMap.MapEntity>()?.NotifyPositionChanged();
+            }
+            foreach(var id in resources.Keys.ToArray())if(!live.Contains(id))
+            {if(resources[id]){resources[id].gameObject.SetActive(false);UnityEngine.Object.Destroy(resources[id].gameObject);}resources.Remove(id);}
             live.Clear(); var areas = new List<ProjectileVisualWorld.AreaVisual>();
             foreach (var a in state.Areas ?? Array.Empty<NetworkFlight>())
             {
@@ -89,6 +108,8 @@ namespace Kocp.Networking.Scenes
                 ProjectileVisualWorld.Current.PresentRemoteAreas(null);
             }
             foreach (var pickup in pickups.Values) if (pickup) UnityEngine.Object.Destroy(pickup.gameObject);
+            foreach (var pickup in resources.Values) if (pickup) UnityEngine.Object.Destroy(pickup.gameObject);
+            resources.Clear();
             flights.Clear(); pickups.Clear(); resolved.Clear(); areaSeen.Clear();
         }
         public void Resolve(int id, int profile, Vector3 position, bool explode)

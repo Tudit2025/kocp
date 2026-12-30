@@ -1,6 +1,6 @@
 # Vegetation review tools
 
-The maintained [controller contract](../../Docs/dynamic-grass-controller.md) describes wind, 64 interactor slots, lifecycle and current limits. Inspect the live result in ParkPrototype03.
+The maintained [controller contract](../../Docs/guides/dynamic-grass-controller.md) describes wind, 64 interactor slots, lifecycle and current limits. Inspect the live result in ParkPrototype03.
 
 `Tools > KOCP > Vegetation > Build Dynamic Grass Demo` creates an unsaved demo and fresh frames under `Temp/DynamicGrassFrames`. `python Tools/Vegetation/export_demo.py` encodes them with FFmpeg. The movie/GIF, HTML page and previous validation results are disposable; regenerate them for the revision under review.
 

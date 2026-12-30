@@ -20,5 +20,5 @@ powershell -File Tools/ParkPrototype03/build.ps1 -CopyBack -CaptureRuntimePrevie
 
 The isolated build verifies body/hit zones, appearance, movement, AI, weapon
 filters and death/reset before copying declared outputs. Runtime captures and
-old result XML are disposable. See Docs/system-boundaries.md and
-Docs/world-map-system.md for composition and spatial contracts.
+old result XML are disposable. See Docs/standards/system-boundaries.md and
+Docs/guides/world-map-system.md for composition and spatial contracts.

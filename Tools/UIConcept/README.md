@@ -79,4 +79,4 @@ The lower skill-plus-weapon rectangle is centered as a whole about the compass: 
 
 ## Unity runtime integration (2026-12-17)
 
-The approved composition is now implemented in the Unity runtime, replacing the old combat panels in ParkVisualReview and CharacterDemo. See `Docs/UI/RuntimeHud.md` for state mappings and the skill-calibration data limitation. Run `Tools/UIConcept/validate-runtime.ps1 -Capture` to validate and capture the real game view. Final screenshots are in `output/ui-runtime/`.
+The approved composition is now implemented in the Unity runtime, replacing the old combat panels in ParkVisualReview and CharacterDemo. See `Docs/guides/RuntimeHud.md` for state mappings and the skill-calibration data limitation. Run `Tools/UIConcept/validate-runtime.ps1 -Capture` to validate and capture the real game view. Final screenshots are in `output/ui-runtime/`.

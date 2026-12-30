@@ -15,6 +15,7 @@ namespace Kocp.PlayerControl
 
         public void Submit(PlayerCommand command)
         {
+            if (!source.GroundCommandsAllowed) { Stop(); return; }
             if (!command.IsValid) return;
             if (source.Motor) source.Motor.SetCommand(command.Movement, command.Facing, command.Sprint, command.Crouch);
             if (!source.Weapons) return;
@@ -23,6 +24,7 @@ namespace Kocp.PlayerControl
         }
         public bool Request(PlayerAction action, int argument = 0)
         {
+            if (!source.GroundCommandsAllowed) return false;
             var weapons = source.Weapons;
             if (!weapons || (weapons.Combatant && !weapons.Combatant.Alive)) return false;
             switch (action)
@@ -43,10 +45,10 @@ namespace Kocp.PlayerControl
                     }
                     return nearest && nearest.TryEquip(weapons);
                 case PlayerAction.RefillTrainingAmmo:
-                    if (!allowTraining) return false;
+                    if (!allowTraining || !source.TrainingCommandsAllowed) return false;
                     weapons.Initialize(); weapons.State.RefillReserve(weapons.State.Definition.capacity * 3); return true;
                 case PlayerAction.ResetTrainingTargets:
-                    if (!allowTraining) return false;
+                    if (!allowTraining || !source.TrainingCommandsAllowed) return false;
                     foreach (var target in source.Targets) if (target) target.ResetTarget();
                     return true;
                 default: return false;

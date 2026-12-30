@@ -53,5 +53,5 @@ its declared sample/module outputs, preserving tuned definitions/prefab data
 and GUIDs. It does not require retaining old screenshots or test XML.
 Verify spawn failure, inventory conservation, unique release, cooldown,
 owner exclusion, thin walls, pooling, cancellation and periodic-space reuse.
-See Docs/procedural-throw-animation.md and PlayerVisualHints/README.txt.
+See Docs/guides/procedural-throw-animation.md and PlayerVisualHints/README.txt.
 Networking and persistent inventory are external responsibilities.

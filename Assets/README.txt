@@ -17,5 +17,5 @@ Preview-named meshes/materials can be live editor or prefab dependencies;
 never delete them by name alone. Rendered review images are disposable.
 
 Canonical English documentation: Docs/README.md.
-Retention and isolated production workflow: Docs/asset-maintenance.md.
-Runtime ownership: Docs/system-boundaries.md.
+Retention and isolated production workflow: Docs/standards/asset-maintenance.md.
+Runtime ownership: Docs/standards/system-boundaries.md.

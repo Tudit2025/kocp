@@ -220,7 +220,7 @@ namespace Kocp.Skills.Characters
                 else target.ApplyHit(HitZone.UpperChest,amount,3,(WorldSpace.Nearest(transform,origin,target.transform.position)-origin).normalized);
                 ShowBeam(origin,WorldSpace.Nearest(transform,origin,target.ZoneCenter(0))); return true;
             });
-            if(!ok && Session.Battery+ .00001f<cost) Recall();
+            if(!ok && !Session.CanAfford(cost)) Recall();
             return ok;
         }
         DamageableTarget ChooseTarget(Vector3 origin,bool friendly,bool manual)

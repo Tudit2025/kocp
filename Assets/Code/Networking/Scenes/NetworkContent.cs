@@ -8,7 +8,7 @@ namespace Kocp.Networking.Scenes
     public struct NetworkSceneContent { public string Path, Fingerprint; public bool Gameplay; }
     public sealed class NetworkContent : ScriptableObject
     {
-        public const int Protocol = 1;
+        public const int Protocol = 2;
         public GameObject WorldPrefab;
         public NetworkSceneContent[] Scenes;
         public ProjectileProfile[] Projectiles;

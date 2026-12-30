@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Kocp.Operations;
 
 namespace Kocp.WeaponGameplay
 {
@@ -10,7 +11,16 @@ namespace Kocp.WeaponGameplay
         public readonly WeaponDefinition Definition;
         bool disposed;
         public int Rounds { get; private set; }
-        public int Reserve { get; private set; }
+        int standaloneReserve;
+        ResourceBag bag;
+        ItemKey ammunition;
+        public int Reserve => bag == null ? standaloneReserve : (int)bag.Count(ammunition);
+        public void BindInventory(ResourceBag inventory,int resourceId)
+        {
+            if(inventory==null||resourceId<1||resourceId>5)throw new ArgumentException("Invalid ammunition inventory.");
+            bag=inventory;ammunition=new ItemKey("Resource",resourceId);standaloneReserve=0;
+        }
+        public int DrainMagazine(){int n=Rounds;Rounds=0;return n;}
         public bool MagazineInstalled { get; internal set; }=true;
         public bool CoverOpen { get; internal set; }
         public bool NeedsCycle { get; internal set; }
@@ -37,7 +47,7 @@ namespace Kocp.WeaponGameplay
             BaseDefinition=definition??throw new ArgumentNullException(nameof(definition));
             Definition=WeaponAttachmentResolver.Resolve(definition);
             definition=Definition;
-            Rounds=rounds<0?definition.capacity:rounds;Reserve=reserve<0?definition.initialReserve:reserve;
+            Rounds=rounds<0?definition.capacity:rounds;standaloneReserve=reserve<0?definition.initialReserve:reserve;
             if(Rounds<0||Rounds>definition.capacity||Reserve<0){Dispose();throw new ArgumentOutOfRangeException(nameof(rounds));}
             StanceSpreadDegrees=StanceHalfAngleDegrees-definition.aimedHalfAngleDegrees;
         }
@@ -98,10 +108,11 @@ namespace Kocp.WeaponGameplay
         internal int Insert(int requested)
         {
             int n=Math.Min(Math.Max(0,requested),Math.Min(Definition.capacity-Rounds,Reserve));
-            Rounds+=n;Reserve-=n;return n;
+            if(bag!=null)return bag.Spend(ammunition,n,()=>{Rounds+=n;return true;})?n:0;
+            Rounds+=n;standaloneReserve-=n;return n;
         }
         public void RefillReserve(int amount)
-        {if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));Reserve=Math.Min(Definition.capacity*20,Reserve+amount);}
+        {if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));if(bag!=null)bag.Add(ammunition,amount);else standaloneReserve=Math.Min(Definition.capacity*20,standaloneReserve+amount);}
         public void CompleteCycle(){NeedsCycle=false;}
         public void Dispose()
         {
@@ -112,7 +123,7 @@ namespace Kocp.WeaponGameplay
     
         internal void ApplyReplica(WeaponReplicaState s)
         {
-            Rounds = s.Rounds; Reserve = s.Reserve; ShotCount = s.Shots; MagazineInstalled = s.Magazine;
+            Rounds = s.Rounds; if(bag==null)standaloneReserve = s.Reserve; ShotCount = s.Shots; MagazineInstalled = s.Magazine;
             CoverOpen = s.Cover; NeedsCycle = s.Cycle; Reloading = s.Reloading; BloomDegrees = s.Bloom;
             StanceSpreadDegrees = s.Stance; AimAngularSpeed = s.AimSpeed; RecoilOffset = s.Recoil; AccuracyState = s.Accuracy;
         }

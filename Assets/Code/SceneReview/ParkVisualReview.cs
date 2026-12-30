@@ -234,7 +234,7 @@ namespace Kocp.SceneReview
             }
             if (keyboard.f1Key.wasPressedThisFrame) ShowHelp = !ShowHelp;
             if (keyboard.homeKey.wasPressedThisFrame) ResetPlayer();
-            if (keyboard.f6Key.wasPressedThisFrame && Player && Player.Weapons.Combatant)
+            if (keyboard.f6Key.wasPressedThisFrame && Player && Player.TrainingCommandsAllowed && Player.Weapons.Combatant)
             {
                 var target = Player.Weapons.Combatant;
                 target.ApplyHit(HitZone.UpperChest, target.Health + target.Armor + 1, 5, -target.transform.forward);
@@ -282,6 +282,7 @@ namespace Kocp.SceneReview
         }
         public void ResetPlayer()
         {
+            if (Player && !Player.TrainingCommandsAllowed) return;
             if (NetworkRespawn != null) { NetworkRespawn(); return; }
             if (!Player) return;
             var ragdoll = Player.GetComponent<HumanoidRagdoll>();

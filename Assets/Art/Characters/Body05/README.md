@@ -9,6 +9,6 @@ skinning and an unlit material. The native Unity mesh additionally carries GripC
 and GripCurl_R, with four progressive frames each. UVs overlap by design.
 
 The anatomical source is MakeHuman CC0 asset data; its license is in LICENSE.md.
-See [the specification](../../../../Docs/character-body05.md) for source attribution,
+See [the specification](../../../../Docs/guides/character-body05.md) for source attribution,
 dimensions, rebuild commands and verification. The prefab is independent of the
 current gameplay catalog. Appearance05 supplies the fitted wardrobe for this bind space.

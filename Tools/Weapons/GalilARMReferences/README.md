@@ -4,7 +4,7 @@
 
 The stable weapon ID `gali` represents the classic 5.56 mm IMI Galil ARM. The user-selected shape reference is [ab8c6e73-5914-45ca-a469-49877722d0f7.png](../../../Docs/ab8c6e73-5914-45ca-a469-49877722d0f7.png). Its SHA-256 and provenance are recorded in `sources.json`, the weapon reference manifest and the HUD manifest. The original reference is not a surface texture.
 
-Follow the [weapon asset standard](../../../Docs/weapon-asset-production-standard.md), [animation standard](../../../Docs/weapon-animation-standard.md) and [asset maintenance contract](../../../Docs/asset-maintenance.md).
+Follow the [weapon asset standard](../../../Docs/standards/weapon-asset-production-standard.md), [animation standard](../../../Docs/standards/weapon-animation-standard.md) and [asset maintenance contract](../../../Docs/standards/asset-maintenance.md).
 
 ## Visual and gameplay contract
 

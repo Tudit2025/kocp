@@ -91,6 +91,7 @@ namespace Kocp.Networking.Scenes
             if (actor.Appearance) actor.Appearance.RequestRemote = selection => SendAction(new NetworkAction { Kind = NetworkActionKind.Appearance, Payload = JsonUtility.ToJson(selection) });
             if (actor.Skill) actor.Skill.RequestRemote = (code, arg) => SendAction(new NetworkAction { Kind = NetworkActionKind.Skill, Code = (int)code, Argument = arg });
             if (actor.Consumables) actor.Consumables.RequestRemote = (code, item) => SendAction(new NetworkAction { Kind = NetworkActionKind.Consumable, Code = (int)code, Item = item });
+            if (actor.Backpack) actor.Backpack.RequestRemote = command => SendAction(new NetworkAction { Kind = NetworkActionKind.Backpack, Payload = JsonUtility.ToJson(command) });
         }
         public void Submit(PlayerCommand command) => localInput.Submit(command, Time.unscaledTimeAsDouble);
         public void Stop() { localInput.Clear(); }
@@ -115,11 +116,15 @@ namespace Kocp.Networking.Scenes
             { RejectedActions++; return; }
             if (action.Kind == NetworkActionKind.Respawn)
             {
-                if (p.Actor.Alive) { RejectedActions++; return; }
+                if (p.Actor.Alive || (p.Actor.Input && !p.Actor.Input.TrainingCommandsAllowed)) { RejectedActions++; return; }
                 int old = p.Actor.Id; ForgetOwned(old); Scene.Remove(old); RemoveObserversRpc(old); p.Generation++;
                 p.Actor = Scene.SpawnPlayer(sender.ClientId, p.Generation);
                 p.Life = p.Actor.Life; p.Gate.BeginLife(p.Life); Subscribe(p.Actor); JoinedTargetRpc(sender, p.Actor.Id); AcceptedActions++; return;
             }
+            if (p.Actor.Input && (!p.Actor.Input.GroundCommandsAllowed ||
+                (!p.Actor.Input.TrainingCommandsAllowed && (action.Kind == NetworkActionKind.MapLab ||
+                action.Kind == NetworkActionKind.Projectile || (action.Kind == NetworkActionKind.Throw && action.Code != 0)))))
+            { RejectedActions++; return; }
             bool accepted = action.Kind == NetworkActionKind.MapLab ? Scene.RequestMapLab(p.Actor, action) :
                 action.Kind == NetworkActionKind.Projectile ? Scene.RequestProjectile(p.Actor, action) :
                 action.Kind == NetworkActionKind.Throw && action.Code != 0 ? Scene.RequestThrowLab(p.Actor, action) : p.Actor.Request(action);

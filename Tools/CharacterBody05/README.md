@@ -1,6 +1,6 @@
 # Body05 low-poly authoring
 
-Read [the body specification](../../Docs/character-body05.md) for reference direction,
+Read [the body specification](../../Docs/guides/character-body05.md) for reference direction,
 measurements, source licensing, build commands and integration limits.
 
 `Sources/MakeHuman` contains pinned CC0 asset data only. `References` contains

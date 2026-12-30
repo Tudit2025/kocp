@@ -82,7 +82,7 @@ a{{color:#9ed1ef}}h1{{font-size:30px}}h2{{font-size:20px}}.grid{{display:grid;gr
 article,figure{{background:#25333d;border-radius:10px;overflow:hidden;margin:0}}article p,article h2,figcaption{{margin:12px 18px}}img{{display:block;width:100%}}.scene{{max-width:800px;border-radius:10px}}
 </style><main><h1>12 件武器 · 游戏接入</h1>
 <p>打开 <code>Assets/Scenes/CharacterDemo.unity</code> 后 Play。WASD 移动，右键瞄准，左键射击，R 换弹，滚轮/Q 切枪，E 使用展台，Tab 收枪；F 备弹补给，T 重置靶。</p>
-<p><a href="../../Docs/weapon-game-integration-standard.md">接入规范</a> · <a href="GameVerification.json">独立验收</a> · <a href="GameTestResults.xml">Unity 测试</a> · <a href="review.html">美术资产审阅</a></p>
+<p><a href="../../Docs/standards/weapon-game-integration-standard.md">接入规范</a> · <a href="GameVerification.json">独立验收</a> · <a href="GameTestResults.xml">Unity 测试</a> · <a href="review.html">美术资产审阅</a></p>
 <p>验收 {result["status"]} · 测试 {result["testsPassed"]}/{result["unityTests"]} · 全动作最大腕部误差 {REPORT["maximumPoseError"]*1000:.2f} mm。玩法数值用于游戏试用。全套表面继续复用既有材质。</p>
 <img class="scene" src="{prefix}Gameplay.png" alt="75 度俯视武器试用场景">
 <h2>持枪预览</h2><div class="grid">{"".join(cards)}</div><h2>装填与机构动作</h2><div class="grid">{reloads}</div></main></html>'''

@@ -1,6 +1,6 @@
 # Pixel material tools
 
-Read the [shared material standard](../../Docs/materials-plan.md). `materials.json` owns colors, smoothness, normal strength and surface families; `sources.json` records downloaded source identity and hashes. Original source textures in `.cache` are production inputs and are retained.
+Read the [shared material standard](../../Docs/standards/materials-plan.md). `materials.json` owns colors, smoothness, normal strength and surface families; `sources.json` records downloaded source identity and hashes. Original source textures in `.cache` are production inputs and are retained.
 
 For a full rebuild, restore missing sources with `python Tools/PixelMaterials/fetch_sources.py`, then run `Tools > KOCP > Pixel Materials > Rebuild Library and Gallery` in an isolated project. `Open Gallery` creates an unsaved inspection scene. The static metre-UV menu creates derived meshes and must not process skinned characters.
 

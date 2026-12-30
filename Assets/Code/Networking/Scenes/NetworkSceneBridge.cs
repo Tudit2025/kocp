@@ -46,6 +46,7 @@ namespace Kocp.Networking.Scenes
                 if (ProjectileSimulation.Current) ProjectileSimulation.Current.enabled = false;
                 foreach (var projectile in UnityEngine.Object.FindObjectsByType<ThrowableProjectile>(FindObjectsSortMode.None)) projectile.gameObject.SetActive(false);
                 foreach (var pickup in ConsumablePickup.Active.ToArray()) if (pickup) pickup.gameObject.SetActive(false);
+                foreach (var pickup in Kocp.Inventory.ResourcePickup.Active.ToArray()) if (pickup) pickup.gameObject.SetActive(false);
             }
             mapControls = UnityEngine.Object.FindFirstObjectByType<MapDemoControls>();
             var inputs = UnityEngine.Object.FindObjectsByType<WeaponGameInput>(FindObjectsSortMode.None);

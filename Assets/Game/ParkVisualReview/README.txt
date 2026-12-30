@@ -11,4 +11,4 @@ manifests remain where incremental tooling reads them; old screenshots and
 video captures are disposable. Rebuild Complete Park and local lighting,
 camera or grass menus target the maintained park entry.
 
-See Docs/system-boundaries.md and Docs/world-map-system.md.
+See Docs/standards/system-boundaries.md and Docs/guides/world-map-system.md.

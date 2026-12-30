@@ -58,7 +58,7 @@ maps bind geometry without renaming bones. ReadyPitch defaults to 45 degrees;
 stocked torso yaw is 30 degrees, stockless zero. Running long-gun carry uses
 the same shoulder pivot and gait phase, with both grip weights retained.
 WeaponCarryMotionModel supplies bounded carry rotation and fades under aiming,
-reload/holster/detail suppression. See Docs/weapon-animation-standard.md.
+reload/holster/detail suppression. See Docs/standards/weapon-animation-standard.md.
 
 Fire(RecoilImpulse) changes visual recoil only; gameplay owns shots/ammunition.
 RecoilModel scales its shared weapon/shoulder response once (current visual
@@ -68,8 +68,8 @@ is independent of wrist rotation and written through progressive blend shapes.
 
 ThrowMotionModel owns throw phases and emits one post-IK release; the adapter
 owns only forwarding. HumanoidRagdoll takes PhysicsOwnsPose and suspends other
-writers until reset. See Docs/procedural-throw-animation.md and
-Docs/character-ragdoll.md for their complete transaction/lifecycle contracts.
+writers until reset. See Docs/guides/procedural-throw-animation.md and
+Docs/guides/character-ragdoll.md for their complete transaction/lifecycle contracts.
 
 Validation and tuning
 ---------------------

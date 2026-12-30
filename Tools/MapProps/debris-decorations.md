@@ -14,7 +14,7 @@ semantic regions, a support-probe callback, weighted pools and footprint exclusi
 `ParkDebrisBuilder` uses it for the playable park, merges native meshes into six-metre chunks
 and registers those chunks through the existing periodic MapScene/MapEntity system. Its
 production placements and recipe live in `Assets/Game/ParkVisualReview/Dressing/ParkDressing.json`.
-See [ground surface composition](../../Docs/ground-surface-system.md) for ownership, exclusions
+See [ground surface composition](../../Docs/guides/ground-surface-system.md) for ownership, exclusions
 and rebuild instructions. Runtime map postprocessing, arbitrary surface conformance and LOD
 remain separate work. Review and production placement both use fixed seeds.
 

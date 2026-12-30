@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Kocp.Networking
 {
-    public enum NetworkActionKind { Weapon, Skill, Consumable, Throw, Respawn, MapLab, Projectile, Appearance }
+    public enum NetworkActionKind { Weapon, Skill, Consumable, Throw, Respawn, MapLab, Projectile, Appearance, Backpack }
     [Serializable]
     public struct NetworkAction
     {
@@ -61,6 +61,8 @@ namespace Kocp.Networking
         public int[] WeaponSlots;
         public SkillReplicaState Skill;
         public ConsumableReplicaState Consumable;
+        public Kocp.Inventory.BackpackSnapshot Backpack;
+        public bool HasBackpack;
         public NetworkPose[] Pose;
         public NetworkColliderState[] Colliders;
         public string Projectile;

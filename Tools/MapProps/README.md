@@ -1,8 +1,8 @@
 # Map prop authoring
 
-The library contains static prefabs, components and shape variants under `Assets/Art/MapProps`. `catalog.json` owns stable IDs, categories, variants and budgets. `Assets/Editor/MapProps` owns deterministic geometry/export. Follow the [production standard](../../Docs/map-prop-production-standard.md).
+The library contains static prefabs, components and shape variants under `Assets/Art/MapProps`. `catalog.json` owns stable IDs, categories, variants and budgets. `Assets/Editor/MapProps` owns deterministic geometry/export. Follow the [production standard](../../Docs/standards/map-prop-production-standard.md).
 
-Use prefabs at unit scale. Full objects have a ground-centre origin; assembly pieces may retain shared coordinates. The shared MapSurfaces PBR profile resolves canonical PixelMaterials palette IDs; see [visual production](../../Docs/map-visual-quality.md). Objects such as doors, vehicles, radios, lamps and supply crates provide static art, not gameplay implementations. Current non-convex colliders are for static scenery; debris and grass omit physics. LOD/lightmap/platform qualification is separate.
+Use prefabs at unit scale. Full objects have a ground-centre origin; assembly pieces may retain shared coordinates. The shared MapSurfaces PBR profile resolves canonical PixelMaterials palette IDs; see [visual production](../../Docs/standards/map-visual-quality.md). Objects such as doors, vehicles, radios, lamps and supply crates provide static art, not gameplay implementations. Current non-convex colliders are for static scenery; debris and grass omit physics. LOD/lightmap/platform qualification is separate.
 
 ## Workflows
 

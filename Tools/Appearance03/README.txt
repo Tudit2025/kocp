@@ -4,7 +4,7 @@ Appearance03 legacy gameplay compatibility
 Assets/Game/Appearance03 holds the catalog, body profile and character/player
 prefabs. Assets/Art/Characters/Appearance03/Meshes holds generated clothing.
 Current Body05 wardrobe authoring is Tools/Appearance05.
-The maintained contract is Docs/character-appearance-standard.md.
+The maintained contract is Docs/standards/character-appearance-standard.md.
 
 Use CharacterAppearance.Apply with a copied Selection. SaveJson/TryLoadJson
 use v2 Prototype03 saves and migrate supported v1 item/color selections.

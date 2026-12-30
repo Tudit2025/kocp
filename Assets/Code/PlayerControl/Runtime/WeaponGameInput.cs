@@ -32,6 +32,21 @@ namespace Kocp.PlayerControl
         bool aim,run,pointerOverUI;Vector3 aimPoint;
         string notice;float noticeTime;
         public bool ControlsEnabled=true;
+        readonly System.Collections.Generic.HashSet<IPlayerCommandPolicy> commandPolicies = new System.Collections.Generic.HashSet<IPlayerCommandPolicy>();
+        public bool GroundCommandsAllowed
+        { get { foreach (var policy in commandPolicies) if (!policy.GroundCommandsAllowed) return false; return true; } }
+        public bool TrainingCommandsAllowed
+        { get { foreach (var policy in commandPolicies) if (!policy.TrainingCommandsAllowed) return false; return true; } }
+        public bool ControlsAvailable => ControlsEnabled && GroundCommandsAllowed;
+        public void AddCommandPolicy(IPlayerCommandPolicy policy)
+        {
+            if (policy == null) throw new System.ArgumentNullException(nameof(policy));
+            commandPolicies.Add(policy); RefreshCommandPolicy();
+        }
+        public void RemoveCommandPolicy(IPlayerCommandPolicy policy)
+        { if (policy != null && commandPolicies.Remove(policy)) suppressFireUntilReleased = true; }
+        public void RefreshCommandPolicy()
+        { if (!GroundCommandsAllowed) { ReleasePointer(); suppressFireUntilReleased = true; } }
         public bool IsPrecisionAiming { get; private set; }
         // Training hosts can allow locomotion while the OS pointer is released for UI/file editing.
         [System.NonSerialized] public bool AllowMovementWithoutPointerCapture;
@@ -56,7 +71,7 @@ namespace Kocp.PlayerControl
                 return viewport.position+Vector2.Scale(cursorViewport,viewport.size);
             }
         }
-        public bool CrosshairVisible=>isActiveAndEnabled&&ControlsEnabled&&PointerCaptured&&!pointerOverUI;
+        public bool CrosshairVisible=>isActiveAndEnabled&&ControlsAvailable&&PointerCaptured&&!pointerOverUI;
         [System.NonSerialized] public bool ExternalPointerOverUI;
         readonly System.Collections.Generic.HashSet<object> actionBlockers=new System.Collections.Generic.HashSet<object>();
         public bool ExternalActionActive => actionBlockers.Count > 0;
@@ -78,7 +93,7 @@ namespace Kocp.PlayerControl
         }
         public bool CapturePointer()
         {
-            if(!Application.isPlaying||!isActiveAndEnabled||debugPanelOpen||!ControlsEnabled||!PointerCaptureEnabled||!focused||!Camera||!Weapons||
+            if(!Application.isPlaying||!isActiveAndEnabled||debugPanelOpen||!ControlsAvailable||!PointerCaptureEnabled||!focused||!Camera||!Weapons||
                 (Weapons.Combatant&&!Weapons.Combatant.Alive))return false;
             if(pointerOwner&&pointerOwner!=this)pointerOwner.ReleasePointer();
             pointerOwner=this;PointerCapture.Capture();
@@ -106,16 +121,17 @@ namespace Kocp.PlayerControl
         void Update()
         {
             var debugKeyboard=Keyboard.current;
-            if(ControlsEnabled&&debugKeyboard!=null&&debugKeyboard.backquoteKey.wasPressedThisFrame)
+            if(ControlsAvailable&&debugKeyboard!=null&&debugKeyboard.backquoteKey.wasPressedThisFrame)
                 SetDebugPanelOpen(!debugPanelOpen);
             if(debugPanelOpen)
             {
-                if(!ControlsEnabled||debugKeyboard?.escapeKey.wasPressedThisFrame==true)SetDebugPanelOpen(false);
+                if(!ControlsAvailable||debugKeyboard?.escapeKey.wasPressedThisFrame==true)SetDebugPanelOpen(false);
                 ReleasePointer();
                 return;
             }
             // Once disabled, another host may supply commands (showcases and scripted reviews).
-            if(!ControlsEnabled){if(pointerOwner==this)ReleasePointer();return;}
+            if(!GroundCommandsAllowed){ReleasePointer();suppressFireUntilReleased=true;return;}
+            if(!ControlsAvailable){if(pointerOwner==this)ReleasePointer();return;}
             if(!PointerCaptureEnabled||!focused){ReleasePointer();return;}
             Keyboard k=Keyboard.current;Mouse m=Mouse.current;
             if(k==null||m==null||!Camera||!Weapons){ReleasePointer();return;}
@@ -182,8 +198,8 @@ namespace Kocp.PlayerControl
                 cameraRecoil=Camera.GetComponent<WeaponCameraRecoil>();
                 if(!cameraRecoil)cameraRecoil=Camera.gameObject.AddComponent<WeaponCameraRecoil>();
             }
-            if(cameraRecoil)cameraRecoil.Bind(ControlsEnabled&&PointerCaptured&&CameraFeedbackEnabled?Weapons:null);
-            if(ControlsEnabled&&PointerCaptured&&Camera&&Weapons&&(!Weapons.Combatant||Weapons.Combatant.Alive))
+            if(cameraRecoil)cameraRecoil.Bind(ControlsAvailable&&PointerCaptured&&CameraFeedbackEnabled?Weapons:null);
+            if(ControlsAvailable&&PointerCaptured&&Camera&&Weapons&&(!Weapons.Combatant||Weapons.Combatant.Alive))
                 UpdateAimPoint(CrosshairScreenPosition);
         }
         public void MoveCrosshair(Vector2 screenDelta)=>UpdateAimPoint(CrosshairScreenPosition+screenDelta);
@@ -210,7 +226,7 @@ namespace Kocp.PlayerControl
         }
         void OnGunplayResolved(GunplayShot shot)
         {
-            if(!ControlsEnabled||!PointerCaptured||!Camera||!CommandSink.UsesLocalAimResolver)return;
+            if(!ControlsAvailable||!PointerCaptured||!Camera||!CommandSink.UsesLocalAimResolver)return;
             Vector3 recoil=Weapons.State.ConsumeRecoilOffset();
             Vector3 raw=Camera.WorldToScreenPoint(Weapons.InputAimPoint);
             Vector3 displaced=Camera.WorldToScreenPoint(Weapons.InputAimPoint+recoil);
